@@ -1,0 +1,109 @@
+{
+  "f0_avg_hz": 250.3,
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 230,
+      "contour_semitones_10pt": [
+        1.81,
+        1.05,
+        0.7,
+        0.35,
+        0.21,
+        0.21,
+        0.31,
+        0.7,
+        0.9,
+        1.11
+      ],
+      "start_st": 1.81,
+      "end_st": 1.11,
+      "min_st": 0.21,
+      "max_st": 1.81,
+      "min_position": 0.39,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 5.07,
+      "mean_hnr_db": 16.49,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.85,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        1.41,
+        1.11,
+        0.91,
+        0.71,
+        0.41,
+        0.41,
+        0.31,
+        0.41,
+        0.31,
+        0.21
+      ],
+      "start_st": 1.41,
+      "end_st": 0.21,
+      "min_st": 0.21,
+      "max_st": 1.41,
+      "min_position": 0.94,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 2.44,
+      "mean_hnr_db": 14.64,
+      "syllable": "tên"
+    },
+    {
+      "start_s": 1.01,
+      "duration_ms": 190,
+      "contour_semitones_10pt": [
+        -0.09,
+        -0.41,
+        -0.83,
+        -1.25,
+        -1.86,
+        -2.6,
+        -2.95,
+        -3.26,
+        -3.66,
+        -3.99
+      ],
+      "start_st": -0.09,
+      "end_st": -3.99,
+      "min_st": -3.99,
+      "max_st": -0.09,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 0.37,
+      "mean_hnr_db": 13.95,
+      "syllable": "là"
+    },
+    {
+      "start_s": 1.18,
+      "duration_ms": 380,
+      "contour_semitones_10pt": [
+        -4.49,
+        -4.66,
+        -3.52,
+        -2.09,
+        -0.71,
+        -0.26,
+        0.25,
+        0.31,
+        0.34,
+        0.61
+      ],
+      "start_st": -4.49,
+      "end_st": 0.61,
+      "min_st": -4.69,
+      "max_st": 0.61,
+      "min_position": 0.11,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 6.31,
+      "mean_hnr_db": 15.21,
+      "syllable": "minh"
+    }
+  ]
+}
