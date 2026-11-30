@@ -1,0 +1,4 @@
+# Takes to leave out of the reference by hand: <round>/<phrase number>  <reason>
+# (takes that are too noisy are left out automatically - see compile_reference.py)
+round2/027  hesitation/extra speech in the noisy patch; lead silence had to be pasted so its noise can't be measured
+# round2/073  uncomment if it sounds wrong (syllable split looked off: 'duoc' 50 ms, 'bang' no pitch)
