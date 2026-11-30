@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Phở",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        0.72,
+        0.19,
+        -0.68,
+        -2.38,
+        -4.78,
+        -6.14,
+        -7.18,
+        -7.18,
+        -7.18,
+        -7.18
+      ],
+      "start_st": 0.72,
+      "end_st": -7.18,
+      "min_st": -7.18,
+      "max_st": 0.72,
+      "min_position": 0.67,
+      "unvoiced_fraction": 0.32,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": -5.08,
+      "mean_hnr_db": 7.9,
+      "syllable": "phở"
+    }
+  ]
+}

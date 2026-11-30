@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "lã",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        2.02,
+        1.42,
+        1.32,
+        1.32,
+        0.86,
+        2.99,
+        3.32,
+        4.42,
+        5.79,
+        6.92
+      ],
+      "start_st": 2.02,
+      "end_st": 6.92,
+      "min_st": 0.82,
+      "max_st": 6.92,
+      "min_position": 0.45,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.28,
+      "mean_hnr_db": 12.89,
+      "syllable": "lã"
+    }
+  ]
+}

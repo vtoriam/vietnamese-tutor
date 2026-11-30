@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi không thích",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 210,
+      "contour_semitones_10pt": [
+        2.82,
+        2.62,
+        2.52,
+        2.52,
+        2.52,
+        2.69,
+        2.72,
+        2.72,
+        2.56,
+        2.42
+      ],
+      "start_st": 2.82,
+      "end_st": 2.42,
+      "min_st": 2.42,
+      "max_st": 2.82,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 22.46,
+      "mean_hnr_db": 25.95,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        3.12,
+        3.02,
+        3.02,
+        2.82,
+        2.72,
+        2.62,
+        2.62,
+        2.52,
+        2.52,
+        2.52
+      ],
+      "start_st": 3.12,
+      "end_st": 2.52,
+      "min_st": 2.52,
+      "max_st": 3.12,
+      "min_position": 0.72,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 36.59,
+      "mean_hnr_db": 24.49,
+      "syllable": "không"
+    },
+    {
+      "start_s": 1.15,
+      "duration_ms": 120,
+      "contour_semitones_10pt": [
+        5.02,
+        5.56,
+        5.76,
+        6.02,
+        6.29,
+        6.56,
+        6.72,
+        6.76,
+        6.76,
+        6.92
+      ],
+      "start_st": 5.02,
+      "end_st": 6.92,
+      "min_st": 5.02,
+      "max_st": 6.92,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.53,
+      "mean_hnr_db": 16.09,
+      "syllable": "thích"
+    }
+  ]
+}

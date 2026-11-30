@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Không sao",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        4.52,
+        4.32,
+        4.32,
+        4.22,
+        4.12,
+        3.82,
+        3.92,
+        4.02,
+        3.92,
+        3.82
+      ],
+      "start_st": 4.52,
+      "end_st": 3.82,
+      "min_st": 3.82,
+      "max_st": 4.52,
+      "min_position": 0.56,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.58,
+      "mean_hnr_db": 16.77,
+      "syllable": "không"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 320,
+      "contour_semitones_10pt": [
+        3.82,
+        3.82,
+        3.71,
+        3.62,
+        3.52,
+        3.52,
+        3.52,
+        3.43,
+        3.28,
+        3.22
+      ],
+      "start_st": 3.82,
+      "end_st": 3.22,
+      "min_st": 3.12,
+      "max_st": 3.82,
+      "min_position": 0.97,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 21.68,
+      "mean_hnr_db": 21.67,
+      "syllable": "sao"
+    }
+  ]
+}

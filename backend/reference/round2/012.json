@@ -1,0 +1,110 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bạn tên là gì?",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 150,
+      "contour_semitones_10pt": [
+        2.32,
+        2.12,
+        1.79,
+        1.52,
+        1.22,
+        0.99,
+        0.82,
+        0.76,
+        0.56,
+        1.32
+      ],
+      "start_st": 2.32,
+      "end_st": 1.32,
+      "min_st": 0.52,
+      "max_st": 2.32,
+      "min_position": 0.87,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 13.05,
+      "mean_hnr_db": 14.14,
+      "syllable": "bạn"
+    },
+    {
+      "start_s": 0.81,
+      "duration_ms": 50,
+      "contour_semitones_10pt": [
+        2.22,
+        2.17,
+        2.1,
+        1.99,
+        1.92,
+        1.92,
+        1.92,
+        1.92,
+        1.61,
+        1.22
+      ],
+      "start_st": 2.22,
+      "end_st": 1.22,
+      "min_st": 1.22,
+      "max_st": 2.22,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 26.01,
+      "mean_hnr_db": 7.91,
+      "syllable": "tên"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 440,
+      "contour_semitones_10pt": [
+        3.02,
+        2.52,
+        2.72,
+        2.76,
+        2.41,
+        1.15,
+        -1.74,
+        -2.8,
+        -3.29,
+        -3.68
+      ],
+      "start_st": 3.02,
+      "end_st": -3.68,
+      "min_st": -3.68,
+      "max_st": 3.02,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 15.17,
+      "mean_hnr_db": 20.12,
+      "syllable": "là"
+    },
+    {
+      "start_s": 1.41,
+      "duration_ms": 290,
+      "contour_semitones_10pt": [
+        -2.18,
+        -2.7,
+        -3.12,
+        -3.38,
+        -3.28,
+        -3.07,
+        -2.64,
+        -2.32,
+        -2.2,
+        -2.08
+      ],
+      "start_st": -2.18,
+      "end_st": -2.08,
+      "min_st": -3.38,
+      "max_st": -2.08,
+      "min_position": 0.31,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.44,
+      "mean_hnr_db": 16.36,
+      "syllable": "gì"
+    }
+  ]
+}

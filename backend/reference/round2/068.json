@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Ngon quá!",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 250,
+      "contour_semitones_10pt": [
+        1.52,
+        0.85,
+        0.77,
+        0.86,
+        0.92,
+        1.02,
+        1.19,
+        1.37,
+        1.45,
+        1.62
+      ],
+      "start_st": 1.52,
+      "end_st": 1.62,
+      "min_st": 0.72,
+      "max_st": 1.62,
+      "min_position": 0.24,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 14.64,
+      "mean_hnr_db": 17.1,
+      "syllable": "ngon"
+    },
+    {
+      "start_s": 0.91,
+      "duration_ms": 310,
+      "contour_semitones_10pt": [
+        -2.58,
+        -3.67,
+        -4.65,
+        -5.11,
+        -5.0,
+        -4.53,
+        -3.11,
+        0.77,
+        2.42,
+        2.72
+      ],
+      "start_st": -2.58,
+      "end_st": 2.72,
+      "min_st": -5.18,
+      "max_st": 2.72,
+      "min_position": 0.35,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.86,
+      "mean_hnr_db": 7.41,
+      "syllable": "quá"
+    }
+  ]
+}

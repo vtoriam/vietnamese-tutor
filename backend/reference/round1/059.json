@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bánh mì",
+  "syllables": [
+    {
+      "start_s": 1.15,
+      "duration_ms": 500,
+      "contour_semitones_10pt": [
+        -1.58,
+        -2.79,
+        -3.89,
+        -3.54,
+        -1.67,
+        1.5,
+        2.16,
+        1.95,
+        1.23,
+        -0.78
+      ],
+      "start_st": -1.58,
+      "end_st": -0.78,
+      "min_st": -3.98,
+      "max_st": 2.22,
+      "min_position": 0.24,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.11,
+      "mean_hnr_db": 18.64,
+      "syllable": "bánh"
+    },
+    {
+      "start_s": 1.63,
+      "duration_ms": 150,
+      "contour_semitones_10pt": [
+        -1.08,
+        -1.41,
+        -1.64,
+        -1.98,
+        -2.14,
+        -2.61,
+        -3.18,
+        -3.64,
+        -3.71,
+        -3.78
+      ],
+      "start_st": -1.08,
+      "end_st": -3.78,
+      "min_st": -3.78,
+      "max_st": -1.08,
+      "min_position": 0.93,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 2.34,
+      "mean_hnr_db": 15.63,
+      "syllable": "mì"
+    }
+  ]
+}

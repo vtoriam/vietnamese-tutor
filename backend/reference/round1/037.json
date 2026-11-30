@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "mả",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 450,
+      "contour_semitones_10pt": [
+        0.82,
+        -0.98,
+        -1.48,
+        -2.38,
+        -4.48,
+        -6.48,
+        -8.28,
+        -6.88,
+        -4.68,
+        -3.68
+      ],
+      "start_st": 0.82,
+      "end_st": -3.68,
+      "min_st": -8.38,
+      "max_st": 0.82,
+      "min_position": 0.69,
+      "unvoiced_fraction": 0.02,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 3.79,
+      "mean_hnr_db": 10.32,
+      "syllable": "mả"
+    }
+  ]
+}

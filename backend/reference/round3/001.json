@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Xin chào",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 290,
+      "contour_semitones_10pt": [
+        2.42,
+        1.6,
+        1.32,
+        1.32,
+        1.32,
+        1.32,
+        1.32,
+        1.53,
+        0.17,
+        -0.28
+      ],
+      "start_st": 2.42,
+      "end_st": -0.28,
+      "min_st": -0.28,
+      "max_st": 2.42,
+      "min_position": 0.9,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 19.17,
+      "mean_hnr_db": 21.06,
+      "syllable": "xin"
+    },
+    {
+      "start_s": 0.91,
+      "duration_ms": 370,
+      "contour_semitones_10pt": [
+        -0.28,
+        -1.29,
+        -1.82,
+        -2.74,
+        -3.77,
+        -4.33,
+        -4.84,
+        -5.33,
+        -5.77,
+        -5.68
+      ],
+      "start_st": -0.28,
+      "end_st": -5.68,
+      "min_st": -5.78,
+      "max_st": -0.28,
+      "min_position": 0.89,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.14,
+      "mean_hnr_db": 12.56,
+      "syllable": "chào"
+    }
+  ]
+}

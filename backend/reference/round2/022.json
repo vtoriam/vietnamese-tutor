@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bác",
+  "syllables": [
+    {
+      "start_s": 0.63,
+      "duration_ms": 230,
+      "contour_semitones_10pt": [
+        2.52,
+        2.07,
+        1.92,
+        2.16,
+        2.69,
+        3.36,
+        4.19,
+        5.38,
+        5.91,
+        6.62
+      ],
+      "start_st": 2.52,
+      "end_st": 6.62,
+      "min_st": 1.92,
+      "max_st": 6.62,
+      "min_position": 0.22,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 21.69,
+      "mean_hnr_db": 16.71,
+      "syllable": "bác"
+    }
+  ]
+}

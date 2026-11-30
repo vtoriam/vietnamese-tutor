@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi ăn chay",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 270,
+      "contour_semitones_10pt": [
+        1.62,
+        0.92,
+        0.32,
+        0.42,
+        0.72,
+        -0.48,
+        -1.28,
+        -0.58,
+        -0.08,
+        -0.28
+      ],
+      "start_st": 1.62,
+      "end_st": -0.28,
+      "min_st": -1.38,
+      "max_st": 1.62,
+      "min_position": 0.7,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 0.71,
+      "mean_hnr_db": 10.98,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.85,
+      "duration_ms": 150,
+      "contour_semitones_10pt": [
+        0.02,
+        0.09,
+        0.26,
+        0.62,
+        0.69,
+        0.92,
+        1.02,
+        0.92,
+        0.92,
+        0.92
+      ],
+      "start_st": 0.02,
+      "end_st": 0.92,
+      "min_st": 0.02,
+      "max_st": 1.02,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.25,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 13.07,
+      "mean_hnr_db": 8.31,
+      "syllable": "ăn"
+    },
+    {
+      "start_s": 1.09,
+      "duration_ms": 290,
+      "contour_semitones_10pt": [
+        1.22,
+        0.6,
+        0.08,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        -0.08,
+        -0.08,
+        0.02
+      ],
+      "start_st": 1.22,
+      "end_st": 0.02,
+      "min_st": -0.08,
+      "max_st": 1.22,
+      "min_position": 0.76,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": -2.4,
+      "mean_hnr_db": 11.84,
+      "syllable": "chay"
+    }
+  ]
+}

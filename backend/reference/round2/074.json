@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Ở đâu?",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 200,
+      "contour_semitones_10pt": [
+        -0.98,
+        -0.4,
+        -0.62,
+        -0.94,
+        -1.54,
+        -2.23,
+        -2.98,
+        -4.2,
+        -4.48,
+        -4.48
+      ],
+      "start_st": -0.98,
+      "end_st": -4.48,
+      "min_st": -4.48,
+      "max_st": -0.38,
+      "min_position": 0.85,
+      "unvoiced_fraction": 0.14,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 2.0,
+      "mean_hnr_db": 8.34,
+      "syllable": "ở"
+    },
+    {
+      "start_s": 0.83,
+      "duration_ms": 290,
+      "contour_semitones_10pt": [
+        -2.58,
+        -2.75,
+        -2.63,
+        -2.48,
+        -2.29,
+        -1.88,
+        -1.78,
+        -1.68,
+        -1.5,
+        -1.18
+      ],
+      "start_st": -2.58,
+      "end_st": -1.18,
+      "min_st": -2.88,
+      "max_st": -1.18,
+      "min_position": 0.07,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 6.6,
+      "mean_hnr_db": 16.17,
+      "syllable": "đâu"
+    }
+  ]
+}

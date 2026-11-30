@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Hôm qua",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 250,
+      "contour_semitones_10pt": [
+        2.32,
+        1.85,
+        1.67,
+        1.49,
+        1.41,
+        1.03,
+        1.02,
+        1.02,
+        1.05,
+        1.32
+      ],
+      "start_st": 2.32,
+      "end_st": 1.32,
+      "min_st": 0.92,
+      "max_st": 2.32,
+      "min_position": 0.6,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 28.74,
+      "mean_hnr_db": 22.23,
+      "syllable": "hôm"
+    },
+    {
+      "start_s": 0.92,
+      "duration_ms": 340,
+      "contour_semitones_10pt": [
+        2.12,
+        1.55,
+        1.17,
+        0.82,
+        0.61,
+        0.33,
+        0.29,
+        0.67,
+        0.82,
+        0.82
+      ],
+      "start_st": 2.12,
+      "end_st": 0.82,
+      "min_st": 0.22,
+      "max_st": 2.12,
+      "min_position": 0.62,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.06,
+      "mean_hnr_db": 15.53,
+      "syllable": "qua"
+    }
+  ]
+}

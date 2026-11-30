@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi bị lạc",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 250,
+      "contour_semitones_10pt": [
+        2.42,
+        1.85,
+        1.72,
+        1.59,
+        1.62,
+        1.71,
+        1.66,
+        1.52,
+        1.4,
+        0.32
+      ],
+      "start_st": 2.42,
+      "end_st": 0.32,
+      "min_st": 0.32,
+      "max_st": 2.42,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 17.01,
+      "mean_hnr_db": 24.51,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.83,
+      "duration_ms": 160,
+      "contour_semitones_10pt": [
+        2.82,
+        2.35,
+        2.02,
+        1.92,
+        1.81,
+        1.72,
+        1.62,
+        1.48,
+        1.31,
+        1.42
+      ],
+      "start_st": 2.82,
+      "end_st": 1.42,
+      "min_st": 0.92,
+      "max_st": 2.82,
+      "min_position": 0.94,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 27.0,
+      "mean_hnr_db": 20.33,
+      "syllable": "bị"
+    },
+    {
+      "start_s": 1.0,
+      "duration_ms": 270,
+      "contour_semitones_10pt": [
+        1.22,
+        -1.68,
+        -2.38,
+        -2.58,
+        -3.08,
+        -3.48,
+        -3.78,
+        -4.48,
+        -4.88,
+        -5.38
+      ],
+      "start_st": 1.22,
+      "end_st": -5.38,
+      "min_st": -5.38,
+      "max_st": 1.22,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 4.17,
+      "mean_hnr_db": 11.41,
+      "syllable": "lạc"
+    }
+  ]
+}
