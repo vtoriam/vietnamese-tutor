@@ -136,6 +136,33 @@ export const handlers = [
     );
   }),
 
+  http.post("*/sessions/:sessionId/calibration", async ({ request, params }) => {
+    const formData = await request.formData();
+    const recordings = formData.getAll("audio");
+    if (recordings.length !== 6) {
+      return HttpResponse.json<components["schemas"]["Calibration"] | components["schemas"]["Error"]>(
+        { code: "INVALID_REQUEST", message: "Send 6 recordings in this order: ma, má, mà, mả, mã, mạ" },
+        { status: 400 },
+      );
+    }
+    // ?mock=calibration_failed shows the failure screen
+    if (new URLSearchParams(window.location.search).get("mock") === "calibration_failed") {
+      return HttpResponse.json<components["schemas"]["Calibration"] | components["schemas"]["Error"]>(
+        {
+          code: "CALIBRATION_FAILED",
+          message: "Only 3 of 6 recordings were usable (need 4). ma: no speech found; mả: no speech found; mạ: too little voiced sound (whispered or too short?)",
+        },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json<components["schemas"]["Calibration"] | components["schemas"]["Error"]>({
+      session_id: String(params.sessionId),
+      f0_avg_hz: 132.4,
+      used: 6,
+      rejected: [],
+    });
+  }),
+
   http.post("*/attempts", async ({ request }) => {
     const scenario = getScenario(request);
     if (scenario === "upload_error") {

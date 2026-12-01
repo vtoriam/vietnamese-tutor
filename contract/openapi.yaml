@@ -74,6 +74,77 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /sessions/{session_id}/calibration:
+    post:
+      tags: [sessions]
+      summary: Calibrate the learner's pitch
+      description: |
+        The learner records the six tones on one syllable, one file each, in
+        this order: ma, má, mà, mả, mã, mạ. The backend stores the learner's
+        average pitch in the session so tone contours can be compared with the
+        native reference. Recordings are not kept. Until a session is
+        calibrated, attempts get transcript-only feedback.
+      operationId: calibrateSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: array
+                  minItems: 6
+                  maxItems: 6
+                  items:
+                    type: string
+                    format: binary
+                  description: Six recordings in the order ma, má, mà, mả, mã, mạ
+      responses:
+        "200":
+          description: Calibration stored for this session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Calibration"
+        "400":
+          description: Wrong number of recordings or empty file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Unknown session_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Audio file too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "415":
+          description: Unsupported audio format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Too few usable recordings (code CALIBRATION_FAILED); ask the learner to record again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /attempts:
     post:
       tags: [attempts]
@@ -347,6 +418,30 @@ components:
         message:
           type: string
           description: Plain message the front end can show
+
+    Calibration:
+      type: object
+      required: [session_id, f0_avg_hz, used, rejected]
+      properties:
+        session_id:
+          type: string
+        f0_avg_hz:
+          type: number
+          description: Learner's average pitch in Hz
+          examples: [132.4]
+        used:
+          type: integer
+          description: How many of the six recordings were usable (at least 4)
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [word, reason]
+            properties:
+              word:
+                type: string
+              reason:
+                type: string
 
     Error:
       type: object

@@ -1,7 +1,10 @@
+import shutil
 import subprocess
 import tempfile
+import traceback
 import uuid
 import wave
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
@@ -9,6 +12,8 @@ from threading import Lock
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+
+from calibration import CALIB_WORDS, CalibrationError, calibrate
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
 MIN_DURATION_SECONDS = 0.5
@@ -22,11 +27,17 @@ AUDIO_FILES = {
     "pilot_011": "dungroi.m4a",
 }
 
-app = FastAPI(title="Vietnamese Pronunciation Tutor API")
+@asynccontextmanager
+async def lifespan(_app):
+    warm_up()          # defined below; runs once when the server starts
+    yield
+
+
+app = FastAPI(title="Vietnamese Pronunciation Tutor API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_origin_regex=r"https://.*\.trycloudflare\.com",
+    allow_origin_regex=r"^(?:https?://(?:localhost|127\.0\.0\.1)(?::\d+)?|https://.*\.trycloudflare\.com)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -64,14 +75,13 @@ def convert_to_wav(source_path, wav_path):
         raise RuntimeError(result.stderr.strip() or "FFmpeg could not convert the audio")
 
 
-def process_attempt(attempt_id, source_path, target_text, prompt_id):
+def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id):
     wav_path = None
     reference_wav_path = None
     try:
         from transcribe import analyse
         from compare import compare_audio_reference
         from feedback import combine_differences, get_feedback
-        import tone_features as tf
 
         with attempts_lock:
             attempts[attempt_id]["status"] = "transcribing"
@@ -103,9 +113,8 @@ def process_attempt(attempt_id, source_path, target_text, prompt_id):
             "mean": asr["mean_confidence"],
             "min": asr["min_confidence"],
         }
-        words = tf.syllables_from_text(target_text)
-        learner_f0_avg = tf.utterance_f0_avg(str(wav_path), len(words))
         acoustic_result = None
+        learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
         if learner_f0_avg is not None:
             reference_path = AUDIO_DIRECTORY / AUDIO_FILES[prompt_id]
             reference_wav_path = Path(source_path).with_name("reference.wav")
@@ -131,9 +140,8 @@ def process_attempt(attempt_id, source_path, target_text, prompt_id):
             for item in (acoustic_result or {}).get("detected_differences", [])
         }
         for item in feedback["items"]:
-            item["estimated_from_transcript"] = not (
-                item["category"] == "tone"
-                and item["word_index"] in acoustic_tone_indices
+            item["estimated_from_transcript"] = (
+                item["word_index"] not in acoustic_tone_indices
             )
         feedback["acoustic"] = None
         with attempts_lock:
@@ -158,12 +166,79 @@ def process_attempt(attempt_id, source_path, target_text, prompt_id):
             pass
 
 
+def warm_up():
+    """Load PhoWhisper and run the pitch tracker once when the server starts, so the
+    first recording doesn't wait for model loading (the frontend gives up at 30 s)."""
+    import numpy as np
+    import torch
+    import tone_features
+    from transcribe import DEFAULT_MODEL, SAMPLE_RATE, _load
+
+    processor, model, device = _load(DEFAULT_MODEL)
+    silence = np.zeros(SAMPLE_RATE, dtype=np.float32)              # 1 s
+    inputs = processor(silence, sampling_rate=SAMPLE_RATE, return_tensors="pt").to(device)
+    with torch.no_grad():
+        model.generate(inputs.input_features, language="vi", task="transcribe", max_new_tokens=5)
+
+    t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
+    tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))
+
+
 @app.post("/sessions", status_code=201)
 async def create_session():
     session_id = f"sess_{uuid.uuid4().hex[:8]}"
     session = {"session_id": session_id, "created_at": utc_now()}
     sessions[session_id] = session
     return session
+
+
+@app.post("/sessions/{session_id}/calibration")
+def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
+    """Learner reads ma, má, mà, mả, mã, mạ (one recording each, in that order).
+    Stores their average pitch in the session for the acoustic tone comparison."""
+    if session_id not in sessions:
+        raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
+    if len(audio) != len(CALIB_WORDS):
+        raise HTTPException(status_code=400, detail={
+            "code": "INVALID_REQUEST",
+            "message": f"Send {len(CALIB_WORDS)} recordings in this order: {', '.join(CALIB_WORDS)}"})
+
+    temporary_directory = tempfile.mkdtemp(prefix="vietnamese-tutor-calibration-")
+    try:
+        wav_paths = []
+        for index, upload in enumerate(audio):
+            audio_bytes = upload.file.read(MAX_AUDIO_BYTES + 1)
+            if len(audio_bytes) > MAX_AUDIO_BYTES:
+                raise HTTPException(status_code=413, detail={"code": "AUDIO_TOO_LARGE", "message": "Audio file is too large"})
+            if not audio_bytes:
+                raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "Audio file is empty"})
+            suffix = Path(upload.filename or "recording").suffix.lower() or ".wav"
+            if suffix not in {".wav", ".webm", ".mp3", ".m4a", ".ogg", ".flac", ".mp4"}:
+                raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_AUDIO", "message": "Unsupported audio format"})
+            source_path = Path(temporary_directory) / f"input{index}{suffix}"
+            source_path.write_bytes(audio_bytes)
+            wav_path = Path(temporary_directory) / f"calibration{index}.wav"
+            try:
+                convert_to_wav(source_path, wav_path)
+            except RuntimeError:
+                raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_AUDIO", "message": "Could not read the audio"})
+            wav_paths.append(wav_path)
+        try:
+            result = calibrate(wav_paths)
+        except CalibrationError as exc:
+            raise HTTPException(status_code=422, detail={"code": "CALIBRATION_FAILED", "message": str(exc)})
+    except HTTPException:
+        raise
+    except Exception as exc:
+        # Return a readable error (with CORS headers) instead of a bare crash the browser can't read.
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail={
+            "code": "INTERNAL_ERROR", "message": f"Voice check failed on the server: {type(exc).__name__}: {exc}"})
+    finally:
+        shutil.rmtree(temporary_directory, ignore_errors=True)   # audio is not kept
+
+    sessions[session_id]["f0_avg_hz"] = result["f0_avg_hz"]
+    return {"session_id": session_id, **result}
 
 
 @app.get("/audio/{prompt_id}")
@@ -228,7 +303,9 @@ async def create_attempt(
     source_path = str(Path(temporary_directory) / f"input{suffix}")
     Path(source_path).write_bytes(audio_bytes)
 
-    background_tasks.add_task(process_attempt, attempt_id, source_path, target_text, prompt_id)
+    background_tasks.add_task(
+        process_attempt, attempt_id, source_path, target_text, session_id, prompt_id
+    )
     return {"attempt_id": attempt_id, "status": "uploading"}
 
 

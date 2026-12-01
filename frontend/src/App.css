@@ -554,3 +554,21 @@
   color: var(--muted-foreground);
   font-size: 0.85rem;
 }
+
+/* Voice check (calibration) */
+.calibration-intro {
+  margin: 0 0 16px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.calibration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.calibration-actions button {
+  min-height: 44px;
+}

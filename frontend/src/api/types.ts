@@ -38,6 +38,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions/{session_id}/calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calibrate the learner's pitch
+         * @description The learner records the six tones on one syllable, one file each, in
+         *     this order: ma, má, mà, mả, mã, mạ. The backend stores the learner's
+         *     average pitch in the session so tone contours can be compared with the
+         *     native reference. Recordings are not kept. Until a session is
+         *     calibrated, attempts get transcript-only feedback.
+         */
+        post: operations["calibrateSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attempts": {
         parameters: {
             query?: never;
@@ -207,6 +231,20 @@ export interface components {
             /** @description Plain message the front end can show */
             message: string;
         };
+        Calibration: {
+            session_id: string;
+            /**
+             * @description Learner's average pitch in Hz
+             * @example 132.4
+             */
+            f0_avg_hz: number;
+            /** @description How many of the six recordings were usable (at least 4) */
+            used: number;
+            rejected: {
+                word: string;
+                reason: string;
+            }[];
+        };
         Error: {
             code: string;
             message: string;
@@ -280,6 +318,80 @@ export interface operations {
                 };
             };
             500: components["responses"]["ServerError"];
+        };
+    };
+    calibrateSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description Six recordings in the order ma, má, mà, mả, mã, mạ */
+                    audio: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Calibration stored for this session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calibration"];
+                };
+            };
+            /** @description Wrong number of recordings or empty file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown session_id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Audio file too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unsupported audio format */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too few usable recordings (code CALIBRATION_FAILED); ask the learner to record again */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     createAttempt: {

@@ -6,6 +6,7 @@ const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 
 type Session = components["schemas"]["Session"];
 type Attempt = components["schemas"]["Attempt"];
 type AttemptCreated = components["schemas"]["AttemptCreated"];
+type Calibration = components["schemas"]["Calibration"];
 type AttemptRequest = Omit<components["schemas"]["AttemptRequest"], "audio"> & {
   audio: Blob;
 };
@@ -67,9 +68,24 @@ export async function createAttempt(request: AttemptRequest): Promise<AttemptCre
   return parseResponse<AttemptCreated>(response);
 }
 
+export async function calibrateSession(sessionId: string, recordings: Blob[]): Promise<Calibration> {
+  const formData = new FormData();
+  for (const [index, recording] of recordings.entries()) {
+    const wavAudio = await convertBlobToWav(recording).catch(() => recording);
+    const extension = wavAudio.type.includes("wav") ? "wav" : "webm";
+    formData.append("audio", wavAudio, `calibration-${index + 1}.${extension}`);
+  }
+
+  const response = await fetch(`${apiBaseUrl}/sessions/${encodeURIComponent(sessionId)}/calibration`, {
+    method: "POST",
+    body: formData,
+  });
+  return parseResponse<Calibration>(response);
+}
+
 export async function getAttempt(attemptId: string): Promise<Attempt> {
   const response = await fetch(`${apiBaseUrl}/attempts/${encodeURIComponent(attemptId)}`);
   return parseResponse<Attempt>(response);
 }
 
-export type { Attempt, AttemptRequest, Session };
+export type { Attempt, AttemptRequest, Calibration, Session };

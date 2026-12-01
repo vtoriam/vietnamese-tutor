@@ -2,6 +2,7 @@ import "./App.css";
 
 import { useState } from "react";
 import { createSession, getPromptAudioUrl } from "@/api/client";
+import { CalibrationScreen } from "@/components/CalibrationScreen";
 import { EndScreen } from "@/components/EndScreen";
 import { ErrorState } from "@/components/ErrorState";
 import { PromptCard, type Prompt } from "@/components/PromptCard";
@@ -13,7 +14,7 @@ import { useAttempt } from "@/hooks/useAttempt";
 import prompts from "@/data/prompts.json";
 
 function App() {
-  const [step, setStep] = useState<"start" | "practice" | "end">("start");
+  const [step, setStep] = useState<"start" | "calibrate" | "practice" | "end">("start");
   const [promptIndex, setPromptIndex] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -57,7 +58,7 @@ function App() {
     try {
       const session = await createSession();
       setSessionId(session.session_id);
-      setStep("practice");
+      setStep("calibrate");
     } catch {
       setStartError("Could not start the session. Check your connection and try again.");
     } finally {
@@ -67,6 +68,10 @@ function App() {
 
   if (step === "start") {
     return <StartScreen onBegin={handleBegin} isStarting={isStarting} startError={startError} unit={prompt.unit} />;
+  }
+
+  if (step === "calibrate" && sessionId) {
+    return <CalibrationScreen sessionId={sessionId} onDone={() => setStep("practice")} />;
   }
 
   if (step === "end") {
