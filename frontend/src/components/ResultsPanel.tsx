@@ -9,6 +9,12 @@ import { unitLabel, type Unit } from "@/lib/unitLabel";
 type Feedback = components["schemas"]["Feedback"];
 type FeedbackItem = components["schemas"]["FeedbackItem"];
 
+const diagramUrls = import.meta.glob<string>("../../vocal-tract-diagrams/**/*.png", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
 type ResultsPanelProps = {
   attempt: Attempt;
   targetText: string;
@@ -41,7 +47,89 @@ function WordChip({ highlighted, children }: { highlighted: boolean; children: s
 
 const clean = (word: string) => word.toLowerCase().replace(/[.,!?;:"']/g, "").trim();
 
+type PronunciationDiagram = {
+  label: string;
+  url: string;
+};
+
+const initialDiagrams: Record<string, string> = {
+  "đ": "initial_consonants/vietnamese_d_stroke_northern_vocal_tract.png",
+  kh: "initial_consonants/vietnamese_kh_northern_vocal_tract.png",
+  ng: "initial_consonants/vietnamese_ng_vocal_tract.png",
+  ngh: "initial_consonants/vietnamese_ng_vocal_tract.png",
+  nh: "initial_consonants/vietnamese_nh_vocal_tract.png",
+  ch: "initial_consonants/vietnamese_tr_ch_northern_vocal_tract.png",
+  tr: "initial_consonants/vietnamese_tr_ch_northern_vocal_tract.png",
+};
+
+const finalDiagrams: Record<string, string> = {
+  c: "final_consonants/vietnamese_final_c_ch_northern_vocal_tract.png",
+  ch: "final_consonants/vietnamese_final_c_ch_northern_vocal_tract.png",
+  ng: "final_consonants/vietnamese_final_ng_northern_vocal_tract.png",
+  nh: "final_consonants/vietnamese_final_nh_northern_vocal_tract.png",
+  p: "final_consonants/vietnamese_final_p_northern_vocal_tract.png",
+  t: "final_consonants/vietnamese_final_t_northern_vocal_tract.png",
+};
+
+const vowelDiagrams: Record<string, string> = {
+  i: "vowels/vowel_01_i.png",
+  ê: "vowels/vowel_02_e_circ.png",
+  e: "vowels/vowel_03_e.png",
+  ư: "vowels/vowel_04_u_horn.png",
+  ơ: "vowels/vowel_05_o_horn.png",
+  â: "vowels/vowel_06_a_circ.png",
+  a: "vowels/vowel_07_a.png",
+  ă: "vowels/vowel_08_a_breve.png",
+  u: "vowels/vowel_09_u.png",
+  ô: "vowels/vowel_10_o_circ.png",
+  o: "vowels/vowel_11_o.png",
+};
+
+const initials = [
+  "ngh", "ng", "nh", "ph", "th", "tr", "ch", "kh", "gh", "gi", "qu",
+  "b", "c", "d", "đ", "g", "h", "k", "l", "m", "n", "p", "r", "s", "t", "v", "x",
+];
+const finals = ["ng", "nh", "ch", "c", "m", "n", "p", "t"];
+const toneMarks = /[\u0300\u0301\u0303\u0309\u0323]/g;
+
+function getPronunciationDiagrams(item: FeedbackItem): PronunciationDiagram[] {
+  const syllable = clean(item.expected)
+    .normalize("NFD")
+    .replace(toneMarks, "")
+    .normalize("NFC");
+  const initial = initials.find((sound) => syllable.startsWith(sound)) ?? "";
+  const afterInitial = syllable.slice(initial.length);
+  const final = finals.find((sound) => afterInitial.endsWith(sound) && afterInitial.length > sound.length) ?? "";
+  const vowelText = afterInitial.slice(0, afterInitial.length - final.length);
+  const category = item.category;
+  const includesInitial = category === "initial_consonant" || category === "other";
+  const includesFinal = category === "final_consonant" || category === "other";
+  const includesVowel = category === "tone" || category === "other";
+  const sounds: Array<{ label: string; path: string | undefined }> = [];
+
+  if (includesInitial && initialDiagrams[initial]) {
+    sounds.push({ label: `Initial consonant: ${initial}`, path: initialDiagrams[initial] });
+  }
+  if (includesVowel) {
+    for (const vowel of new Set(Array.from(vowelText, (letter) => letter === "y" ? "i" : letter))) {
+      if (vowelDiagrams[vowel]) {
+        sounds.push({ label: `Vowel: ${vowel}`, path: vowelDiagrams[vowel] });
+      }
+    }
+  }
+  if (includesFinal && finalDiagrams[final]) {
+    sounds.push({ label: `Final consonant: ${final}`, path: finalDiagrams[final] });
+  }
+
+  return sounds.flatMap(({ label, path }) => {
+    const url = path ? diagramUrls[`../../vocal-tract-diagrams/${path}`] : undefined;
+    return url ? [{ label, url }] : [];
+  });
+}
+
 function FeedbackCard({ item }: { item: FeedbackItem }) {
+  const diagrams = getPronunciationDiagrams(item);
+
   return (
     <article className="feedback-card">
       <div className="feedback-title">
@@ -57,6 +145,19 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
       <p className="feedback-tip">
         <strong>Tip:</strong> {item.tip}
       </p>
+      {diagrams.length > 0 ? (
+        <div className="pronunciation-diagrams">
+          <p className="pronunciation-diagrams-label">Pronunciation diagrams for {item.expected}</p>
+          <div className="pronunciation-diagram-list">
+            {diagrams.map((diagram) => (
+              <figure key={`${diagram.label}-${diagram.url}`}>
+                <img src={diagram.url} alt={`${diagram.label} vocal tract`} loading="lazy" />
+                <figcaption>{diagram.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {item.estimated_from_transcript ? <p className="estimated-label">Estimated from transcript</p> : null}
     </article>
   );

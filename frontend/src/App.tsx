@@ -1,6 +1,6 @@
 import "./App.css";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createSession, getPromptAudioUrl } from "@/api/client";
 import { CalibrationScreen } from "@/components/CalibrationScreen";
 import { EndScreen } from "@/components/EndScreen";
@@ -21,6 +21,8 @@ function App() {
   const [startError, setStartError] = useState<string | null>(null);
   const [listId, setListId] = useState<ListId | null>(listFromUrl);
   const [calibrated, setCalibrated] = useState(false);
+  const [recorderInstance, setRecorderInstance] = useState(0);
+  const lastAudioRef = useRef<Blob | null>(null);
   const attempt = useAttempt();
   const selectedList = PRACTICE_LISTS.find((list) => list.id === listId) ?? PRACTICE_LISTS[0];
   // Without the voice check the single-word tone drills can't be checked, so they are skipped.
@@ -39,6 +41,7 @@ function App() {
       : undefined;
 
   const handleSend = (audio: Blob) => {
+    lastAudioRef.current = audio;
     void attempt.submit({
       session_id: sessionId ?? "",
       target_text: prompt.vietnamese,
@@ -50,7 +53,26 @@ function App() {
     });
   };
 
+  const handleRetry = () => {
+    const errorCode = attempt.error?.code;
+    if (errorCode === "NO_SPEECH_DETECTED" || errorCode === "AUDIO_TOO_SHORT" || errorCode === "AUDIO_TOO_LONG") {
+      lastAudioRef.current = null;
+      attempt.reset();
+      setRecorderInstance((current) => current + 1);
+      return;
+    }
+
+    if (lastAudioRef.current) {
+      handleSend(lastAudioRef.current);
+      return;
+    }
+
+    attempt.reset();
+    setRecorderInstance((current) => current + 1);
+  };
+
   const handleNextPrompt = () => {
+    lastAudioRef.current = null;
     if (promptIndex === prompts.length - 1) {
       setStep("end");
       attempt.reset();
@@ -112,6 +134,7 @@ function App() {
         listName={selectedList.name}
         attempts={attempt.attempts}
         onPracticeAgain={() => {
+          lastAudioRef.current = null;
           setPromptIndex(0);
           setStep("practice");
           attempt.reset();
@@ -153,12 +176,18 @@ function App() {
               <ProgressValue />
             </Progress>
             <PromptCard key={prompt.id} prompt={prompt} />
-            <Recorder key={`${prompt.id}-${promptAttempts.length}`} onSend={handleSend} submissionStatus={submissionStatus} unit={prompt.unit} />
+            <Recorder
+              key={`${prompt.id}-${promptAttempts.length}-${recorderInstance}`}
+              onSend={handleSend}
+              submissionStatus={submissionStatus}
+              submissionFailed={attempt.error !== null}
+              unit={prompt.unit}
+            />
             {attempt.error ? (
               <ErrorState
                 code={attempt.error.code}
                 message={attempt.error.message}
-                onRetry={attempt.reset}
+                onRetry={handleRetry}
                 unit={prompt.unit}
               />
             ) : null}

@@ -1,5 +1,5 @@
 import { Mic, Square, Upload } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRecorder, type RecorderError, type RecorderStatus } from "@/hooks/useRecorder";
@@ -11,6 +11,7 @@ export type SubmissionStatus = "uploading" | "transcribing" | "analysing";
 type RecorderProps = {
   onSend?: (audio: Blob) => void;
   submissionStatus?: SubmissionStatus;
+  submissionFailed?: boolean;
   unit: Unit;
   sendLabel?: string;
 };
@@ -36,12 +37,31 @@ function statusLabel(status: RecorderStatus, submissionStatus?: SubmissionStatus
   return `0:00 / 0:${MAX_RECORDING_DURATION_MS / 1000}`;
 }
 
-export function Recorder({ onSend, submissionStatus, unit, sendLabel = "Send" }: RecorderProps) {
+export function Recorder({
+  onSend,
+  submissionStatus,
+  submissionFailed = false,
+  unit,
+  sendLabel = "Send",
+}: RecorderProps) {
   const recorder = useRecorder();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isSubmitting = recorder.status === "submitting";
   const isRecording = recorder.status === "recording";
   const isRecorded = recorder.status === "recorded";
+  const { setSubmitting } = recorder;
+
+  useEffect(() => {
+    if (submissionStatus) {
+      setSubmitting(true);
+    }
+  }, [setSubmitting, submissionStatus]);
+
+  useEffect(() => {
+    if (submissionFailed) {
+      setSubmitting(false);
+    }
+  }, [setSubmitting, submissionFailed]);
 
   const handleSend = () => {
     if (recorder.audioBlob && onSend) {

@@ -490,6 +490,45 @@
   color: var(--foreground);
 }
 
+.pronunciation-diagrams {
+  margin-top: 16px;
+}
+
+.feedback-card .pronunciation-diagrams-label {
+  margin-top: 0;
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pronunciation-diagram-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pronunciation-diagram-list figure {
+  width: min(100%, 150px);
+  margin: 0;
+}
+
+.pronunciation-diagram-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.pronunciation-diagram-list figcaption {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .estimated-label {
   font-size: 0.75rem;
 }
