@@ -159,6 +159,17 @@ def _best_tone(d):
     return best
 
 
+def _gate_or_closest(diff, evidence, word):
+    """(word, tone) it sounded like: the tone the drill check named, else the closest by shape."""
+    tone = diff.get("sounded_like")
+    if tone:
+        from compare import TONE_MARKS
+        mark = {v: k for k, v in TONE_MARKS.items()}.get(tone, "")
+        base = "".join(ch for ch in unicodedata.normalize("NFD", word) if ch not in TONE_MARKS)
+        return unicodedata.normalize("NFC", base + mark), tone
+    return _closest_tone(evidence["your_contour"], word, evidence.get("your_contour_unshifted"))
+
+
 def _closest_tone(contour, word, unshifted=None):
     """(word, tone) of the native tone the attempt sounds most like, or None."""
     d = _tone_distances(contour, word, unshifted)
@@ -260,29 +271,108 @@ TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllab
 TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllable is closer by more than this
 
 
+NGA_LOW_START_ST = 1.0    # native ngã starts 2-3 st above the speaker's average; sắc starts below it
+NANG_HEIGHT_MARGIN_ST = 1.5   # nặng sits ~3 st higher than huyền; closer to huyền by this much = said like huyền
+
+
+def _start_height(unshifted):
+    """Average of the first two pitch points, re the speaker's own average (None if unvoiced)."""
+    v = _arr(unshifted or [])[:2]
+    v = v[~np.isnan(v)]
+    return float(v.mean()) if v.size else None
+
+
+def _mean_height(unshifted):
+    v = _arr(unshifted or [])
+    v = v[~np.isnan(v)]
+    return float(v.mean()) if v.size else None
+
+
+def _flag(result, syl, ev, sounded_like=None):
+    syl["result"] = "differs"
+    result["detected_differences"].append({
+        "word_index": syl["word_index"], "expected": syl["syllable"], "heard": None,
+        "category": "tone", "expected_tone": syl["expected_tone"], "source": "acoustic",
+        "evidence": ev, "closer_to_other_tone": True, "sounded_like": sounded_like})
+
+
+# (tone it sounded like, target tone) -> the cue that tells them apart, in plain words
+SISTER_CUES = {
+    ("sắc", "ngã"): "Ngã starts high, above your normal voice. Yours started low, like sắc.",
+    ("huyền", "nặng"): "Nặng sits higher and stops short. Yours went as low as huyền.",
+    ("nặng", "huyền"): "Huyền is longer and sinks lower. Yours was short and high, like nặng.",
+}
+
+
+def _is_textbook_hoi(contour):
+    """Dips clearly, then comes back up only part of the way (a sắc rises well above its start)."""
+    c = _arr(contour)
+    start, low, end = np.nanmean(c[:2]), np.nanmin(c[2:8]), np.nanmean(c[-2:])
+    if np.isnan([start, low, end]).any():
+        return False
+    return start - low >= 2.0 and end - low >= 1.0 and end - start <= 1.0
+
+
 def _tone_gate(result):
-    """The tolerance band alone lets some wrong tones through (e.g. tà passes as tạ), so for drills
-    also require the attempt to be closest to the target among the six native tones."""
+    """Second check for single-word drills, on top of the tolerance band.
+
+    1. Shape: the attempt must not be clearly closer (by shape) to a different, unrelated tone.
+    2. Sister tones with the same shape are told apart only in the direction learners get wrong,
+       and only with clear evidence, so a correct tone said a bit high or low isn't rejected:
+       - ngã said like sắc: started low instead of high.
+       - nặng said like huyền: sat as low as huyền.
+    3. hỏi said the textbook way (dip, then rise) is accepted; it is fine in Northern speech even
+       though our native speaker's hỏi mostly falls.
+    """
     for syl in result["syllables"]:
         ev = syl.get("evidence")
-        if syl["result"] != "matches native" or ev is None:
+        if ev is None:
             continue
         target = syl["expected_tone"]
-        d = _tone_distances(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
+
+        if target == "hỏi" and syl["result"] == "differs" and _is_textbook_hoi(ev["your_contour"]):
+            syl["result"] = "matches native"                       # textbook hỏi
+            result["detected_differences"] = [d for d in result["detected_differences"]
+                                              if d["word_index"] != syl["word_index"]]
+            continue
+        if syl["result"] != "matches native":
+            continue
+
+        d = _tone_distances(ev["your_contour"], syl["syllable"])     # shape only
         if target not in d:
             continue
-        best = _best_tone(d)
-        if best == target:
+        best = min(d, key=lambda t: d[t][1])
+        sisters = {frozenset({"sắc", "ngã"}), frozenset({"huyền", "nặng"}), frozenset({"huyền", "hỏi"})}
+        if best != target and frozenset({best, target}) not in sisters and d[target][1] - d[best][1] > TONE_GATE_ST:
+            _flag(result, syl, ev, best)
             continue
-        both_falling = {best, target} <= FALLING_PAIR
-        margin = (_cost(d, target) - _cost(d, best)) if both_falling else (d[target][1] - d[best][1])
-        if margin > TONE_GATE_ST:
-            syl["result"] = "differs"
-            result["detected_differences"].append({
-                "word_index": syl["word_index"], "expected": syl["syllable"], "heard": None,
-                "category": "tone", "expected_tone": target, "source": "acoustic",
-                "evidence": ev, "closer_to_other_tone": True})
+
+        raw = ev.get("your_contour_unshifted")
+        if target == "ngã" and "sắc" in d:
+            start = _start_height(raw)
+            if start is not None and start < NGA_LOW_START_ST and d["sắc"][1] <= d["ngã"][1] + TONE_GATE_ST:
+                _flag(result, syl, ev, "sắc")
+        elif target == "nặng" and "huyền" in d:
+            h = _mean_height(raw)
+            nat = {t: float(np.nanmean(_arr(native_reference()[_key_for(d[t][0])]["syllables"][0]["contour_mean"])))
+                   for t in ("nặng", "huyền")}
+            if h is not None and abs(h - nat["nặng"]) - abs(h - nat["huyền"]) > NANG_HEIGHT_MARGIN_ST:
+                _flag(result, syl, ev, "huyền")
+        elif target == "huyền" and "nặng" in d:
+            # nặng said for huyền: needs BOTH a nặng-like height AND nặng-like shortness,
+            # so a huyền that is just said higher than usual is still accepted
+            h = _mean_height(raw)
+            nat_ref = {t: native_reference()[_key_for(d[t][0])]["syllables"][0] for t in ("nặng", "huyền")}
+            nat = {t: float(np.nanmean(_arr(r["contour_mean"]))) for t, r in nat_ref.items()}
+            short = ev["duration_ms"]["yours"] < 0.5 * (nat_ref["nặng"]["duration_ms_mean"] + nat_ref["huyền"]["duration_ms_mean"])
+            if h is not None and short and abs(h - nat["huyền"]) - abs(h - nat["nặng"]) > NANG_HEIGHT_MARGIN_ST:
+                _flag(result, syl, ev, "nặng")
     return result
+
+
+def _key_for(word):
+    from compare import _key
+    return _key(word)
 
 
 def tone_check(acoustic_result):
@@ -303,7 +393,9 @@ def tone_check(acoustic_result):
             entry["native_contour"] = ev["native_contour"]
             entry["native_tolerance"] = ev["native_tolerance"]
             if result == "wrong":
-                closest = _closest_tone(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
+                diff = next((x for x in (acoustic_result or {}).get("detected_differences", [])
+                             if x["word_index"] == syl["word_index"]), {})
+                closest = _gate_or_closest(diff, ev, syl["syllable"])
                 if closest and closest[1] != syl["expected_tone"]:
                     entry["sounded_like"] = closest[1]
         out.append(entry)
@@ -344,7 +436,7 @@ def tone_drill_feedback(result):
     lines = []
     if pitch_off:
         mine = _shape(evidence["your_contour"])
-        closest = _closest_tone(evidence["your_contour"], word, evidence.get("your_contour_unshifted"))
+        closest = _gate_or_closest(diff, evidence, word)
         if closest and closest[1] != tone:
             summary = (f"Close! Your '{word}' sounded more like '{closest[0]}' "
                        f"({TONE_NAMES.get(closest[1], closest[1])}) than '{word}' ({TONE_NAMES.get(tone, tone)}).")
@@ -352,13 +444,20 @@ def tone_drill_feedback(result):
             summary = f"Close! Your '{word}' was nearly the native {label} tone."
         if mine:
             lines.append(f"What we heard: your voice {mine}.")
+        cue = SISTER_CUES.get((diff.get("sounded_like"), tone))
+        if cue:
+            lines.append(cue)
         lines.append(f"What it should do: the {tone} tone {TONE_SHAPES.get(tone, 'has its own shape')}.")
         parts = _part_by_part(evidence)
         if any(not p.split(": ", 1)[1].startswith("good") for p in parts):
             lines += ["", "Part by part:"] + parts
         lines += ([""] if extra and lines[-1] != "" and not lines[-1].startswith("•") else []) + extra
     else:
-        summary = f"Almost! The pitch of your '{word}' was right, with one small thing to fix."
+        closest = _gate_or_closest(diff, evidence, word)
+        if tone == "nặng" and closest and closest[1] == "huyền":
+            summary = f"Almost! Your '{word}' sounded a bit like '{closest[0]}' (low falling). Nặng should be shorter and stop suddenly."
+        else:
+            summary = f"Almost! The pitch of your '{word}' was right, with one small thing to fix."
         lines += extra
 
     steps = [st.format(w=word) for st in TONE_STEPS.get(tone, [])]
