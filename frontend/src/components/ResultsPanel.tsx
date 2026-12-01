@@ -39,6 +39,8 @@ function WordChip({ highlighted, children }: { highlighted: boolean; children: s
   return <span className={`word-chip ${highlighted ? "word-chip-highlighted" : ""}`}>{children}</span>;
 }
 
+const clean = (word: string) => word.toLowerCase().replace(/[.,!?;:"']/g, "").trim();
+
 function FeedbackCard({ item }: { item: FeedbackItem }) {
   return (
     <article className="feedback-card">
@@ -46,7 +48,7 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
         <strong>{item.expected}</strong>
         <Badge variant="outline">{categoryLabels[item.category]}</Badge>
       </div>
-      {item.heard ? (
+      {item.heard && clean(item.heard) !== clean(item.expected) ? (
         <p className="feedback-heard">
           Expected “{item.expected}”, heard “{item.heard}”.
         </p>

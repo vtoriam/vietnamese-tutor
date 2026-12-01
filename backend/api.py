@@ -186,6 +186,20 @@ def _extra_checks(evidence, tone):
     return lines
 
 
+def plain_english_evidence(acoustic_result):
+    """Swap the numeric pitch evidence for learner-friendly notes before it goes to the LLM."""
+    for d in (acoustic_result or {}).get("detected_differences", []):
+        ev, tone, word = d["evidence"], d["expected_tone"], d["expected"]
+        mine = _shape(ev["your_contour"])
+        d["evidence"] = {
+            "what_the_learner_did": f"their voice {mine}" if mine else "unclear",
+            "what_the_tone_should_do": f"the {tone} ({TONE_NAMES.get(tone, tone)}) tone {TONE_SHAPES.get(tone, '')}",
+            "part_by_part": [line.lstrip("• ") for line in _part_by_part(ev) + _extra_checks(ev, tone)],
+            "practice_steps": [st.format(w=word) for st in TONE_STEPS.get(tone, [])],
+        }
+    return acoustic_result
+
+
 def tone_drill_feedback(result):
     """Turn compare()'s verdict for one syllable into feedback a learner can act on."""
     if not result["syllables"]:
@@ -365,6 +379,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         with attempts_lock:
             attempts[attempt_id]["reference_source"] = reference_source   # for the study log
 
+        acoustic_result = plain_english_evidence(acoustic_result)
         differences = combine_differences(target_text, transcript, acoustic_result)
         llm_result = get_feedback(
             target_text,
