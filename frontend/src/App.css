@@ -94,16 +94,6 @@
 .mic-check-card button svg {
   width: 16px;
 }
-
-.consent-placeholder {
-  margin: 12px 0 20px;
-  padding: 14px;
-  border: 1px dashed var(--input);
-  border-radius: 14px;
-  color: var(--muted-foreground);
-  font-size: 0.8rem;
-}
-
 .start-error {
   margin: 0 0 12px;
   color: var(--destructive);
@@ -112,6 +102,7 @@
 
 .begin-button {
   width: 100%;
+  margin-top: 8px;
   min-height: 52px;
   border-radius: 14px;
 }
@@ -571,4 +562,14 @@
 
 .calibration-actions button {
   min-height: 44px;
+}
+
+.calibration-skip {
+  display: block;
+  margin: 12px auto 0;
+  color: var(--muted-foreground);
+}
+
+.calibration-skip-warning {
+  margin-top: 16px;
 }
