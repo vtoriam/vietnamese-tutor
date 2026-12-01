@@ -60,17 +60,30 @@ def analyse(audio_path, model_id=DEFAULT_MODEL):
     generated = out.sequences[0][-logp.shape[0]:]
 
     tokens = []
+    word_groups = []                      # [token ids, probabilities] per word
     for token_id, lp in zip(generated.tolist(), logp.tolist()):
         piece = processor.tokenizer.decode([token_id], skip_special_tokens=False)
         if piece.startswith("<|"):  # control tokens
             continue
         p = math.exp(lp)
         tokens.append({"token": piece.strip(), "confidence": round(p, 3), "low": p < LOW_CONFIDENCE})
+        if piece.startswith(" ") or not word_groups:   # a leading space starts a new word
+            word_groups.append([[], []])
+        word_groups[-1][0].append(token_id)
+        word_groups[-1][1].append(p)
+
+    # How sure the model was about each word (its least certain piece), punctuation-only words dropped.
+    words = []
+    for ids, probs in word_groups:
+        word = processor.tokenizer.decode(ids, skip_special_tokens=True).strip()
+        if word.strip(".,!?;:\"' "):
+            words.append({"word": word, "confidence": round(min(probs), 3)})
 
     probs = [t["confidence"] for t in tokens]
     return {
         "text": text,
         "tokens": tokens,
+        "words": words,
         "mean_confidence": round(sum(probs) / len(probs), 3) if probs else None,
         "min_confidence": min(probs) if probs else None,
     }

@@ -16,6 +16,7 @@ import unicodedata
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sound_hints import missing_word_hint, sound_hints
 
 load_dotenv(Path(__file__).with_name(".env"))
 
@@ -50,6 +51,13 @@ Plain language (the learner has no linguistics or audio background):
   Build the explanation from what_the_learner_did vs what_the_tone_should_do and the part_by_part notes that are not "good". Mention what was good too.
   Build the tip from practice_steps (you may shorten them). Never add numbers.
 - Be warm and encouraging. Learners should come away knowing exactly what to try next.
+Sounds:
+- A difference may include sound_hints with likely_cause and how_to_fix for each part that differed.
+  These come from known patterns for English speakers and are reliable: base the explanation on likely_cause
+  and the tip on how_to_fix (you may reword slightly, keep the concrete instruction). Do not invent other causes.
+- If a difference has heard_certainty "unsure", the app was not sure what it heard. Say it "might" have
+  sounded like that, keep it gentle, and suggest listening to the native audio.
+- If the transcript matched the target and there are no differences, say clearly what went well.
 Return JSON only."""
 
 FEEDBACK_SCHEMA = {
@@ -123,13 +131,14 @@ def find_differences(target, transcript):
     Words are matched by position, which is fine for single words and short phrases.
     """
     clean = lambda w: w.strip(".,!?;:\"' ")
-    expected_words = target.split()
+    expected_words = [clean(w) for w in target.split()]   # "quá!" -> "quá"; keeps word positions
     heard_words = [clean(w) for w in transcript.split() if clean(w)]
     diffs = []
     for i, exp in enumerate(expected_words):
         heard = heard_words[i] if i < len(heard_words) else None
         if heard is None:
-            diffs.append({"word_index": i, "expected": exp, "heard": None, "category": "other"})
+            diffs.append({"word_index": i, "expected": exp, "heard": None, "category": "other",
+                          "sound_hints": missing_word_hint()})
             continue
         e, h = parse_syllable(exp), parse_syllable(heard)
         differing = []
@@ -146,6 +155,9 @@ def find_differences(target, transcript):
             "differing_parts": differing,
             "expected_parts": e, "heard_parts": h,
         }
+        hints = sound_hints(e, h, differing)
+        if hints:
+            diff["sound_hints"] = hints
         if "initial" not in differing and e["initial"] != h["initial"]:
             diff["note"] = f"initials {e['initial']!r} and {h['initial']!r} sound the same in the Northern dialect"
         diffs.append(diff)
