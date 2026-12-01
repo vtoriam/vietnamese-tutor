@@ -97,11 +97,20 @@ def _compare_contour(learner, native, tol):
         runs.append(cur)
     # A single point just outside the band is usually timing (the rise starting a moment early
     # or late), not a different tone. Count it only if it is far out (2x the tolerance).
-    # A lone point at the very start or end is the consonant starting or the voice fading out,
-    # not the tone, so it never counts on its own.
+    # Edges: the first two points are where a consonant starts (a humming ng/m/n/l carries its own
+    # pitch), so a stretch only there is ignored. At the end, a single last point is ignored (the voice
+    # sagging as it stops), but two or more points off at the end still count - a rise that falls short
+    # is a real error. A single point elsewhere counts only if far out (2x the tolerance): timing.
     last = len(diff) - 1
-    runs = [r for r in runs
-            if len(r) >= 2 or (abs(diff[r[0]]) > 2 * T[r[0]] and r[0] not in (0, last))]
+
+    def counts(r):
+        if max(r) <= 1:                          # only the consonant onset
+            return False
+        if r == [last]:                          # only the final sag
+            return False
+        return len(r) >= 2 or abs(diff[r[0]]) > 2 * T[r[0]]
+
+    runs = [r for r in runs if counts(r)]
     summary = [{
         "points": f"{r[0] + 1}-{r[-1] + 1}" if len(r) > 1 else str(r[0] + 1),
         "part": _region(r),
