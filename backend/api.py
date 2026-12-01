@@ -304,6 +304,12 @@ SISTER_CUES = {
 }
 
 
+def _drops_at_end(contour):
+    """Voice falls sharply on the last point after rising: the English 'statement' ending."""
+    c = _arr(contour)
+    return not np.isnan(c[-2:]).any() and c[-2] - c[-1] >= 2.0 and c[-2] - np.nanmin(c[:7]) >= 2.0
+
+
 def _is_textbook_hoi(contour):
     """Dips clearly, then comes back up only part of the way (a sắc rises well above its start)."""
     c = _arr(contour)
@@ -416,6 +422,9 @@ def tone_drill_feedback(result):
 
     if syl["result"] == "matches native":
         ev = syl.get("evidence")
+        if ev and _drops_at_end(ev["your_contour"]) and tone in ("sắc", "ngã"):
+            return {**good, "summary": good["summary"] + " One thing to polish: your voice dropped right as you"
+                    " finished. Keep it up until the sound stops, without the falling ending English words have."}
         if ev and ev["duration_ms"]["outside_native_range"] and ev["duration_ms"]["yours"] > ev["duration_ms"]["native_range"][1]:
             return {**good, "summary": good["summary"] + " You held it a little longer than the native speaker, but that's fine."}
         return good
@@ -545,6 +554,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
 
         learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
         range_scale = sessions.get(session_id, {}).get("range_scale", 1.0)
+        ngang_ms = sessions.get(session_id, {}).get("ngang_ms")
         if TONE_DRILL.match(prompt_id):
             # single-word tone drill: pitch check against Duong only (ASR is unreliable on one syllable)
             if learner_f0_avg is None:
@@ -552,7 +562,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 return
             with attempts_lock:
                 attempts[attempt_id]["status"] = "analysing"
-            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale)
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale, ngang_ms)
             with attempts_lock:
                 attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
                 attempts[attempt_id]["status"] = "done"
@@ -580,7 +590,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         reference_source = None
         if learner_f0_avg is not None:
             # 1. Duong's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
-            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale)
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale, ngang_ms)
             if result["reference_phrase"] is not None:
                 acoustic_result, reference_source = result, f"duong_reference_phrase_{result['reference_phrase']}"
             # 2. otherwise the single prompt recording in Audio/, if there is one
@@ -719,6 +729,7 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
 
     sessions[session_id]["f0_avg_hz"] = result["f0_avg_hz"]
     sessions[session_id]["range_scale"] = result["range_scale"]
+    sessions[session_id]["ngang_ms"] = result.get("ngang_ms")
     return {"session_id": session_id, **result}
 
 

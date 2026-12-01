@@ -52,17 +52,21 @@ def _recording_f0(path):
     mean = float(np.mean(voiced))
     if not F0_RANGE_HZ[0] <= mean <= F0_RANGE_HZ[1]:
         return None, f"pitch {mean:.0f} Hz outside the expected range"
-    return voiced, None
+    return (voiced, round(len(seg) / tf.SR * 1000)), None
 
 
 def calibrate(paths, words=CALIB_WORDS):
     """Average F0 from the calibration recordings. Raises CalibrationError if too few are usable."""
     means, frames, rejected = [], [], []
+    ngang_ms = None
     for word, path in zip(words, paths):
-        voiced, reason = _recording_f0(path)
-        if voiced is None:
+        got, reason = _recording_f0(path)
+        if got is None:
             rejected.append({"word": word, "reason": reason})
         else:
+            voiced, duration_ms = got
+            if word == words[0]:
+                ngang_ms = duration_ms            # "ma": the learner's own level-tone length
             means.append(float(np.mean(voiced)))
             frames.append(voiced)
     if len(means) < MIN_USABLE:
@@ -74,7 +78,7 @@ def calibrate(paths, words=CALIB_WORDS):
     range_st = float(np.percentile(semitones, 90) - np.percentile(semitones, 10))
     scale = float(np.clip(NATIVE_RANGE_ST / max(range_st, 0.1), *RANGE_SCALE_LIMITS))
     return {"f0_avg_hz": round(f0_avg, 1), "used": len(means), "rejected": rejected,
-            "range_st": round(range_st, 2), "range_scale": round(scale, 2)}
+            "range_st": round(range_st, 2), "range_scale": round(scale, 2), "ngang_ms": ngang_ms}
 
 
 if __name__ == "__main__":

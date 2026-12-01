@@ -34,6 +34,10 @@ REFERENCE = HERE / "reference" / "reference_final.json"
 
 MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge a syllable
 DURATION_MARGIN = 0.3     # learners are slower: flag only outside native range +/- 30 %
+# nặng is short compared with the speaker's own level tone (native: about half as long), so judge it
+# against the learner's own "ma" from the voice check, not the native speaker's milliseconds.
+NANG_MAX_RATIO = 0.8      # nặng longer than 80 % of the learner's own level tone = not cut short
+NANG_FALLBACK = 2.0       # no voice check: allow up to 2x the native nặng length
 CONTOUR_TOLERANCE_ST = 1.5  # single prompt takes have no variance estimate
 REGIONS = [(0, 3, "start"), (3, 7, "middle"), (7, 10, "end")]    # point index ranges
 TONE_MARKS = {
@@ -93,7 +97,11 @@ def _compare_contour(learner, native, tol):
         runs.append(cur)
     # A single point just outside the band is usually timing (the rise starting a moment early
     # or late), not a different tone. Count it only if it is far out (2x the tolerance).
-    runs = [r for r in runs if len(r) >= 2 or abs(diff[r[0]]) > 2 * T[r[0]]]
+    # A lone point at the very start or end is the consonant starting or the voice fading out,
+    # not the tone, so it never counts on its own.
+    last = len(diff) - 1
+    runs = [r for r in runs
+            if len(r) >= 2 or (abs(diff[r[0]]) > 2 * T[r[0]] and r[0] not in (0, last))]
     summary = [{
         "points": f"{r[0] + 1}-{r[-1] + 1}" if len(r) > 1 else str(r[0] + 1),
         "part": _region(r),
@@ -112,7 +120,7 @@ def _scaled(contour, scale):
     return [None if v is None else v * scale for v in contour]
 
 
-def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.0):
+def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.0, learner_ngang_ms=None):
     """Compare one recording with the reference for target_text.
     range_scale (from calibration) stretches the learner's pitch movements to the native range."""
     words = tf.syllables_from_text(target_text)
@@ -133,6 +141,11 @@ def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.
         lo, hi = nat["duration_ms_range"]
         lo, hi = lo * (1 - DURATION_MARGIN), hi * (1 + DURATION_MARGIN)
         dur_off = not lo <= mine["duration_ms"] <= hi
+        if nat["tone"] == "nặng":                     # only "too long" matters, relative to the learner
+            limit = (NANG_MAX_RATIO * learner_ngang_ms if learner_ngang_ms
+                     else NANG_FALLBACK * nat["duration_ms_range"][1])
+            dur_off = mine["duration_ms"] > limit
+            hi = limit
 
         if shifted is None:
             verdict = "not measurable"                # whisper / too little pitch: don't blame learner
