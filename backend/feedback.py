@@ -25,7 +25,7 @@ MAX_OUTPUT_TOKENS = 2000          # thinking counts toward this, so leave room f
 
 # Combining marks that carry the six Vietnamese tones (ngang has no mark).
 TONE_MARKS = {"\u0300": "huyền", "\u0301": "sắc", "\u0309": "hỏi", "\u0303": "ngã", "\u0323": "nặng"}
-CATEGORIES = ["tone", "vowel", "initial_consonant", "final_consonant", "other"]
+CATEGORIES = ["tone", "initial_consonant", "final_consonant", "other"]
 
 SYSTEM_PROMPT = """You are a pronunciation tutor for English-speaking learners of Vietnamese (Northern dialect).
 You explain differences that have ALREADY been detected. You do not decide whether a difference exists.
@@ -34,6 +34,9 @@ Rules:
 - The transcript comes from a speech recogniser and may be wrong. Write "the recogniser heard..." or "the transcript suggests...", not "you said...".
 - Northern dialect: d, gi and r sound the same, as do s and x, and ch and tr. A spelling difference between them is NOT an error. Never tell the learner to change one into another.
 - Each detected difference lists expected_parts, heard_parts and differing_parts (initial, vowel, final, tone). Explain only the parts in differing_parts. You may say the other parts matched.
+- A difference with source "acoustic" or acoustic_evidence is backed by pitch-contour analysis. Treat that evidence as authoritative for tone; do not infer a tone error from the transcript when acoustic evidence says it matched.
+- acoustic_backed_parts lists the parts supported acoustically; contour evidence supports tone only.
+- For acoustic evidence, explain only what the supplied contour evidence supports. Do not claim the recogniser heard a specific tone.
 - Cover tones, vowels, initial consonants and final consonants only. No grammar or vocabulary comments.
 - Write in English. Use Vietnamese only for the target word and examples.
 - summary: one or two plain, encouraging sentences. No score or percentage.
@@ -142,6 +145,70 @@ def find_differences(target, transcript):
     return diffs
 
 
+def combine_differences(target, transcript, acoustic_result=None):
+    """Combine transcript differences with acoustic tone judgments when measurable."""
+    differences = find_differences(target, transcript)
+    heard_words = [
+        word.strip(".,!?;:\"' ")
+        for word in transcript.split()
+        if word.strip(".,!?;:\"' ")
+    ]
+    acoustic_result = acoustic_result or {}
+    verdicts = {
+        item["word_index"]: item["result"]
+        for item in acoustic_result.get("syllables", [])
+    }
+
+    combined = []
+    for difference in differences:
+        if verdicts.get(difference["word_index"]) == "matches native":
+            parts = difference.get("differing_parts", [])
+            if "tone" in parts:
+                parts.remove("tone")
+                difference["expected_parts"].pop("tone", None)
+                difference["heard_parts"].pop("tone", None)
+                if not parts:
+                    continue
+                difference["category"] = (
+                    PART_CATEGORY.get(parts[0], "other") if len(parts) == 1 else "other"
+                )
+        if difference["category"] == "vowel":
+            difference["category"] = "other"
+        combined.append(difference)
+
+    for acoustic in acoustic_result.get("detected_differences", []):
+        index = acoustic["word_index"]
+        existing = next((item for item in combined if item["word_index"] == index), None)
+        if existing is None:
+            combined.append({
+                "word_index": index,
+                "expected": acoustic["expected"],
+                "heard": heard_words[index] if index < len(heard_words) else None,
+                "category": "tone",
+                "differing_parts": ["tone"],
+                "expected_parts": {"tone": acoustic["expected_tone"]},
+                "heard_parts": {"tone": None},
+                "source": "acoustic",
+                "acoustic_backed_parts": ["tone"],
+                "acoustic_evidence": acoustic["evidence"],
+            })
+            continue
+
+        parts = existing.setdefault("differing_parts", [])
+        if "tone" not in parts:
+            parts.append("tone")
+            existing.setdefault("expected_parts", {})["tone"] = acoustic["expected_tone"]
+            existing.setdefault("heard_parts", {})["tone"] = None
+        existing["category"] = (
+            PART_CATEGORY.get(parts[0], "other") if len(parts) == 1 else "other"
+        )
+        existing["source"] = "acoustic" if parts == ["tone"] else "mixed"
+        existing["acoustic_backed_parts"] = ["tone"]
+        existing["acoustic_evidence"] = acoustic["evidence"]
+
+    return combined
+
+
 def validate(feedback, n_words):
     """Return an error message, or None if the feedback is acceptable."""
     for item in feedback["items"]:
@@ -152,7 +219,7 @@ def validate(feedback, n_words):
     return None
 
 
-def get_feedback(target, meaning, transcript, confidence=None):
+def get_feedback(target, meaning, transcript, confidence=None, detected_differences=None):
     """Ask the LLM to explain the detected differences. One retry on a bad response."""
     from anthropic import Anthropic  # imported here so the code above can be tested without it
 
@@ -163,7 +230,11 @@ def get_feedback(target, meaning, transcript, confidence=None):
         )
 
     client = Anthropic(api_key=api_key)
-    diffs = find_differences(target, transcript)
+    diffs = (
+        find_differences(target, transcript)
+        if detected_differences is None
+        else detected_differences
+    )
     message = {
         "target_word": target,
         "english_meaning": meaning,

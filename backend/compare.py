@@ -1,5 +1,5 @@
 """
-Compare a learner's attempt with the native reference (reference_final.json).
+Compare a learner's attempt with native prompt audio or reference_final.json.
 
 Plain arithmetic, no interpretation: for each syllable the learner's 10-point
 contour is shifted to the native average level (so only the shape counts) and
@@ -15,6 +15,10 @@ From other code:
     from compare import compare, load_reference
     result = compare("attempt.wav", "xin chào", learner_f0_avg, load_reference())
     result["detected_differences"]   # -> merge into feedback.py's list
+
+    result = compare_audio_reference(
+        "attempt.wav", "xin chào", learner_f0_avg, "prompt_reference.wav"
+    )
 """
 import argparse
 import json
@@ -30,12 +34,28 @@ REFERENCE = HERE / "reference" / "reference_final.json"
 
 MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge a syllable
 DURATION_MARGIN = 0.3     # learners are slower: flag only outside native range +/- 30 %
+CONTOUR_TOLERANCE_ST = 1.5  # single prompt takes have no variance estimate
 REGIONS = [(0, 3, "start"), (3, 7, "middle"), (7, 10, "end")]    # point index ranges
+TONE_MARKS = {
+    "\u0300": "huyền",
+    "\u0301": "sắc",
+    "\u0309": "hỏi",
+    "\u0303": "ngã",
+    "\u0323": "nặng",
+}
 
 
 def _key(text):
     """Phrase key: syllables, lower case, no punctuation, NFC."""
     return " ".join(unicodedata.normalize("NFC", w) for w in tf.syllables_from_text(text))
+
+
+def _tone(syllable):
+    """Return the tone indicated by a syllable's Vietnamese diacritics."""
+    for mark in unicodedata.normalize("NFD", syllable.lower()):
+        if mark in TONE_MARKS:
+            return TONE_MARKS[mark]
+    return "ngang"
 
 
 def load_reference(path=REFERENCE):
@@ -132,6 +152,52 @@ def compare(attempt_path, target_text, learner_f0_avg, reference):
             "word_index": i, "expected": word, "heard": None, "category": "tone",
             "expected_tone": nat["tone"], "source": "acoustic", "evidence": evidence})
     return result
+
+
+def compare_audio_reference(attempt_path, target_text, learner_f0_avg, reference_audio_path):
+    """Compare a learner recording directly with the matching native prompt audio."""
+    words = tf.syllables_from_text(target_text)
+    reference_f0_avg = tf.utterance_f0_avg(str(reference_audio_path), len(words))
+    if reference_f0_avg is None:
+        return {
+            "target_text": target_text,
+            "reference_phrase": target_text,
+            "learner_f0_avg_hz": round(float(learner_f0_avg), 1),
+            "syllables": [
+                {"word_index": i, "syllable": word, "result": "not measurable"}
+                for i, word in enumerate(words)
+            ],
+            "detected_differences": [],
+            "note": "reference audio has no measurable pitch",
+        }
+
+    reference_features = tf.extract(
+        str(reference_audio_path), reference_f0_avg, words=words
+    )
+    phrase = {
+        "num": target_text,
+        "text": target_text,
+        "syllables": [
+            {
+                "syllable": word,
+                "tone": _tone(word),
+                "contour_mean": feature["contour_semitones_10pt"],
+                "contour_tolerance": [CONTOUR_TOLERANCE_ST] * 10,
+                "duration_ms_range": [
+                    feature["duration_ms"],
+                    feature["duration_ms"],
+                ],
+                "voicing_break": "yes" if feature["unvoiced_mid_syllable"] else "no",
+            }
+            for word, feature in zip(words, reference_features)
+        ],
+    }
+    return compare(
+        attempt_path,
+        target_text,
+        learner_f0_avg,
+        {_key(target_text): phrase},
+    )
 
 
 if __name__ == "__main__":
