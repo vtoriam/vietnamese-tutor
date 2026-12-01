@@ -50,6 +50,8 @@ Plain language (the learner has no linguistics or audio background):
 - acoustic_evidence is already in plain words: what_the_learner_did, what_the_tone_should_do, part_by_part and practice_steps.
   Build the explanation from what_the_learner_did vs what_the_tone_should_do and the part_by_part notes that are not "good". Mention what was good too.
   Build the tip from practice_steps (you may shorten them). Never add numbers.
+  If acoustic_evidence has key_point, it is the most important thing: lead the explanation with it
+  and make the summary mention it plainly. Don't call it "a small tweak".
 - Be warm and encouraging. Learners should come away knowing exactly what to try next.
 Sounds:
 - A difference may include sound_hints with likely_cause and how_to_fix for each part that differed.

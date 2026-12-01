@@ -251,6 +251,22 @@ def drop_if_misaligned(acoustic_result, target_text, transcript):
     return acoustic_result
 
 
+def _key_point(contour, tone):
+    """The one most useful thing to say, for patterns learners often produce."""
+    c = _arr(contour)
+    if np.isnan(c[:2]).all() or np.isnan(c[-2:]).all() or np.isnan(c[2:8]).all():
+        return None
+    start, low, end = np.nanmean(c[:2]), np.nanmin(c[2:8]), np.nanmean(c[-2:])
+    if tone == "hỏi" and start - low >= 1.5 and end - start > TEXTBOOK_HOI_MAX_RISE:
+        return ("The dip was good, but the voice came back up much higher than where it started, like an "
+                "English question ('small?'). For hỏi, after the dip only come back up a little, or not at all.")
+    if tone in ("huyền", "nặng") and end - low >= 2.0:
+        return "The voice went down, then rose again at the end. Keep it low right to the end."
+    if tone == "ngang" and abs(end - start) > 2.0:
+        return f"The voice {'rose' if end > start else 'fell'} through the word. Ngang stays on one steady note."
+    return None
+
+
 def plain_english_evidence(acoustic_result):
     """Swap the numeric pitch evidence for learner-friendly notes before it goes to the LLM."""
     for d in (acoustic_result or {}).get("detected_differences", []):
@@ -262,6 +278,9 @@ def plain_english_evidence(acoustic_result):
             "part_by_part": [line.lstrip("• ") for line in _part_by_part(ev) + _extra_checks(ev, tone)],
             "practice_steps": [st.format(w=word) for st in TONE_STEPS.get(tone, [])],
         }
+        key = _key_point(ev["your_contour"], tone)
+        if key:
+            d["evidence"]["key_point"] = key
     return acoustic_result
 
 
