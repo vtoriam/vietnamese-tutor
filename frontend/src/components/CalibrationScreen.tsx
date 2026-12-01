@@ -39,11 +39,17 @@ export function CalibrationScreen({ sessionId, onDone }: CalibrationScreenProps)
       setResult(calibration);
       setPhase("done");
     } catch (error) {
-      setErrorMessage(
-        error instanceof ApiError && error.code === "CALIBRATION_FAILED"
-          ? error.message
-          : "Could not reach the server. Check your connection.",
-      );
+      if (error instanceof ApiError) {
+        // CALIBRATION_FAILED already explains which words to redo; show anything else with its status.
+        setErrorMessage(
+          error.code === "CALIBRATION_FAILED"
+            ? error.message
+            : `The server returned an error (${error.status}): ${error.message}` +
+                (error.status === 404 ? " The backend may be an old version; restart it." : ""),
+        );
+      } else {
+        setErrorMessage("Could not reach the backend. Check that it is running, then try again.");
+      }
       setPhase("failed");
     }
   };

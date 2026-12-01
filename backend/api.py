@@ -2,6 +2,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import traceback
 import uuid
 import wave
 from datetime import datetime, timezone
@@ -300,6 +301,13 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
             result = calibrate(wav_paths)
         except CalibrationError as exc:
             raise HTTPException(status_code=422, detail={"code": "CALIBRATION_FAILED", "message": str(exc)})
+    except HTTPException:
+        raise
+    except Exception as exc:
+        # Return a readable error (with CORS headers) instead of a bare crash the browser can't read.
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail={
+            "code": "INTERNAL_ERROR", "message": f"Voice check failed on the server: {type(exc).__name__}: {exc}"})
     finally:
         shutil.rmtree(temporary_directory, ignore_errors=True)   # audio is not kept
 
