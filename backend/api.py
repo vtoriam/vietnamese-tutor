@@ -5,6 +5,7 @@ import tempfile
 import traceback
 import uuid
 import wave
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
@@ -43,7 +44,13 @@ AUDIO_FILES = {
     "pilot_011": "dungroi.m4a",
 }
 
-app = FastAPI(title="Vietnamese Pronunciation Tutor API")
+@asynccontextmanager
+async def lifespan(_app):
+    warm_up()          # defined below; runs once when the server starts
+    yield
+
+
+app = FastAPI(title="Vietnamese Pronunciation Tutor API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -106,14 +113,17 @@ def acoustic_item(difference, heard):
     tone = difference["expected_tone"]
     parts = evidence["outside_native_range"]
     notes = [n for n in (plain_pitch_note(p) for p in parts) if n] if isinstance(parts, list) else []
-    if notes:
-        explanation = f"This word uses the {tone} tone. Compared with a native speaker, your pitch was " + " and ".join(notes) + "."
-    else:
-        explanation = f"This word uses the {tone} tone. The pitch movement was close, but the length was not."
     duration = evidence["duration_ms"]
+    length = None
     if duration["outside_native_range"]:
-        longer = "longer" if duration["yours"] > duration["native_range"][1] else "shorter"
-        explanation += f" You also held it {longer} than a native speaker does."
+        length = "more slowly" if duration["yours"] > duration["native_range"][1] else "more quickly"
+    explanation = f"This word uses the {tone} tone."
+    if notes:
+        explanation += " Compared with a native speaker, your pitch was " + " and ".join(notes) + "."
+        if length:
+            explanation += f" You also said it {length} than a native speaker does."
+    else:
+        explanation += f" Your pitch movement was close, but you said it {length or 'at a different speed'} than a native speaker does."
     return {
         "word_index": difference["word_index"],
         "expected": difference["expected"],
@@ -239,7 +249,6 @@ def process_attempt(attempt_id, source_path, target_text, session_id=None):
             pass
 
 
-@app.on_event("startup")
 def warm_up():
     """Load PhoWhisper and run the pitch tracker once when the server starts, so the
     first recording doesn't wait for model loading (the frontend gives up at 30 s)."""

@@ -13,3 +13,7 @@ female_north_vietnamese_speaker_unfiltered_uncut/
 clean_clips/
 clips/
 .DS_Store
+
+# Python cache files (rebuilt automatically, never commit)
+__pycache__/
+*.pyc
