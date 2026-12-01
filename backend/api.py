@@ -111,15 +111,19 @@ def _shape(contour):
     return "stayed fairly flat"
 
 
-HEIGHT_WEIGHT = 0.5   # how much overall voice height counts next to shape (separates huyền from nặng)
+HEIGHT_WEIGHT = 0.5   # how much overall voice height counts, only for huyền vs nặng
+FALLING_PAIR = {"huyền", "nặng"}   # same falling shape; nặng sits higher and drops less
 
 
 def _tone_distances(contour, word, unshifted=None):
-    """How far the attempt's pitch shape is from each of the six native tones on the same syllable
-    (e.g. ta, tá, tà, tả, tã, tạ). Returns {tone: (word with that tone, distance)}."""
+    """How far the attempt is from each of the six native tones on the same syllable
+    (e.g. ta, tá, tà, tả, tã, tạ). Returns {tone: (word with that tone, shape distance, height distance)}.
+    Shape ignores how high the voice is; height (re the speaker's own average) is only reliable
+    enough to separate huyền from nặng, because learners say single words at varying heights."""
     from compare import TONE_MARKS, _key, _tone
     base = "".join(ch for ch in unicodedata.normalize("NFD", word) if ch not in TONE_MARKS)
     me = _arr(contour)
+    raw = _arr(unshifted) if unshifted is not None else None
     out = {}
     for mark in ["", *TONE_MARKS]:
         candidate = unicodedata.normalize("NFC", base + mark)
@@ -130,15 +134,29 @@ def _tone_distances(contour, word, unshifted=None):
         ok = ~np.isnan(me) & ~np.isnan(nat)
         if ok.sum() < 5:
             continue
-        a, b = me[ok] - me[ok].mean(), nat[ok] - nat[ok].mean()   # shape, with voice height removed
-        dist = float(np.mean(np.abs(a - b)))
-        if unshifted is not None:                                 # height, both re own voice average
-            raw = _arr(unshifted)
+        a, b = me[ok] - me[ok].mean(), nat[ok] - nat[ok].mean()
+        shape = float(np.mean(np.abs(a - b)))
+        height = 0.0
+        if raw is not None:
             okh = ~np.isnan(raw) & ~np.isnan(nat)
             if okh.sum() >= 5:
-                dist += HEIGHT_WEIGHT * abs(float(raw[okh].mean() - nat[okh].mean()))
-        out[_tone(candidate)] = (candidate, dist)
+                height = abs(float(raw[okh].mean() - nat[okh].mean()))
+        out[_tone(candidate)] = (candidate, shape, height)
     return out
+
+
+def _cost(d, tone):
+    """Shape distance, plus height only when choosing within the falling pair."""
+    return d[tone][1] + (HEIGHT_WEIGHT * d[tone][2] if tone in FALLING_PAIR else 0.0)
+
+
+def _best_tone(d):
+    """Closest tone by shape; if that is huyền or nặng, settle between the two using height too."""
+    best = min(d, key=lambda t: d[t][1])
+    if best in FALLING_PAIR:
+        pair = [t for t in FALLING_PAIR if t in d]
+        best = min(pair, key=lambda t: _cost(d, t))
+    return best
 
 
 def _closest_tone(contour, word, unshifted=None):
@@ -146,7 +164,7 @@ def _closest_tone(contour, word, unshifted=None):
     d = _tone_distances(contour, word, unshifted)
     if not d:
         return None
-    tone = min(d, key=lambda t: d[t][1])
+    tone = _best_tone(d)
     return d[tone][0], tone
 
 
@@ -221,6 +239,9 @@ def plain_english_evidence(acoustic_result):
 TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllable is closer by more than this
 
 
+TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllable is closer by more than this
+
+
 def _tone_gate(result):
     """The tolerance band alone lets some wrong tones through (e.g. tà passes as tạ), so for drills
     also require the attempt to be closest to the target among the six native tones."""
@@ -228,16 +249,20 @@ def _tone_gate(result):
         ev = syl.get("evidence")
         if syl["result"] != "matches native" or ev is None:
             continue
+        target = syl["expected_tone"]
         d = _tone_distances(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
-        own = d.get(syl["expected_tone"])
-        if not own:
+        if target not in d:
             continue
-        best_tone = min(d, key=lambda t: d[t][1])
-        if own[1] - d[best_tone][1] > TONE_GATE_ST:
+        best = _best_tone(d)
+        if best == target:
+            continue
+        both_falling = {best, target} <= FALLING_PAIR
+        margin = (_cost(d, target) - _cost(d, best)) if both_falling else (d[target][1] - d[best][1])
+        if margin > TONE_GATE_ST:
             syl["result"] = "differs"
             result["detected_differences"].append({
                 "word_index": syl["word_index"], "expected": syl["syllable"], "heard": None,
-                "category": "tone", "expected_tone": syl["expected_tone"], "source": "acoustic",
+                "category": "tone", "expected_tone": target, "source": "acoustic",
                 "evidence": ev, "closer_to_other_tone": True})
     return result
 
