@@ -5,12 +5,15 @@ import subprocess
 import tempfile
 import traceback
 import uuid
+import unicodedata
 import wave
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
+
+import numpy as np
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -52,46 +55,116 @@ def native_reference():
 
 # Single-word tone drills (ma/ta/la x 6 tones = phrases 34-51): pitch check only, no ASR or LLM.
 TONE_DRILL = re.compile(r"^duong_0(3[4-9]|4\d|5[01])$")
-TONE_TIPS = {
-    "ngang": "Keep your voice level and steady at a comfortable middle pitch.",
-    "sắc": "Start in the middle and rise sharply at the end.",
-    "huyền": "Start a little low and let the pitch fall gently. Keep it soft.",
-    "hỏi": "Start in the middle, dip down, then come back up a little.",
-    "ngã": "Start fairly high, catch your voice briefly in the middle, then rise sharply.",
-    "nặng": "Start low, drop quickly and cut the sound off short.",
+TONE_NAMES = {          # tone -> short plain-English name
+    "ngang": "level", "sắc": "rising", "huyền": "low falling",
+    "hỏi": "dipping", "ngã": "broken rising", "nặng": "low, short and heavy",
 }
-_OUTSIDE = re.compile(r"\((.+?)\), (too high|too low) by up to ([\d.]+)")
+TONE_SHAPES = {         # what the native tone does, in a learner's words
+    "ngang": "stays flat the whole way",
+    "sắc": "starts in the middle and goes up at the end",
+    "huyền": "starts a little low and slowly goes down",
+    "hỏi": "dips down and then comes back up a little",
+    "ngã": "goes up, with a little catch in the middle",
+    "nặng": "drops quickly and stops short",
+}
+TONE_TIPS = {
+    "ngang": "Hold one steady note, like humming a single note.",
+    "sắc": "Slide your voice up at the end, like asking 'huh?'.",
+    "huyền": "Relax and let your voice sink gently, like a tired sigh.",
+    "hỏi": "Let your voice dip and come back up, like a doubtful 'hmm?'.",
+    "ngã": "Go up, briefly catch your voice in your throat, then jump higher.",
+    "nặng": "Drop your voice sharply and cut the sound off, like a short 'uh!'.",
+}
+SHAPE_STEP_ST = 1.5     # a change bigger than this (semitones) is something a listener hears
+
+
+def _shape(contour):
+    """Describe a 10-point pitch contour as a learner would hear it."""
+    c = np.array([np.nan if v is None else v for v in contour], dtype=float)
+    start, mid, end = (np.nanmean(c[a:b]) for a, b in ((0, 3), (3, 7), (7, 10)))
+    if np.isnan([start, mid, end]).any():
+        return None
+    up_end, down_end = end - mid > SHAPE_STEP_ST, mid - end > SHAPE_STEP_ST
+    up_mid, down_mid = mid - start > SHAPE_STEP_ST, start - mid > SHAPE_STEP_ST
+    if down_mid and up_end:
+        return "dipped down and came back up"
+    if up_mid and down_end:
+        return "went up and then came down"
+    if end - start > SHAPE_STEP_ST:
+        return "went up"
+    if start - end > SHAPE_STEP_ST:
+        return "went down"
+    return "stayed fairly flat"
+
+
+def _closest_tone(contour, word):
+    """Which of the six native tones on the same syllable (e.g. ta, tá, tà...) the attempt sounds most like."""
+    from compare import TONE_MARKS, _key, _tone
+    base = "".join(ch for ch in unicodedata.normalize("NFD", word) if ch not in TONE_MARKS)
+    me = np.array([np.nan if v is None else v for v in contour], dtype=float)
+    best = None
+    for mark in ["", *TONE_MARKS]:
+        candidate = unicodedata.normalize("NFC", base + mark)
+        ref = native_reference().get(_key(candidate))
+        if ref is None:
+            continue
+        nat = np.array([np.nan if v is None else v for v in ref["syllables"][0]["contour_mean"]], dtype=float)
+        ok = ~np.isnan(me) & ~np.isnan(nat)
+        if ok.sum() < 5:
+            continue
+        a, b = me[ok] - me[ok].mean(), nat[ok] - nat[ok].mean()   # compare shape, not voice height
+        dist = float(np.mean(np.abs(a - b)))
+        if best is None or dist < best[0]:
+            best = (dist, candidate, _tone(candidate))
+    return best and best[1:]
 
 
 def tone_drill_feedback(result):
-    """Turn compare()'s verdict for one syllable into the Feedback shape."""
+    """Turn compare()'s verdict for one syllable into feedback a learner can act on."""
     if not result["syllables"]:
-        return {"summary": "There is no native reference for this word yet.", "items": [], "acoustic": None}
+        return {"summary": "There is no native recording for this word yet, so we couldn't check it.",
+                "items": [], "acoustic": None}
     syl = result["syllables"][0]
     word, tone = syl["syllable"], syl["expected_tone"]
+    label = f"{tone} ({TONE_NAMES.get(tone, 'tone')})"
+    good = {"summary": f"Nice! Your '{word}' sounds like the native {label} tone.", "items": [], "acoustic": None}
+
     if syl["result"] == "matches native":
-        return {"summary": f"Nice! Your {tone} tone on '{word}' matches the native speaker.",
-                "items": [], "acoustic": None}
+        return good
     if syl["result"] == "not measurable":
-        return {"summary": "We could not measure your pitch clearly. Speak a little louder and hold the vowel.",
+        return {"summary": "We couldn't hear your pitch clearly. Try again a little louder and hold the vowel.",
                 "items": [], "acoustic": None}
 
     evidence = result["detected_differences"][0]["evidence"]
-    problems = []
-    for text in evidence["outside_native_range"] if isinstance(evidence["outside_native_range"], list) else []:
-        m = _OUTSIDE.search(text)
-        if m:
-            part, direction, st = m.groups()
-            problems.append(f"your pitch was {direction} at the {part} (by up to {st} semitones)")
-    if evidence["duration_ms"]["outside_native_range"]:
-        lo, hi = evidence["duration_ms"]["native_range"]
-        yours = evidence["duration_ms"]["yours"]
-        problems.append(f"it was {'too short' if yours < lo else 'too long'} ({yours:.0f} ms, native {lo:.0f}-{hi:.0f} ms)")
-    explanation = f"Compared with the native {tone} tone, " + "; ".join(problems or ["the pitch shape was different"]) + "."
+    dur = evidence["duration_ms"]
+    too_long = dur["outside_native_range"] and dur["yours"] > dur["native_range"][1]
+    pitch_off = evidence["outside_native_range"] != "none"
+
+    if not pitch_off:
+        # the pitch was right; only the length differed, which only matters for nặng
+        if not (tone == "nặng" and too_long):
+            note = " You held it a little longer than the native speaker, but that's fine." if too_long else ""
+            return {**good, "summary": good["summary"] + note}
+        summary = f"Almost! Your '{word}' had the right pitch, but nặng should be shorter."
+        explanation = "The nặng tone is short and heavy. Yours was held a bit too long."
+    else:
+        mine = _shape(evidence["your_contour"])
+        closest = _closest_tone(evidence["your_contour"], word)
+        if closest and closest[1] != tone:
+            summary = (f"Close! Your '{word}' sounded more like '{closest[0]}' "
+                       f"({TONE_NAMES.get(closest[1], closest[1])}) than '{word}' ({TONE_NAMES.get(tone, tone)}).")
+        else:
+            summary = f"Close! Your '{word}' was nearly the native {label} tone."
+        heard = f"Your voice {mine}, but " if mine else ""
+        explanation = f"{heard}the {tone} tone {TONE_SHAPES.get(tone, 'has a different shape')}."
+        if tone == "nặng" and too_long:
+            explanation += " Also keep it short."
+
     return {
-        "summary": f"Your tone on '{word}' was different from the native {tone} tone.",
+        "summary": summary,
         "items": [{"word_index": 0, "expected": word, "heard": None, "category": "tone",
-                   "explanation": explanation, "tip": TONE_TIPS.get(tone, "Listen to the native audio and copy its pitch."),
+                   "explanation": explanation,
+                   "tip": TONE_TIPS.get(tone, "") + " Play the native audio above and copy it.",
                    "estimated_from_transcript": False}],
         "acoustic": None,
     }

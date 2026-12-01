@@ -46,9 +46,11 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
         <strong>{item.expected}</strong>
         <Badge variant="outline">{categoryLabels[item.category]}</Badge>
       </div>
-      <p className="feedback-heard">
-        Expected “{item.expected}”, heard “{item.heard ?? "nothing"}”.
-      </p>
+      {item.heard ? (
+        <p className="feedback-heard">
+          Expected “{item.expected}”, heard “{item.heard}”.
+        </p>
+      ) : null}
       <p>{item.explanation}</p>
       <p className="feedback-tip">
         <strong>Tip:</strong> {item.tip}
