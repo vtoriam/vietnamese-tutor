@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createAttempt, getAttempt, type Attempt } from "@/api/client";
+import { ApiError, createAttempt, getAttempt, type Attempt } from "@/api/client";
 import type { components } from "@/api/types";
 
 type AttemptStatus = components["schemas"]["Status"];
@@ -18,6 +18,19 @@ type UseAttemptResult = {
   submit: (request: AttemptRequest) => Promise<void>;
   reset: () => void;
 };
+
+function requestError(error: unknown): AttemptError {
+  if (error instanceof ApiError) {
+    return {
+      code: "API_ERROR",
+      message: `${error.message} (HTTP ${error.status})`,
+    };
+  }
+  return {
+    code: "NETWORK_ERROR",
+    message: "Could not reach the server.",
+  };
+}
 
 const POLL_INTERVAL_MS = 1_000;
 const TIMEOUT_MS = 30_000;
@@ -110,10 +123,7 @@ export function useAttempt(): UseAttemptResult {
             }, POLL_INTERVAL_MS);
           } catch (pollError) {
             clearTimers();
-            setError({
-              code: "NETWORK_ERROR",
-              message: pollError instanceof Error ? pollError.message : "Could not reach the server.",
-            });
+            setError(requestError(pollError));
           }
         };
 
@@ -126,10 +136,7 @@ export function useAttempt(): UseAttemptResult {
         void poll();
       } catch (submitError) {
         clearTimers();
-        setError({
-          code: "NETWORK_ERROR",
-          message: submitError instanceof Error ? submitError.message : "Could not reach the server.",
-        });
+        setError(requestError(submitError));
       }
     },
     [clearTimers],

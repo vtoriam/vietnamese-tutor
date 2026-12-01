@@ -5,6 +5,7 @@ import { unitLabel, type Unit } from "@/lib/unitLabel";
 
 type ErrorStateProps = {
   code: string;
+  message?: string;
   onRetry: () => void;
   unit: Unit;
 };
@@ -52,9 +53,10 @@ const errorMessages: Record<string, { message: string | ((unit: Unit) => string)
   },
 };
 
-export function ErrorState({ code, onRetry, unit }: ErrorStateProps) {
+export function ErrorState({ code, message: apiMessage, onRetry, unit }: ErrorStateProps) {
   const content = errorMessages[code] ?? errorMessages.INTERNAL_ERROR;
-  const message = typeof content.message === "function" ? content.message(unit) : content.message;
+  const defaultMessage = typeof content.message === "function" ? content.message(unit) : content.message;
+  const message = code === "API_ERROR" && apiMessage ? apiMessage : defaultMessage;
 
   return (
     <Alert variant="destructive" className="error-state">

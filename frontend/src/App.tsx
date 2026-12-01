@@ -117,7 +117,14 @@ function App() {
             </Progress>
             <PromptCard key={prompt.id} prompt={prompt} />
             <Recorder key={`${prompt.id}-${promptAttempts.length}`} onSend={handleSend} submissionStatus={submissionStatus} unit={prompt.unit} />
-            {attempt.error ? <ErrorState code={attempt.error.code} onRetry={attempt.reset} unit={prompt.unit} /> : null}
+            {attempt.error ? (
+              <ErrorState
+                code={attempt.error.code}
+                message={attempt.error.message}
+                onRetry={attempt.reset}
+                unit={prompt.unit}
+              />
+            ) : null}
           </>
         )}
       </section>
