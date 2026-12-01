@@ -90,8 +90,9 @@ function App() {
       setSessionId(session.session_id);
       const skipCalibration = new URLSearchParams(window.location.search).has("skip_calibration");
       setStep(skipCalibration ? "practice" : "calibrate");
-    } catch {
-      setStartError("Could not start the session. Check your connection and try again.");
+    } catch (error) {
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      setStartError(`Could not start the session. Check your connection and try again. (Details: ${detail})`);
     } finally {
       setIsStarting(false);
     }
@@ -161,7 +162,16 @@ function App() {
           </div>
           <span>{promptIndex + 1} of {prompts.length}</span>
         </div>
-        <ProgressDots prompts={prompts} attempts={attempt.attempts} currentIndex={promptIndex} />
+        <ProgressDots
+          prompts={prompts}
+          attempts={attempt.attempts}
+          currentIndex={promptIndex}
+          onSelect={(index) => {
+            lastAudioRef.current = null;
+            attempt.reset();
+            setPromptIndex(index);
+          }}
+        />
         {attempt.attempt?.status === "done" ? (
           <ResultsPanel
             attempt={attempt.attempt}

@@ -1115,3 +1115,24 @@
   fill: var(--muted-foreground);
   font-size: 11px;
 }
+
+/* progress dots are buttons: click one to jump to that word */
+.progress-dots li {
+  display: flex;
+}
+
+button.progress-dot {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+button.progress-dot:hover {
+  transform: scale(1.3);
+}
+
+button.progress-dot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
