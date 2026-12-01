@@ -664,6 +664,12 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             i = d["word_index"]
             if d.get("heard") and i < len(word_conf) and word_conf[i] < UNSURE_WORD_CONFIDENCE:
                 d["heard_certainty"] = "unsure"
+            # The app couldn't make the word out (unsure and several parts differ, or nearly
+            # everything differs): don't list guessed mistakes, ask them to say it again.
+            parts = [p for p in d.get("differing_parts", []) if p != "tone" or "acoustic_evidence" not in d]
+            if d.get("heard") and ((d.get("heard_certainty") == "unsure" and len(parts) >= 2) or len(parts) >= 3):
+                d["unclear_word"] = True
+                d.pop("sound_hints", None)
         llm_result = get_feedback(
             target_text,
             "",

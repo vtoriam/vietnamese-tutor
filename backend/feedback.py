@@ -60,6 +60,9 @@ Sounds:
 - If a difference has heard_certainty "unsure", the app was not sure what it heard. Say it "might" have
   sounded like that, keep it gentle, and suggest listening to the native audio.
 - If the transcript matched the target and there are no differences, say clearly what went well.
+- If a difference has unclear_word true, the app could not make that word out. Do not list or guess
+  which sounds were wrong and do not repeat what was heard: say the app couldn't hear that word clearly,
+  and suggest saying it again slowly and clearly after listening to the native audio. Set heard to null.
 Return JSON only."""
 
 FEEDBACK_SCHEMA = {

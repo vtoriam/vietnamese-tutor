@@ -224,7 +224,12 @@ def resample_contour(x, n_points=10):
     if ok.sum() < 2:
         return [None] * n_points
     grid = np.linspace(0, 1, n_points)
-    return np.round(np.interp(grid, t[ok], x[ok]), 2).tolist()
+    vals = np.round(np.interp(grid, t[ok], x[ok]), 2)
+    # Don't invent pitch before the first or after the last voiced frame (np.interp would copy the
+    # edge value across, drawing a flat line that was never said). Those points stay empty.
+    first, last = t[ok][0], t[ok][-1]
+    step = 1 / (n_points - 1)
+    return [None if g < first - step / 2 or g > last + step / 2 else float(v) for g, v in zip(grid, vals)]
 
 
 def features(seg, t0, t1, f0_avg):
