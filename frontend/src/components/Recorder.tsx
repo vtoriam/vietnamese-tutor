@@ -12,6 +12,7 @@ type RecorderProps = {
   onSend?: (audio: Blob) => void;
   submissionStatus?: SubmissionStatus;
   unit: Unit;
+  sendLabel?: string;
 };
 
 const errorMessages: Record<RecorderError, string | ((unit: Unit) => string)> = {
@@ -35,7 +36,7 @@ function statusLabel(status: RecorderStatus, submissionStatus?: SubmissionStatus
   return `0:00 / 0:${MAX_RECORDING_DURATION_MS / 1000}`;
 }
 
-export function Recorder({ onSend, submissionStatus, unit }: RecorderProps) {
+export function Recorder({ onSend, submissionStatus, unit, sendLabel = "Send" }: RecorderProps) {
   const recorder = useRecorder();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isSubmitting = recorder.status === "submitting";
@@ -97,7 +98,7 @@ export function Recorder({ onSend, submissionStatus, unit }: RecorderProps) {
               Re-record
             </Button>
             <Button type="button" onClick={handleSend} disabled={!onSend}>
-              Send
+              {sendLabel}
             </Button>
           </div>
         </div>
