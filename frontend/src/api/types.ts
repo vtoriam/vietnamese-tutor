@@ -194,6 +194,30 @@ export interface components {
             items: components["schemas"]["FeedbackItem"][];
             /** @description Reserved for a later version. Front end hides it when null. */
             acoustic?: components["schemas"]["Acoustic"] | null;
+            /**
+             * @description Per-word pitch check against the native reference, for the end-of-session tone summary.
+             *     Empty when the voice check was skipped or the phrase has no native reference.
+             */
+            tone_check?: components["schemas"]["ToneCheck"][];
+        };
+        ToneCheck: {
+            word_index: number;
+            /** @example tá */
+            syllable: string;
+            /** @enum {string} */
+            tone: "ngang" | "sắc" | "huyền" | "hỏi" | "ngã" | "nặng";
+            /** @enum {string} */
+            result: "right" | "wrong" | "unclear";
+            /**
+             * @description What the learner's voice did, in plain words
+             * @example stayed fairly flat
+             */
+            your_shape?: string | null;
+            /**
+             * @description Single words only. The tone the attempt was closest to, when wrong.
+             * @enum {string}
+             */
+            sounded_like?: "ngang" | "sắc" | "huyền" | "hỏi" | "ngã" | "nặng";
         };
         FeedbackItem: {
             /** @description Position of the word in target_text split on whitespace */

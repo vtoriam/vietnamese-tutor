@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import type { Attempt } from "@/api/client";
 import type { Prompt } from "@/components/PromptCard";
+import { ToneSummary } from "@/components/ToneSummary";
 import { unitLabel } from "@/lib/unitLabel";
 
 type EndScreenProps = {
@@ -23,6 +24,8 @@ export function EndScreen({ prompts, attempts, onPracticeAgain, listName }: EndS
           {listName ?? unitLabel(prompts[0].unit).replace(/^./, (letter) => letter.toUpperCase())} complete
         </h1>
         <p className="intro">Here is a summary of your attempts.</p>
+        <ToneSummary attempts={attempts} />
+        <h2 className="end-attempts-heading">Each word</h2>
         <div className="end-summary-list">
           {prompts.map((prompt) => {
             const promptAttempts = attempts.filter((attempt) => attempt.prompt_id === prompt.id);

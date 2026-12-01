@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+import { useRef, useState } from "react";
 import type { Attempt } from "@/api/client";
 import type { components } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
@@ -156,6 +156,74 @@ function getPronunciationDiagrams(item: FeedbackItem): PronunciationDiagram[] {
   });
 }
 
+function DiagramCarousel({ diagrams, word }: { diagrams: PronunciationDiagram[]; word: string }) {
+  const [index, setIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const count = diagrams.length;
+  const current = diagrams[Math.min(index, count - 1)];
+  const go = (step: number) => setIndex((i) => (i + step + count) % count);
+
+  return (
+    <div
+      className="diagram-carousel"
+      tabIndex={0}
+      aria-roledescription="carousel"
+      aria-label={`How to make the sounds in ${word}`}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") go(-1);
+        if (event.key === "ArrowRight") go(1);
+      }}
+      onTouchStart={(event) => {
+        touchStartX.current = event.touches[0].clientX;
+      }}
+      onTouchEnd={(event) => {
+        if (touchStartX.current === null) return;
+        const moved = event.changedTouches[0].clientX - touchStartX.current;
+        if (Math.abs(moved) > 40) go(moved < 0 ? 1 : -1);   // swipe
+        touchStartX.current = null;
+      }}
+    >
+      <div className="diagram-carousel-header">
+        <p className="pronunciation-diagrams-label">How to make the sounds in “{word}”</p>
+        {count > 1 ? <span className="diagram-carousel-count">{index + 1} of {count}</span> : null}
+      </div>
+
+      <figure aria-live="polite">
+        <figcaption>
+          <strong>{current.label}</strong>
+          {current.howTo ? <span>{current.howTo}</span> : null}
+        </figcaption>
+        <a href={current.url} target="_blank" rel="noreferrer" title="Open full size">
+          <img src={current.url} alt={`Side view of the mouth for ${current.label}`} />
+        </a>
+      </figure>
+
+      {count > 1 ? (
+        <div className="diagram-carousel-controls">
+          <Button type="button" variant="outline" size="icon" onClick={() => go(-1)} aria-label="Previous sound">
+            <ChevronLeft />
+          </Button>
+          <div className="diagram-carousel-dots">
+            {diagrams.map((diagram, i) => (
+              <button
+                key={diagram.label}
+                type="button"
+                className={i === index ? "active" : ""}
+                onClick={() => setIndex(i)}
+                aria-label={`Show ${diagram.label}`}
+                aria-current={i === index}
+              />
+            ))}
+          </div>
+          <Button type="button" variant="outline" size="icon" onClick={() => go(1)} aria-label="Next sound">
+            <ChevronRight />
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function FeedbackCard({ item }: { item: FeedbackItem }) {
   const diagrams = getPronunciationDiagrams(item);
 
@@ -176,20 +244,7 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
       </p>
       {diagrams.length > 0 ? (
         <div className="pronunciation-diagrams">
-          <p className="pronunciation-diagrams-label">How to make the sound in “{item.expected}”</p>
-          <div className="pronunciation-diagram-list">
-            {diagrams.map((diagram) => (
-              <figure key={`${diagram.label}-${diagram.url}`}>
-                <figcaption>
-                  <strong>{diagram.label}</strong>
-                  {diagram.howTo ? <span>{diagram.howTo}</span> : null}
-                </figcaption>
-                <a href={diagram.url} target="_blank" rel="noreferrer" title="Open full size">
-                  <img src={diagram.url} alt={`Side view of the mouth for ${diagram.label}`} loading="lazy" />
-                </a>
-              </figure>
-            ))}
-          </div>
+          <DiagramCarousel diagrams={diagrams} word={item.expected} />
         </div>
       ) : null}
       {item.estimated_from_transcript ? <p className="estimated-label">Estimated from transcript</p> : null}

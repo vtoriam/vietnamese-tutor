@@ -355,6 +355,38 @@ components:
             - $ref: "#/components/schemas/Acoustic"
             - type: "null"
           description: Reserved for a later version. Front end hides it when null.
+        tone_check:
+          type: array
+          description: |
+            Per-word pitch check against the native reference, for the end-of-session tone summary.
+            Empty when the voice check was skipped or the phrase has no native reference.
+          items:
+            $ref: "#/components/schemas/ToneCheck"
+
+    ToneCheck:
+      type: object
+      required: [word_index, syllable, tone, result]
+      properties:
+        word_index:
+          type: integer
+          minimum: 0
+        syllable:
+          type: string
+          examples: ["tá"]
+        tone:
+          type: string
+          enum: [ngang, sắc, huyền, hỏi, ngã, nặng]
+        result:
+          type: string
+          enum: [right, wrong, unclear]
+        your_shape:
+          type: [string, "null"]
+          description: What the learner's voice did, in plain words
+          examples: ["stayed fairly flat"]
+        sounded_like:
+          type: string
+          enum: [ngang, sắc, huyền, hỏi, ngã, nặng]
+          description: Single words only. The tone the attempt was closest to, when wrong.
 
     FeedbackItem:
       type: object

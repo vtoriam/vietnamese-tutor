@@ -242,6 +242,27 @@ def _tone_gate(result):
     return result
 
 
+def tone_check(acoustic_result):
+    """Per-word tone result for the end-of-session summary: right / wrong / unclear,
+    what the learner's voice did and (single words only) which tone it sounded like."""
+    out = []
+    for syl in (acoustic_result or {}).get("syllables", []):
+        if "expected_tone" not in syl:
+            continue
+        result = {"matches native": "right", "differs": "wrong"}.get(syl["result"], "unclear")
+        entry = {"word_index": syl["word_index"], "syllable": syl["syllable"],
+                 "tone": syl["expected_tone"], "result": result}
+        ev = syl.get("evidence")
+        if ev is not None:
+            entry["your_shape"] = _shape(ev["your_contour"])
+            if result == "wrong":
+                closest = _closest_tone(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
+                if closest and closest[1] != syl["expected_tone"]:
+                    entry["sounded_like"] = closest[1]
+        out.append(entry)
+    return out
+
+
 def tone_drill_feedback(result):
     """Turn compare()'s verdict for one syllable into feedback a learner can act on."""
     if not result["syllables"]:
@@ -385,7 +406,8 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             with attempts_lock:
                 attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
                 attempts[attempt_id]["status"] = "done"
-                attempts[attempt_id]["feedback"] = tone_drill_feedback(_tone_gate(result))
+                result = _tone_gate(result)
+                attempts[attempt_id]["feedback"] = {**tone_drill_feedback(result), "tone_check": tone_check(result)}
             return
 
         asr = analyse(str(wav_path))
@@ -449,6 +471,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 item["word_index"] not in acoustic_tone_indices
             )
         feedback["acoustic"] = None
+        feedback["tone_check"] = tone_check(acoustic_result)
         with attempts_lock:
             attempts[attempt_id]["status"] = "done"
             attempts[attempt_id]["feedback"] = feedback
