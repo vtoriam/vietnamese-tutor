@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import tempfile
 import uuid
@@ -10,6 +11,7 @@ from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadF
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
+from calibration import CALIB_WORDS, CalibrationError, calibrate
 from feedback import find_differences
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
@@ -164,6 +166,48 @@ async def create_session():
     session = {"session_id": session_id, "created_at": utc_now()}
     sessions[session_id] = session
     return session
+
+
+@app.post("/sessions/{session_id}/calibration")
+def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
+    """Learner reads ma, má, mà, mả, mã, mạ (one recording each, in that order).
+    Stores their average pitch in the session for the acoustic tone comparison."""
+    if session_id not in sessions:
+        raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
+    if len(audio) != len(CALIB_WORDS):
+        raise HTTPException(status_code=400, detail={
+            "code": "INVALID_REQUEST",
+            "message": f"Send {len(CALIB_WORDS)} recordings in this order: {', '.join(CALIB_WORDS)}"})
+
+    temporary_directory = tempfile.mkdtemp(prefix="vietnamese-tutor-calibration-")
+    try:
+        wav_paths = []
+        for index, upload in enumerate(audio):
+            audio_bytes = upload.file.read(MAX_AUDIO_BYTES + 1)
+            if len(audio_bytes) > MAX_AUDIO_BYTES:
+                raise HTTPException(status_code=413, detail={"code": "AUDIO_TOO_LARGE", "message": "Audio file is too large"})
+            if not audio_bytes:
+                raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "Audio file is empty"})
+            suffix = Path(upload.filename or "recording").suffix.lower() or ".wav"
+            if suffix not in {".wav", ".webm", ".mp3", ".m4a", ".ogg", ".flac", ".mp4"}:
+                raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_AUDIO", "message": "Unsupported audio format"})
+            source_path = Path(temporary_directory) / f"input{index}{suffix}"
+            source_path.write_bytes(audio_bytes)
+            wav_path = Path(temporary_directory) / f"calibration{index}.wav"
+            try:
+                convert_to_wav(source_path, wav_path)
+            except RuntimeError:
+                raise HTTPException(status_code=415, detail={"code": "UNSUPPORTED_AUDIO", "message": "Could not read the audio"})
+            wav_paths.append(wav_path)
+        try:
+            result = calibrate(wav_paths)
+        except CalibrationError as exc:
+            raise HTTPException(status_code=422, detail={"code": "CALIBRATION_FAILED", "message": str(exc)})
+    finally:
+        shutil.rmtree(temporary_directory, ignore_errors=True)   # audio is not kept
+
+    sessions[session_id]["f0_avg_hz"] = result["f0_avg_hz"]
+    return {"session_id": session_id, **result}
 
 
 @app.get("/audio/{prompt_id}")
