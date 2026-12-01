@@ -280,6 +280,9 @@ def tone_drill_feedback(result):
             "items": [], "acoustic": None}
 
     if syl["result"] == "matches native":
+        ev = syl.get("evidence")
+        if ev and ev["duration_ms"]["outside_native_range"] and ev["duration_ms"]["yours"] > ev["duration_ms"]["native_range"][1]:
+            return {**good, "summary": good["summary"] + " You held it a little longer than the native speaker, but that's fine."}
         return good
     if syl["result"] == "not measurable":
         return {"summary": "We couldn't hear your pitch clearly. Try again a little louder and hold the vowel.",

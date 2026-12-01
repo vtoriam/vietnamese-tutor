@@ -133,7 +133,9 @@ def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.
 
         if shifted is None:
             verdict = "not measurable"                # whisper / too little pitch: don't blame learner
-        elif outside or dur_off:
+        elif outside or (dur_off and nat["tone"] == "nặng" and mine["duration_ms"] > hi):
+            # length only counts for nặng (short and clipped); a longer or shorter syllable is
+            # normal for learners and doesn't change which tone it is
             verdict = "differs"
         else:
             verdict = "matches native"
