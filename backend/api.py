@@ -255,6 +255,10 @@ def tone_check(acoustic_result):
         ev = syl.get("evidence")
         if ev is not None:
             entry["your_shape"] = _shape(ev["your_contour"])
+            # for the pitch picture: learner (moved to the native height) vs native average and band
+            entry["your_contour"] = ev["your_contour"]
+            entry["native_contour"] = ev["native_contour"]
+            entry["native_tolerance"] = ev["native_tolerance"]
             if result == "wrong":
                 closest = _closest_tone(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
                 if closest and closest[1] != syl["expected_tone"]:
@@ -395,6 +399,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             return
 
         learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
+        range_scale = sessions.get(session_id, {}).get("range_scale", 1.0)
         if TONE_DRILL.match(prompt_id):
             # single-word tone drill: pitch check against Duong only (ASR is unreliable on one syllable)
             if learner_f0_avg is None:
@@ -402,7 +407,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 return
             with attempts_lock:
                 attempts[attempt_id]["status"] = "analysing"
-            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale)
             with attempts_lock:
                 attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
                 attempts[attempt_id]["status"] = "done"
@@ -430,7 +435,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         reference_source = None
         if learner_f0_avg is not None:
             # 1. Duong's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
-            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale)
             if result["reference_phrase"] is not None:
                 acoustic_result, reference_source = result, f"duong_reference_phrase_{result['reference_phrase']}"
             # 2. otherwise the single prompt recording in Audio/, if there is one
@@ -567,6 +572,7 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
         shutil.rmtree(temporary_directory, ignore_errors=True)   # audio is not kept
 
     sessions[session_id]["f0_avg_hz"] = result["f0_avg_hz"]
+    sessions[session_id]["range_scale"] = result["range_scale"]
     return {"session_id": session_id, **result}
 
 

@@ -387,6 +387,23 @@ components:
           type: string
           enum: [ngang, sắc, huyền, hỏi, ngã, nặng]
           description: Single words only. The tone the attempt was closest to, when wrong.
+        your_contour:
+          $ref: "#/components/schemas/PitchPoints"
+        native_contour:
+          $ref: "#/components/schemas/PitchPoints"
+        native_tolerance:
+          $ref: "#/components/schemas/PitchPoints"
+
+    PitchPoints:
+      type: array
+      description: |
+        10 pitch points through the syllable, in semitones. your_contour is moved to the native
+        height (and stretched to the native pitch range) so the shapes can be compared directly.
+        Null where there was no pitch (e.g. a whispered or creaky part).
+      minItems: 10
+      maxItems: 10
+      items:
+        type: [number, "null"]
 
     FeedbackItem:
       type: object
@@ -472,6 +489,12 @@ components:
         used:
           type: integer
           description: How many of the six recordings were usable (at least 4)
+        range_st:
+          type: number
+          description: How far the learner's pitch moved across the six tones (semitones, 10th-90th percentile)
+        range_scale:
+          type: number
+          description: Stretch applied to the learner's pitch movements to match the native range (0.7-1.6)
         rejected:
           type: array
           items:

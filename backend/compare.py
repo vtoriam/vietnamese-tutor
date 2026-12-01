@@ -104,8 +104,14 @@ def _r(values, nd=1):
     return [None if v is None or np.isnan(v) else round(float(v), nd) for v in values]
 
 
-def compare(attempt_path, target_text, learner_f0_avg, reference):
-    """Compare one recording with the reference for target_text."""
+def _scaled(contour, scale):
+    """Stretch a contour (semitones re the speaker's average) to the native pitch range."""
+    return [None if v is None else v * scale for v in contour]
+
+
+def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.0):
+    """Compare one recording with the reference for target_text.
+    range_scale (from calibration) stretches the learner's pitch movements to the native range."""
     words = tf.syllables_from_text(target_text)
     ref = reference.get(_key(target_text))
     result = {"target_text": target_text,
@@ -118,6 +124,7 @@ def compare(attempt_path, target_text, learner_f0_avg, reference):
 
     learner = tf.extract(str(attempt_path), learner_f0_avg, words=words)
     for i, (word, mine, nat) in enumerate(zip(words, learner, ref["syllables"])):
+        mine["contour_semitones_10pt"] = _scaled(mine["contour_semitones_10pt"], range_scale)
         shifted, outside = _compare_contour(mine["contour_semitones_10pt"],
                                             nat["contour_mean"], nat["contour_tolerance"])
         lo, hi = nat["duration_ms_range"]

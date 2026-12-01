@@ -9,7 +9,7 @@ import { PromptCard, type Prompt } from "@/components/PromptCard";
 import { Recorder, type SubmissionStatus } from "@/components/Recorder";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
-import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+import { ProgressDots } from "@/components/ProgressDots";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
 
@@ -145,7 +145,10 @@ function App() {
 
   return (
     <main className="stage-three">
-      <section className="practice-preview" aria-labelledby="practice-heading">
+      <section
+        className={`practice-preview${attempt.attempt?.status === "done" ? " practice-preview-wide" : ""}`}
+        aria-labelledby="practice-heading"
+      >
         <div className="practice-header">
           <div>
             <p className="eyebrow">{selectedList.name}</p>
@@ -158,6 +161,7 @@ function App() {
           </div>
           <span>{promptIndex + 1} of {prompts.length}</span>
         </div>
+        <ProgressDots prompts={prompts} attempts={attempt.attempts} currentIndex={promptIndex} />
         {attempt.attempt?.status === "done" ? (
           <ResultsPanel
             attempt={attempt.attempt}
@@ -165,16 +169,13 @@ function App() {
             audioUrl={getPromptAudioUrl(prompt.id)}
             attemptNumber={promptAttempts.length}
             previousAttempts={previousAttempts}
+            myRecording={lastAudioRef.current}
             onTryAgain={attempt.reset}
             onNextUnit={handleNextPrompt}
             unit={prompt.unit}
           />
         ) : (
           <>
-            <Progress value={((promptIndex + 1) / prompts.length) * 100} className="practice-progress">
-              <ProgressLabel>Practice</ProgressLabel>
-              <ProgressValue />
-            </Progress>
             <PromptCard key={prompt.id} prompt={prompt} />
             <Recorder
               key={`${prompt.id}-${promptAttempts.length}-${recorderInstance}`}
