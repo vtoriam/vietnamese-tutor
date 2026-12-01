@@ -50,6 +50,35 @@ const clean = (word: string) => word.toLowerCase().replace(/[.,!?;:"']/g, "").tr
 type PronunciationDiagram = {
   label: string;
   url: string;
+  howTo: string;
+};
+
+// What each diagram shows, in plain words (the labels on the pictures use terms like "larynx").
+const howToSay: Record<string, string> = {
+  "initial:đ": "Touch your tongue tip just behind your top teeth. Your voice hums the whole time, and almost no air comes out. It's a soft d, never a hard English 'd'.",
+  "initial:kh": "Lift the back of your tongue close to the roof of your mouth without touching it, then breathe out roughly, like the end of Scottish 'loch'.",
+  "initial:ng": "Press the back of your tongue up against the back of the roof of your mouth and hum through your nose, like the end of 'sing'. Then open into the vowel.",
+  "initial:ngh": "Press the back of your tongue up against the back of the roof of your mouth and hum through your nose, like the end of 'sing'. Then open into the vowel.",
+  "initial:nh": "Press the middle of your tongue flat against the roof of your mouth and hum through your nose, like the 'ny' in 'canyon'.",
+  "initial:ch": "Touch the middle of your tongue (not the tip) to the roof of your mouth, then let go softly with no puff of air.",
+  "initial:tr": "In the North, tr is said like ch: touch the middle of your tongue to the roof of your mouth, then let go softly with no puff of air.",
+  "final:c": "Close the back of your tongue against the roof of your mouth and stay there. The sound just stops, with no puff.",
+  "final:ch": "Close your tongue against the roof of your mouth and stay there. The sound just stops, with no puff.",
+  "final:ng": "Finish by closing the back of your tongue against the roof of your mouth and humming through your nose, like the end of 'sing'.",
+  "final:nh": "Finish by raising the middle of your tongue to the roof of your mouth and humming through your nose.",
+  "final:p": "Finish by closing your lips and keep them closed. The sound stops; don't open them again.",
+  "final:t": "Finish with your tongue tip touching behind your top teeth and keep it there. The sound just stops.",
+  "vowel:i": "Spread your lips and keep your tongue high and forward, like 'ee' in 'see'.",
+  "vowel:ê": "Spread your lips, tongue fairly high and forward, like the 'ay' in 'hey' held steady without sliding.",
+  "vowel:e": "Open your mouth wider with your tongue forward and low, like 'e' in 'bed' but more open.",
+  "vowel:ư": "Spread your lips (don't round them) and pull your tongue high and back. It's like saying 'oo' while smiling.",
+  "vowel:ơ": "Relax your lips and keep your tongue in the middle of your mouth, like 'u' in 'fur' without the r.",
+  "vowel:â": "Like ơ but short: relaxed lips and a quick 'uh'.",
+  "vowel:a": "Open your mouth wide with your tongue low, like 'a' in 'father'.",
+  "vowel:ă": "Same mouth as a (wide open, tongue low), but cut it very short.",
+  "vowel:u": "Round your lips and push them forward, tongue high and back, like 'oo' in 'food'.",
+  "vowel:ô": "Round your lips, tongue fairly high and back, like 'oh' held steady without sliding into 'ow'.",
+  "vowel:o": "Open your mouth with lips slightly rounded, like 'aw' in 'saw'.",
 };
 
 const initialDiagrams: Record<string, string> = {
@@ -105,25 +134,25 @@ function getPronunciationDiagrams(item: FeedbackItem): PronunciationDiagram[] {
   const includesInitial = category === "initial_consonant" || category === "other";
   const includesFinal = category === "final_consonant" || category === "other";
   const includesVowel = category === "tone" || category === "other";
-  const sounds: Array<{ label: string; path: string | undefined }> = [];
+  const sounds: Array<{ label: string; path: string | undefined; key: string }> = [];
 
   if (includesInitial && initialDiagrams[initial]) {
-    sounds.push({ label: `Initial consonant: ${initial}`, path: initialDiagrams[initial] });
+    sounds.push({ label: `First sound: ${initial}`, path: initialDiagrams[initial], key: `initial:${initial}` });
   }
   if (includesVowel) {
     for (const vowel of new Set(Array.from(vowelText, (letter) => letter === "y" ? "i" : letter))) {
       if (vowelDiagrams[vowel]) {
-        sounds.push({ label: `Vowel: ${vowel}`, path: vowelDiagrams[vowel] });
+        sounds.push({ label: `Vowel: ${vowel}`, path: vowelDiagrams[vowel], key: `vowel:${vowel}` });
       }
     }
   }
   if (includesFinal && finalDiagrams[final]) {
-    sounds.push({ label: `Final consonant: ${final}`, path: finalDiagrams[final] });
+    sounds.push({ label: `Ending sound: ${final}`, path: finalDiagrams[final], key: `final:${final}` });
   }
 
-  return sounds.flatMap(({ label, path }) => {
+  return sounds.flatMap(({ label, path, key }) => {
     const url = path ? diagramUrls[`../../vocal-tract-diagrams/${path}`] : undefined;
-    return url ? [{ label, url }] : [];
+    return url ? [{ label, url, howTo: howToSay[key] ?? "" }] : [];
   });
 }
 
@@ -147,12 +176,17 @@ function FeedbackCard({ item }: { item: FeedbackItem }) {
       </p>
       {diagrams.length > 0 ? (
         <div className="pronunciation-diagrams">
-          <p className="pronunciation-diagrams-label">Pronunciation diagrams for {item.expected}</p>
+          <p className="pronunciation-diagrams-label">How to make the sound in “{item.expected}”</p>
           <div className="pronunciation-diagram-list">
             {diagrams.map((diagram) => (
               <figure key={`${diagram.label}-${diagram.url}`}>
-                <img src={diagram.url} alt={`${diagram.label} vocal tract`} loading="lazy" />
-                <figcaption>{diagram.label}</figcaption>
+                <figcaption>
+                  <strong>{diagram.label}</strong>
+                  {diagram.howTo ? <span>{diagram.howTo}</span> : null}
+                </figcaption>
+                <a href={diagram.url} target="_blank" rel="noreferrer" title="Open full size">
+                  <img src={diagram.url} alt={`Side view of the mouth for ${diagram.label}`} loading="lazy" />
+                </a>
               </figure>
             ))}
           </div>

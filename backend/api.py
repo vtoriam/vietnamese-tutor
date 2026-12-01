@@ -37,6 +37,7 @@ AUDIO_FILES = {
 # contour and tolerance per syllable over 2-3 takes; her clips (reference-clips/,
 # outside the repo - participant audio is never committed) are the model audio.
 # Practice-list prompt ids are "duong_<phrase number>", e.g. duong_013.
+UNSURE_WORD_CONFIDENCE = 0.6   # PhoWhisper word confidence below this -> feedback says "might"
 DUONG_PROMPT = re.compile(r"^duong_(\d{3})$")
 REFERENCE_CLIPS = Path(os.getenv(
     "REFERENCE_CLIPS_DIR", Path(__file__).resolve().parent.parent.parent / "reference-clips"))
@@ -426,6 +427,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
 
         acoustic_result = plain_english_evidence(acoustic_result)
         differences = combine_differences(target_text, transcript, acoustic_result)
+        word_conf = [w["confidence"] for w in asr.get("words", [])]
+        for d in differences:                 # flag words PhoWhisper itself wasn't sure about
+            i = d["word_index"]
+            if d.get("heard") and i < len(word_conf) and word_conf[i] < UNSURE_WORD_CONFIDENCE:
+                d["heard_certainty"] = "unsure"
         llm_result = get_feedback(
             target_text,
             "",
