@@ -1,0 +1,98 @@
+[
+  {
+    "id": "duong_040",
+    "vietnamese": "ta",
+    "english": "We / us",
+    "unit": "word"
+  },
+  {
+    "id": "duong_041",
+    "vietnamese": "tá",
+    "english": "Dozen",
+    "unit": "word"
+  },
+  {
+    "id": "duong_042",
+    "vietnamese": "tà",
+    "english": "Evil",
+    "unit": "word"
+  },
+  {
+    "id": "duong_043",
+    "vietnamese": "tả",
+    "english": "To describe",
+    "unit": "word"
+  },
+  {
+    "id": "duong_044",
+    "vietnamese": "tã",
+    "english": "Nappy (diaper)",
+    "unit": "word"
+  },
+  {
+    "id": "duong_045",
+    "vietnamese": "tạ",
+    "english": "100 kilograms",
+    "unit": "word"
+  },
+  {
+    "id": "duong_027",
+    "vietnamese": "Nhỏ",
+    "english": "Small",
+    "unit": "word"
+  },
+  {
+    "id": "duong_031",
+    "vietnamese": "Nghĩ",
+    "english": "To think",
+    "unit": "word"
+  },
+  {
+    "id": "duong_071",
+    "vietnamese": "Đắt quá!",
+    "english": "Too expensive!",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_006",
+    "vietnamese": "Tạm biệt",
+    "english": "Goodbye",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_077",
+    "vietnamese": "Rẽ phải",
+    "english": "Turn right",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_079",
+    "vietnamese": "Dừng ở đây",
+    "english": "Stop here",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_082",
+    "vietnamese": "Tôi bị lạc",
+    "english": "I'm lost",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_010",
+    "vietnamese": "Bạn có rảnh không?",
+    "english": "Are you free?",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_055",
+    "vietnamese": "Bây giờ là mấy giờ?",
+    "english": "What time is it now?",
+    "unit": "sentence"
+  },
+  {
+    "id": "duong_064",
+    "vietnamese": "Cho tôi hai cốc trà đá",
+    "english": "Two glasses of iced tea, please",
+    "unit": "sentence"
+  }
+]

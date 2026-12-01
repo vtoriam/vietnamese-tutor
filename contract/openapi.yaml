@@ -37,6 +37,10 @@ paths:
     get:
       tags: [audio]
       summary: Get the reference recording for a prompt
+      description: |
+        Prompt ids "duong_<phrase number>" (List A, List B, Practice) return the
+        native reference speaker's recording (audio/wav). The original pilot ids
+        return their recording in backend/Audio (audio/mp4).
       operationId: getPromptAudio
       parameters:
         - name: prompt_id
@@ -48,6 +52,10 @@ paths:
         "200":
           description: Prompt reference recording
           content:
+            audio/wav:
+              schema:
+                type: string
+                format: binary
             audio/mp4:
               schema:
                 type: string

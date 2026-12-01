@@ -1,3 +1,5 @@
+import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -5,6 +7,7 @@ import traceback
 import uuid
 import wave
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
@@ -26,6 +29,26 @@ AUDIO_FILES = {
     "pilot_010": "Oigioioi.m4a",
     "pilot_011": "dungroi.m4a",
 }
+
+# Native speaker reference (Duong): reference/reference_final.json holds her mean
+# contour and tolerance per syllable over 2-3 takes; her clips (reference-clips/,
+# outside the repo - participant audio is never committed) are the model audio.
+# Practice-list prompt ids are "duong_<phrase number>", e.g. duong_013.
+DUONG_PROMPT = re.compile(r"^duong_(\d{3})$")
+REFERENCE_CLIPS = Path(os.getenv(
+    "REFERENCE_CLIPS_DIR", Path(__file__).resolve().parent.parent.parent / "reference-clips"))
+MODEL_AUDIO_ROUND = "round1"         # round 1 is the cleanest recording (never excluded for noise)
+
+
+@lru_cache(maxsize=1)
+def native_reference():
+    """Duong's reference, loaded once. Empty if the file is missing."""
+    from compare import load_reference
+    try:
+        return load_reference()
+    except (OSError, ValueError):
+        return {}
+
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -80,7 +103,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
     reference_wav_path = None
     try:
         from transcribe import analyse
-        from compare import compare_audio_reference
+        from compare import compare, compare_audio_reference
         from feedback import combine_differences, get_feedback
 
         with attempts_lock:
@@ -114,17 +137,26 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             "min": asr["min_confidence"],
         }
         acoustic_result = None
+        reference_source = None
         learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
         if learner_f0_avg is not None:
-            reference_path = AUDIO_DIRECTORY / AUDIO_FILES[prompt_id]
-            reference_wav_path = Path(source_path).with_name("reference.wav")
-            convert_to_wav(reference_path, reference_wav_path)
-            acoustic_result = compare_audio_reference(
-                str(wav_path),
-                target_text,
-                learner_f0_avg,
-                str(reference_wav_path),
-            )
+            # 1. Duong's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())
+            if result["reference_phrase"] is not None:
+                acoustic_result, reference_source = result, f"duong_reference_phrase_{result['reference_phrase']}"
+            # 2. otherwise the single prompt recording in Audio/, if there is one
+            elif prompt_id in AUDIO_FILES:
+                reference_wav_path = Path(source_path).with_name("reference.wav")
+                convert_to_wav(AUDIO_DIRECTORY / AUDIO_FILES[prompt_id], reference_wav_path)
+                acoustic_result = compare_audio_reference(
+                    str(wav_path),
+                    target_text,
+                    learner_f0_avg,
+                    str(reference_wav_path),
+                )
+                reference_source = f"prompt_audio_{AUDIO_FILES[prompt_id]}"
+        with attempts_lock:
+            attempts[attempt_id]["reference_source"] = reference_source   # for the study log
 
         differences = combine_differences(target_text, transcript, acoustic_result)
         llm_result = get_feedback(
@@ -243,6 +275,13 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
 
 @app.get("/audio/{prompt_id}")
 async def get_prompt_audio(prompt_id: str):
+    match = DUONG_PROMPT.match(prompt_id)
+    if match:                                            # Duong's recording of that phrase
+        audio_path = REFERENCE_CLIPS / MODEL_AUDIO_ROUND / f"{match.group(1)}.wav"
+        if not audio_path.is_file():
+            raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Audio file not found"})
+        return FileResponse(audio_path, media_type="audio/wav")
+
     filename = AUDIO_FILES.get(prompt_id)
     if filename is None:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Audio not found"})
@@ -267,7 +306,7 @@ async def create_attempt(
 ):
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
-    if prompt_id not in AUDIO_FILES:
+    if prompt_id not in AUDIO_FILES and not DUONG_PROMPT.match(prompt_id):
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown prompt_id"})
     if unit not in {"word", "phrase", "sentence"}:
         raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "Invalid unit"})

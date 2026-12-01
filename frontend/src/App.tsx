@@ -11,7 +11,7 @@ import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import { useAttempt } from "@/hooks/useAttempt";
-import prompts from "@/data/prompts.json";
+import { listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
 
 function App() {
   const [step, setStep] = useState<"start" | "calibrate" | "practice" | "end">("start");
@@ -19,8 +19,11 @@ function App() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [listId, setListId] = useState<ListId | null>(listFromUrl);
   const attempt = useAttempt();
-  const prompt = prompts[promptIndex] as Prompt;
+  const selectedList = PRACTICE_LISTS.find((list) => list.id === listId) ?? PRACTICE_LISTS[0];
+  const prompts: Prompt[] = selectedList.prompts;
+  const prompt = prompts[promptIndex];
   const promptAttempts = attempt.attempts.filter((item) => item.prompt_id === prompt.id);
   const previousAttempts = promptAttempts.filter((item) => item.attempt_id !== attempt.attempt?.attempt_id);
   const submissionStatus: SubmissionStatus | undefined =
@@ -68,7 +71,20 @@ function App() {
   };
 
   if (step === "start") {
-    return <StartScreen onBegin={handleBegin} isStarting={isStarting} startError={startError} unit={prompt.unit} />;
+    return (
+      <StartScreen
+        onBegin={handleBegin}
+        isStarting={isStarting}
+        startError={startError}
+        unit="phrase"
+        lists={PRACTICE_LISTS}
+        selectedListId={listId}
+        onSelectList={(id) => {
+          setListId(id);
+          setPromptIndex(0);
+        }}
+      />
+    );
   }
 
   if (step === "calibrate" && sessionId) {
@@ -78,7 +94,8 @@ function App() {
   if (step === "end") {
     return (
       <EndScreen
-        prompts={prompts as Prompt[]}
+        prompts={prompts}
+        listName={selectedList.name}
         attempts={attempt.attempts}
         onPracticeAgain={() => {
           setPromptIndex(0);
@@ -94,7 +111,7 @@ function App() {
       <section className="practice-preview" aria-labelledby="practice-heading">
         <div className="practice-header">
           <div>
-            <p className="eyebrow">Practice</p>
+            <p className="eyebrow">{selectedList.name}</p>
             <h1 id="practice-heading">Practice</h1>
           </div>
           <span>{promptIndex + 1} of {prompts.length}</span>

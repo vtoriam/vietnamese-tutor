@@ -11,7 +11,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the reference recording for a prompt */
+        /**
+         * Get the reference recording for a prompt
+         * @description Prompt ids "duong_<phrase number>" (List A, List B, Practice) return the
+         *     native reference speaker's recording (audio/wav). The original pilot ids
+         *     return their recording in backend/Audio (audio/mp4).
+         */
         get: operations["getPromptAudio"];
         put?: never;
         post?: never;
@@ -285,6 +290,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "audio/wav": string;
                     "audio/mp4": string;
                 };
             };

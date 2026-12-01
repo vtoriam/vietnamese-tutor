@@ -1,0 +1,98 @@
+[
+  {
+    "id": "duong_046",
+    "vietnamese": "la",
+    "english": "To shout",
+    "unit": "word"
+  },
+  {
+    "id": "duong_047",
+    "vietnamese": "lá",
+    "english": "Leaf",
+    "unit": "word"
+  },
+  {
+    "id": "duong_048",
+    "vietnamese": "là",
+    "english": "To be",
+    "unit": "word"
+  },
+  {
+    "id": "duong_049",
+    "vietnamese": "lả",
+    "english": "Faint, weak",
+    "unit": "word"
+  },
+  {
+    "id": "duong_050",
+    "vietnamese": "lã",
+    "english": "Plain (as in plain water)",
+    "unit": "word"
+  },
+  {
+    "id": "duong_051",
+    "vietnamese": "lạ",
+    "english": "Strange",
+    "unit": "word"
+  },
+  {
+    "id": "duong_028",
+    "vietnamese": "Bảy",
+    "english": "Seven",
+    "unit": "word"
+  },
+  {
+    "id": "duong_033",
+    "vietnamese": "Muỗi",
+    "english": "Mosquito",
+    "unit": "word"
+  },
+  {
+    "id": "duong_100",
+    "vietnamese": "Mệt quá",
+    "english": "So tired",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_058",
+    "vietnamese": "Bún chả",
+    "english": "Grilled pork with noodles",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_005",
+    "vietnamese": "Xin lỗi",
+    "english": "Sorry / Excuse me",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_066",
+    "vietnamese": "Tôi ăn chay",
+    "english": "I'm vegetarian",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_091",
+    "vietnamese": "Gọi cấp cứu!",
+    "english": "Call an ambulance!",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_067",
+    "vietnamese": "Món này là gì?",
+    "english": "What is this dish?",
+    "unit": "phrase"
+  },
+  {
+    "id": "duong_092",
+    "vietnamese": "Bạn là người ở đâu?",
+    "english": "Where are you from?",
+    "unit": "sentence"
+  },
+  {
+    "id": "duong_073",
+    "vietnamese": "Có trả bằng thẻ được không?",
+    "english": "Can I pay by card?",
+    "unit": "sentence"
+  }
+]
