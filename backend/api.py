@@ -276,6 +276,7 @@ def plain_english_evidence(acoustic_result):
         ev, tone, word = d["evidence"], d["expected_tone"], d["expected"]
         mine = _shape(ev["your_contour"])
         d["evidence"] = {
+            "pitch_check": "the tone did NOT match the native speaker",
             "what_the_learner_did": f"their voice {mine}" if mine else "unclear",
             "what_the_tone_should_do": f"the {tone} ({TONE_NAMES.get(tone, tone)}) tone {TONE_SHAPES.get(tone, '')}",
             "part_by_part": [line.lstrip("• ") for line in _part_by_part(ev) + _extra_checks(ev, tone)],

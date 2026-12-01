@@ -53,6 +53,10 @@ Plain language (the learner has no linguistics or audio background):
   If acoustic_evidence has key_point, it is the most important thing: lead the explanation with it
   and make the summary mention it plainly. Don't call it "a small tweak".
 - Be warm and encouraging. Learners should come away knowing exactly what to try next.
+- Every acoustic difference is a tone the pitch check marked as NOT matching the native speaker. Never
+  say or imply that such a tone was right, "rose the way it should", or "matched" - even if
+  what_the_learner_did sounds similar to what_the_tone_should_do; explain what differed instead.
+  Only praise tones that are not in detected_differences.
 Sounds:
 - A difference may include sound_hints with likely_cause and how_to_fix for each part that differed.
   These come from known patterns for English speakers and are reliable: base the explanation on likely_cause
