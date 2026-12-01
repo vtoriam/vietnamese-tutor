@@ -183,6 +183,19 @@ def speaker_f0_avg(calib_paths):
     return float(np.mean(means))
 
 
+def utterance_f0_avg(path, n_syll):
+    """Mean voiced F0 across an utterance, or None when no pitch is measurable."""
+    y = load(path)
+    segments = segment_syllables(y, n_syll)
+    voiced_f0 = []
+    for seg, _, _ in segments:
+        f0, _ = pitch(seg)
+        voiced_f0.extend(f0[~np.isnan(f0)])
+    if not voiced_f0:
+        return None
+    return float(np.mean(voiced_f0))
+
+
 # ---------- 4. Voice quality ----------
 def h1_h2(seg, f0):
     S = np.abs(librosa.stft(seg, n_fft=N_FFT, hop_length=HOP))

@@ -154,7 +154,7 @@ be selected by adding `?mock=success` or another scenario to the Cloudflare URL.
 
 - Chrome recordings normally use WebM/Opus; Safari uses MP4 when supported.
 - Reference audio is served by the backend and requires its `Audio/` prompt recordings.
-- Feedback is estimated from the transcript only, so speech recognition may “fix” mistakes.
+- Tone feedback compares the learner's contour with the matching prompt recording in `backend/Audio/`; transcript-based feedback can still be affected by speech recognition correcting mistakes.
 - Single-word clips may give poor or invented transcripts. This is being tested.
 
 ## 13. Troubleshooting

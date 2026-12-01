@@ -10,8 +10,6 @@ from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadF
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from feedback import find_differences
-
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
 MIN_DURATION_SECONDS = 0.5
 MAX_DURATION_SECONDS = 5.0
@@ -66,44 +64,14 @@ def convert_to_wav(source_path, wav_path):
         raise RuntimeError(result.stderr.strip() or "FFmpeg could not convert the audio")
 
 
-def deterministic_feedback(target_text, transcript, confidence):
-    differences = find_differences(target_text, transcript)
-    items = []
-    for difference in differences:
-        category = "other" if difference["category"] == "vowel" else difference["category"]
-        if category == "other":
-            explanation = "The recogniser heard a difference from the target text."
-            tip = "Slow down and pronounce each part of the word clearly."
-        elif category == "tone":
-            explanation = "The recogniser heard a tone that differs from the target tone."
-            tip = "Hold the expected tone shape from start to finish."
-        elif category == "initial_consonant":
-            explanation = "The recogniser heard an initial consonant that differs from the target."
-            tip = "Repeat the first consonant slowly, then add the rest of the syllable."
-        else:
-            explanation = "The recogniser heard a final consonant that differs from the target."
-            tip = "Focus on the ending sound and keep it clear."
-        items.append({
-            "word_index": difference["word_index"],
-            "expected": difference["expected"],
-            "heard": difference["heard"],
-            "category": category,
-            "explanation": explanation,
-            "tip": tip,
-            "estimated_from_transcript": True,
-        })
-
-    if items:
-        summary = "Good effort. The transcript suggests a few pronunciation differences to review."
-    else:
-        summary = "Good effort. The recogniser did not find any differences from the target text."
-    return {"summary": summary, "items": items, "acoustic": None}
-
-
-def process_attempt(attempt_id, source_path, target_text):
+def process_attempt(attempt_id, source_path, target_text, prompt_id):
     wav_path = None
+    reference_wav_path = None
     try:
         from transcribe import analyse
+        from compare import compare_audio_reference
+        from feedback import combine_differences, get_feedback
+        import tone_features as tf
 
         with attempts_lock:
             attempts[attempt_id]["status"] = "transcribing"
@@ -135,7 +103,39 @@ def process_attempt(attempt_id, source_path, target_text):
             "mean": asr["mean_confidence"],
             "min": asr["min_confidence"],
         }
-        feedback = deterministic_feedback(target_text, transcript, confidence)
+        words = tf.syllables_from_text(target_text)
+        learner_f0_avg = tf.utterance_f0_avg(str(wav_path), len(words))
+        acoustic_result = None
+        if learner_f0_avg is not None:
+            reference_path = AUDIO_DIRECTORY / AUDIO_FILES[prompt_id]
+            reference_wav_path = Path(source_path).with_name("reference.wav")
+            convert_to_wav(reference_path, reference_wav_path)
+            acoustic_result = compare_audio_reference(
+                str(wav_path),
+                target_text,
+                learner_f0_avg,
+                str(reference_wav_path),
+            )
+
+        differences = combine_differences(target_text, transcript, acoustic_result)
+        llm_result = get_feedback(
+            target_text,
+            "",
+            transcript,
+            confidence,
+            detected_differences=differences,
+        )
+        feedback = llm_result["feedback"]
+        acoustic_tone_indices = {
+            item["word_index"]
+            for item in (acoustic_result or {}).get("detected_differences", [])
+        }
+        for item in feedback["items"]:
+            item["estimated_from_transcript"] = not (
+                item["category"] == "tone"
+                and item["word_index"] in acoustic_tone_indices
+            )
+        feedback["acoustic"] = None
         with attempts_lock:
             attempts[attempt_id]["status"] = "done"
             attempts[attempt_id]["feedback"] = feedback
@@ -146,7 +146,7 @@ def process_attempt(attempt_id, source_path, target_text):
             f"Could not analyse the recording: {exc}",
         )
     finally:
-        for path in (source_path, wav_path):
+        for path in (source_path, wav_path, reference_wav_path):
             if path:
                 try:
                     Path(path).unlink(missing_ok=True)
@@ -192,6 +192,8 @@ async def create_attempt(
 ):
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
+    if prompt_id not in AUDIO_FILES:
+        raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown prompt_id"})
     if unit not in {"word", "phrase", "sentence"}:
         raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "Invalid unit"})
     if dialect != "north" or feedback_language != "en":
@@ -226,7 +228,7 @@ async def create_attempt(
     source_path = str(Path(temporary_directory) / f"input{suffix}")
     Path(source_path).write_bytes(audio_bytes)
 
-    background_tasks.add_task(process_attempt, attempt_id, source_path, target_text)
+    background_tasks.add_task(process_attempt, attempt_id, source_path, target_text, prompt_id)
     return {"attempt_id": attempt_id, "status": "uploading"}
 
 
