@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Chờ một chút",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 210,
+      "contour_semitones_10pt": [
+        1.32,
+        0.66,
+        0.19,
+        -0.58,
+        -0.98,
+        -1.54,
+        -1.68,
+        -1.91,
+        -2.08,
+        -2.18
+      ],
+      "start_st": 1.32,
+      "end_st": -2.18,
+      "min_st": -2.18,
+      "max_st": 1.32,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.26,
+      "mean_hnr_db": 17.79,
+      "syllable": "chờ"
+    },
+    {
+      "start_s": 0.8,
+      "duration_ms": 130,
+      "contour_semitones_10pt": [
+        -1.98,
+        -2.12,
+        -2.27,
+        -2.38,
+        -2.45,
+        -2.6,
+        -2.94,
+        -3.09,
+        -3.01,
+        -2.28
+      ],
+      "start_st": -1.98,
+      "end_st": -2.28,
+      "min_st": -3.18,
+      "max_st": -1.98,
+      "min_position": 0.85,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 6.73,
+      "mean_hnr_db": 14.15,
+      "syllable": "một"
+    },
+    {
+      "start_s": 1.02,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        3.32,
+        4.02,
+        3.72,
+        4.02,
+        4.72,
+        5.52,
+        5.92,
+        6.52,
+        7.02,
+        6.72
+      ],
+      "start_st": 3.32,
+      "end_st": 6.72,
+      "min_st": 3.32,
+      "max_st": 7.12,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.95,
+      "mean_hnr_db": 12.5,
+      "syllable": "chút"
+    }
+  ]
+}

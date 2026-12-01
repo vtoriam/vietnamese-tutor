@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "tả",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 200,
+      "contour_semitones_10pt": [
+        1.02,
+        0.19,
+        -0.71,
+        -1.48,
+        -2.05,
+        -2.71,
+        -3.51,
+        -4.19,
+        -4.28,
+        -4.28
+      ],
+      "start_st": 1.02,
+      "end_st": -4.28,
+      "min_st": -4.28,
+      "max_st": 1.02,
+      "min_position": 0.8,
+      "unvoiced_fraction": 0.19,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 12.61,
+      "mean_hnr_db": 8.09,
+      "syllable": "tả"
+    }
+  ]
+}

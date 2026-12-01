@@ -3,16 +3,26 @@ Vietnamese tone feature extraction (Northern dialect).
 Pipeline: load+resample -> normalise -> segment -> pYIN -> normalise contour
           -> STFT H1-H2 -> HNR (Praat) -> compact summary for the LLM.
 
-pip install librosa praat-parselmouth numpy
+Handles single syllables, phrases and full sentences. Pass the target text
+(punctuation is ignored) or the number of syllables; written Vietnamese
+separates syllables with spaces, so syllables = words. The phrase is split at the
+deepest energy dips between syllables and each syllable is analysed alone.
+
+pip install librosa praat-parselmouth numpy scipy
 Usage:
     python tone_features.py calib1.wav ... calib12.wav --target learner.wav
+    python tone_features.py calib*.wav --target phrase.wav --text "xin chào"
+    python tone_features.py calib*.wav --target phrase.wav --syllables 2
+    python tone_features.py calib*.wav --target sent.wav --text "Xin chào, bạn khỏe không?"
 """
 import argparse
 import json
+import sys
 
 import librosa
 import numpy as np
 import parselmouth
+from scipy.signal import find_peaks
 
 SR = 16000
 HOP = 160            # 10 ms
@@ -24,6 +34,8 @@ MIN_RUN = 3          # min consecutive speech frames
 MAX_GAP = 6          # merge gaps <= 60 ms (6 hops)
 ALPHA = 10.0         # threshold scale - tune on annotated calibration data
 MIN_ENERGY = 1e-6    # absolute floor so near-digital-silence doesn't break T_d
+MIN_SYLL = 8         # min syllable length when splitting a phrase (80 ms)
+SMOOTH = 5           # energy smoothing for boundary search (50 ms)
 
 
 # ---------- 1. Pre-processing ----------
@@ -33,16 +45,26 @@ def load(path):
 
 
 # ---------- 2. Segmentation (short-time energy) ----------
-def segment(y):
+def _energy(y):
     frames = librosa.util.frame(y, frame_length=WIN, hop_length=HOP)
-    energy = np.sum(frames ** 2, axis=0)
+    return np.sum(frames ** 2, axis=0)
 
+
+def _speech_runs(energy):
+    """Runs of speech frames, short gaps merged: ([[start, end], ...], speech mask)."""
     n_noise = (int(NOISE_MS / 1000 * SR) - WIN) // HOP + 1
     e_noise = np.median(energy[:n_noise])
+    # If the first 500 ms already contains speech, it is not a noise floor.
+    # Fall back to the quietest 10% of frames (the pauses), and say so.
+    # Clean recordings with real leading silence are unaffected.
+    e_quiet = np.percentile(energy, 10)
+    if e_noise > ALPHA * e_quiet:
+        print("warning: first 500 ms is not silent - using quietest frames as noise floor",
+              file=sys.stderr)
+        e_noise = e_quiet
     thresh = max(ALPHA * e_noise, MIN_ENERGY)
     speech = energy > thresh
 
-    # find runs of True: list of [start, end] frame indices (inclusive)
     runs, i = [], 0
     while i < len(speech):
         if speech[i]:
@@ -64,10 +86,63 @@ def segment(y):
             merged[-1][1] = e
         else:
             merged.append([s, e])
+    return merged, speech
 
-    s, e = max(merged, key=lambda r: r[1] - r[0])
+
+def _cut(y, s, e):
+    """Frame indices [s, e] -> (samples, t0, t1)."""
     start, end = s * HOP, e * HOP + WIN
     return y[start:end], start / SR, end / SR
+
+
+def segment(y):
+    """Single syllable: the longest speech run (used for calibration words)."""
+    s, e = max(_speech_runs(_energy(y))[0], key=lambda r: r[1] - r[0])
+    return _cut(y, s, e)
+
+
+def segment_syllables(y, n_syll):
+    """Phrase: split the speech region into n_syll syllables.
+
+    Boundaries are the n_syll - 1 most prominent dips in smoothed log energy.
+    A pause between words is a deep dip, so it is always picked first; in
+    connected speech the dip at the consonant between syllables is used.
+    Returns a list of (samples, t0, t1).
+    """
+    energy = _energy(y)
+    runs, speech = _speech_runs(energy)
+    s, e = runs[0][0], runs[-1][1]             # first to last speech frame
+    if n_syll <= 1:
+        return [segment(y)]
+
+    loge = np.log(energy[s:e + 1] + MIN_ENERGY)
+    loge = np.convolve(loge, np.ones(SMOOTH) / SMOOTH, mode="same")
+    dips, props = find_peaks(-loge, distance=MIN_SYLL, prominence=0)
+    # keep dips that leave room for a syllable either side
+    ok = (dips >= MIN_SYLL) & (dips <= len(loge) - 1 - MIN_SYLL)
+    dips, prom = dips[ok], props["prominences"][ok]
+    cuts = sorted((dips[np.argsort(prom)[::-1][:n_syll - 1]] + s).tolist())
+    bounds = [s, *cuts, e]
+
+    # Fast connected speech may not dip between every syllable. Instead of
+    # failing, halve the longest piece until the count matches, and flag it.
+    n_forced = 0
+    while len(bounds) - 1 < n_syll:
+        i = int(np.argmax(np.diff(bounds)))
+        bounds.insert(i + 1, (bounds[i] + bounds[i + 1]) // 2)
+        n_forced += 1
+    if n_forced:
+        print(f"warning: {n_forced} syllable boundaries estimated (no energy dip)",
+              file=sys.stderr)
+
+    out = []
+    for a, b in zip(bounds[:-1], bounds[1:]):
+        # trim any pause at the edges so duration and voicing reflect the syllable only
+        idx = np.flatnonzero(speech[a:b + 1])
+        if idx.size:
+            a, b = a + idx[0], a + idx[-1]
+        out.append(_cut(y, a, b))
+    return out
 
 
 # ---------- 3. Pitch ----------
@@ -76,7 +151,30 @@ def pitch(seg):
         seg, fmin=FMIN, fmax=FMAX, sr=SR,
         frame_length=1024,     # 64 ms: >= 3 periods at 50 Hz, fits short syllables
         hop_length=HOP)
-    return f0, vprob           # NaN = unvoiced (kept on purpose)
+    return _fix_octaves(f0), vprob   # NaN = unvoiced (kept on purpose)
+
+
+OCTAVE_JUMP = 9.0    # semitones from the segment median that counts as an octave error
+
+
+def _fix_octaves(f0):
+    """Fold pYIN octave errors (halving/doubling) back toward the segment median.
+
+    A real tone moves a few semitones within a syllable; a frame 9+ st away from
+    the median is almost always pYIN locking onto half or double the true F0
+    (common on creaky ngã/nặng). Those frames are shifted by 12 st; anything
+    still too far after folding is set to NaN. Unvoiced frames are untouched.
+    """
+    f0 = f0.copy()
+    ok = ~np.isnan(f0)
+    if ok.sum() < 3:
+        return f0
+    st = 12 * np.log2(f0[ok] / np.median(f0[ok]))
+    st = np.where(st > OCTAVE_JUMP, st - 12, st)
+    st = np.where(st < -OCTAVE_JUMP, st + 12, st)
+    st[np.abs(st) > OCTAVE_JUMP] = np.nan
+    f0[ok] = np.median(f0[ok]) * 2 ** (st / 12)
+    return f0
 
 
 def speaker_f0_avg(calib_paths):
@@ -116,8 +214,8 @@ def resample_contour(x, n_points=10):
     return np.round(np.interp(grid, t[ok], x[ok]), 2).tolist()
 
 
-def extract(path, f0_avg):
-    seg, t0, t1 = segment(load(path))
+def features(seg, t0, t1, f0_avg):
+    """Feature summary for one syllable."""
     f0, vprob = pitch(seg)
     st = 12 * np.log2(f0 / f0_avg)             # Eq 11 (NaN stays NaN)
     t_norm = np.linspace(0, 1, len(st))        # Eq 10
@@ -128,6 +226,7 @@ def extract(path, f0_avg):
     voiced_st = st[~unvoiced]
 
     return {
+        "start_s": round(t0, 3),
         "duration_ms": round((t1 - t0) * 1000),
         "contour_semitones_10pt": resample_contour(st),
         "start_st": float(np.round(voiced_st[0], 2)) if voiced_st.size else None,
@@ -137,17 +236,42 @@ def extract(path, f0_avg):
         "min_position": float(np.round(t_norm[np.nanargmin(st)], 2)) if voiced_st.size else None,
         "unvoiced_fraction": float(np.round(unvoiced.mean(), 2)),
         "unvoiced_mid_syllable": bool(unvoiced[len(st) // 4: 3 * len(st) // 4].any()),
-        "mean_h1_h2_db": float(np.round(np.nanmean(h12), 2)),
-        "mean_hnr_db": float(np.round(np.nanmean(hn), 2)),
+        "mean_h1_h2_db": float(np.round(np.nanmean(h12), 2)) if np.any(~np.isnan(h12)) else None,
+        "mean_hnr_db": float(np.round(np.nanmean(hn), 2)) if np.any(~np.isnan(hn)) else None,
     }
+
+
+def syllables_from_text(text):
+    """Syllables of a Vietnamese sentence: space-separated tokens, punctuation
+    stripped. 'Xin chào, bạn khỏe không?' -> ['xin', 'chào', 'bạn', 'khỏe', 'không']"""
+    words = [w.strip(".,!?;:\"'()[]…-–—").lower() for w in text.split()]
+    return [w for w in words if any(c.isalpha() for c in w)]
+
+
+def extract(path, f0_avg, n_syll=1, words=None):
+    """List of per-syllable feature dicts, in spoken order.
+    Pass words (from syllables_from_text) to label each syllable and set n_syll."""
+    if words:
+        n_syll = len(words)
+    y = load(path)
+    out = [features(seg, t0, t1, f0_avg) for seg, t0, t1 in segment_syllables(y, n_syll)]
+    if words:
+        for w, f in zip(words, out):
+            f["syllable"] = w
+    return out
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("calib", nargs="+", help="12 calibration WAVs")
     ap.add_argument("--target", required=True, help="learner WAV to analyse")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--text", help="Vietnamese target text, e.g. 'xin chào'")
+    g.add_argument("--syllables", type=int, help="number of syllables")
     a = ap.parse_args()
 
+    words = syllables_from_text(a.text) if a.text else None
     f0_avg = speaker_f0_avg(a.calib)
     print(json.dumps({"f0_avg_hz": round(f0_avg, 1),
-                      **extract(a.target, f0_avg)}, indent=2))
+                      "syllables": extract(a.target, f0_avg, a.syllables or 1, words)},
+                     ensure_ascii=False, indent=2))

@@ -1,0 +1,14 @@
+012: round2: 'tên' lasts 50 ms (bad cut?)
+026: round2: phrase lasts 170 ms vs 340 ms in the other rounds (wrong clip?)
+027: round2: 'nhỏ' lasts 1120 ms (bad cut?)
+027: round2: phrase lasts 1120 ms vs 510 ms in the other rounds (wrong clip?)
+027: round3: phrase lasts 250 ms vs 510 ms in the other rounds (wrong clip?)
+028: round2: phrase lasts 150 ms vs 350 ms in the other rounds (wrong clip?)
+049: round1: phrase lasts 410 ms vs 210 ms in the other rounds (wrong clip?)
+061: rounds disagree on 'sữa' (contour SD up to 4.4 st)
+061: rounds disagree on 'đá' (contour SD up to 3.0 st)
+062: rounds disagree on 'đá' (contour SD up to 3.1 st)
+072: rounds disagree on 'mua' (contour SD up to 3.3 st)
+073: round2: 'bằng' has pitch at only 0/10 points
+073: round2: 'được' lasts 50 ms (bad cut?)
+100: round2: 'quá' has pitch at only 0/10 points

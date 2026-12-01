@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Cậu",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 190,
+      "contour_semitones_10pt": [
+        2.12,
+        1.48,
+        0.88,
+        0.56,
+        0.03,
+        -0.39,
+        -0.64,
+        -1.19,
+        -1.58,
+        -1.58
+      ],
+      "start_st": 2.12,
+      "end_st": -1.58,
+      "min_st": -1.58,
+      "max_st": 2.12,
+      "min_position": 0.84,
+      "unvoiced_fraction": 0.15,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": -2.45,
+      "mean_hnr_db": 8.38,
+      "syllable": "cậu"
+    }
+  ]
+}

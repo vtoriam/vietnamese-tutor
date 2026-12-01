@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bún chả",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        -2.48,
+        -2.94,
+        -2.78,
+        -2.88,
+        -2.81,
+        -2.11,
+        -1.48,
+        -0.31,
+        -0.08,
+        -0.08
+      ],
+      "start_st": -2.48,
+      "end_st": -0.08,
+      "min_st": -2.98,
+      "max_st": -0.08,
+      "min_position": 0.12,
+      "unvoiced_fraction": 0.18,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 9.49,
+      "mean_hnr_db": 13.16,
+      "syllable": "bún"
+    },
+    {
+      "start_s": 0.92,
+      "duration_ms": 390,
+      "contour_semitones_10pt": [
+        4.22,
+        3.82,
+        2.59,
+        1.52,
+        -1.84,
+        -4.54,
+        -6.68,
+        -6.68,
+        -6.68,
+        -6.68
+      ],
+      "start_st": 4.22,
+      "end_st": -6.68,
+      "min_st": -6.68,
+      "max_st": 4.22,
+      "min_position": 0.67,
+      "unvoiced_fraction": 0.4,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 8.02,
+      "mean_hnr_db": 7.65,
+      "syllable": "chả"
+    }
+  ]
+}

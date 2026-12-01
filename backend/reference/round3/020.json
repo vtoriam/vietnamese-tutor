@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Mình",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 340,
+      "contour_semitones_10pt": [
+        -0.08,
+        -0.62,
+        -0.88,
+        -1.11,
+        -1.6,
+        -2.17,
+        -2.74,
+        -3.07,
+        -3.7,
+        -4.08
+      ],
+      "start_st": -0.08,
+      "end_st": -4.08,
+      "min_st": -4.08,
+      "max_st": -0.08,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 14.09,
+      "mean_hnr_db": 15.87,
+      "syllable": "mình"
+    }
+  ]
+}

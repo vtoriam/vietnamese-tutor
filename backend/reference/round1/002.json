@@ -1,0 +1,110 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi khỏe, cảm ơn",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 220,
+      "contour_semitones_10pt": [
+        2.42,
+        2.22,
+        2.12,
+        2.02,
+        2.1,
+        2.22,
+        2.22,
+        2.01,
+        1.56,
+        1.12
+      ],
+      "start_st": 2.42,
+      "end_st": 1.12,
+      "min_st": 1.12,
+      "max_st": 2.42,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 10.04,
+      "mean_hnr_db": 23.73,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 270,
+      "contour_semitones_10pt": [
+        2.02,
+        1.22,
+        0.12,
+        -1.38,
+        -2.18,
+        -3.88,
+        -4.98,
+        -5.48,
+        -4.48,
+        -3.78
+      ],
+      "start_st": 2.02,
+      "end_st": -3.78,
+      "min_st": -5.58,
+      "max_st": 2.02,
+      "min_position": 0.74,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 10.33,
+      "mean_hnr_db": 11.89,
+      "syllable": "khỏe"
+    },
+    {
+      "start_s": 1.44,
+      "duration_ms": 190,
+      "contour_semitones_10pt": [
+        -1.48,
+        -1.89,
+        -2.12,
+        -2.71,
+        -3.61,
+        -3.98,
+        -3.81,
+        -3.47,
+        -2.82,
+        -1.78
+      ],
+      "start_st": -1.48,
+      "end_st": -1.78,
+      "min_st": -3.98,
+      "max_st": -1.48,
+      "min_position": 0.53,
+      "unvoiced_fraction": 0.05,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 15.22,
+      "mean_hnr_db": 12.59,
+      "syllable": "cảm"
+    },
+    {
+      "start_s": 1.64,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        -1.68,
+        -0.71,
+        -0.44,
+        -0.28,
+        -0.08,
+        0.26,
+        0.22,
+        0.19,
+        0.56,
+        1.02
+      ],
+      "start_st": -1.68,
+      "end_st": 1.02,
+      "min_st": -1.68,
+      "max_st": 1.02,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.36,
+      "mean_hnr_db": 22.04,
+      "syllable": "ơn"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Cà phê sữa đá",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 190,
+      "contour_semitones_10pt": [
+        -0.18,
+        -1.1,
+        -1.64,
+        -2.28,
+        -2.72,
+        -2.99,
+        -3.24,
+        -3.38,
+        -3.48,
+        -3.48
+      ],
+      "start_st": -0.18,
+      "end_st": -3.48,
+      "min_st": -3.48,
+      "max_st": -0.18,
+      "min_position": 0.84,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.79,
+      "mean_hnr_db": 8.97,
+      "syllable": "cà"
+    },
+    {
+      "start_s": 0.94,
+      "duration_ms": 190,
+      "contour_semitones_10pt": [
+        2.82,
+        2.42,
+        2.4,
+        2.42,
+        2.47,
+        2.52,
+        2.52,
+        2.52,
+        2.42,
+        2.12
+      ],
+      "start_st": 2.82,
+      "end_st": 2.12,
+      "min_st": 2.12,
+      "max_st": 2.82,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 21.16,
+      "mean_hnr_db": 24.09,
+      "syllable": "phê"
+    },
+    {
+      "start_s": 1.23,
+      "duration_ms": 140,
+      "contour_semitones_10pt": [
+        3.62,
+        3.42,
+        3.53,
+        3.76,
+        4.17,
+        4.48,
+        4.72,
+        5.1,
+        5.18,
+        4.72
+      ],
+      "start_st": 3.62,
+      "end_st": 4.72,
+      "min_st": 3.42,
+      "max_st": 5.22,
+      "min_position": 0.07,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 3.61,
+      "mean_hnr_db": 14.01,
+      "syllable": "sữa"
+    },
+    {
+      "start_s": 1.4,
+      "duration_ms": 350,
+      "contour_semitones_10pt": [
+        0.42,
+        -1.07,
+        -3.49,
+        -4.31,
+        -4.68,
+        -4.63,
+        -4.14,
+        -3.07,
+        -0.7,
+        1.42
+      ],
+      "start_st": 0.42,
+      "end_st": 1.42,
+      "min_st": -4.68,
+      "max_st": 1.42,
+      "min_position": 0.4,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 12.34,
+      "mean_hnr_db": 6.48,
+      "syllable": "đá"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "lá",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 440,
+      "contour_semitones_10pt": [
+        -1.78,
+        -2.47,
+        -3.23,
+        -3.88,
+        -3.72,
+        -3.04,
+        -1.78,
+        1.26,
+        2.73,
+        5.02
+      ],
+      "start_st": -1.78,
+      "end_st": 5.02,
+      "min_st": -3.88,
+      "max_st": 5.02,
+      "min_position": 0.32,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 15.14,
+      "mean_hnr_db": 10.74,
+      "syllable": "lá"
+    }
+  ]
+}

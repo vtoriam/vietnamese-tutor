@@ -4,3 +4,12 @@ backend/.env
 backend/.venv/
 backend/.env
 backend/.venv/
+# participant audio - never commit (consent: UWA storage only)
+*.m4a
+*.wav
+*.mp3
+*.flac
+female_north_vietnamese_speaker_unfiltered_uncut/
+clean_clips/
+clips/
+.DS_Store

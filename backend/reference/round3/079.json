@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Dừng ở đây",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 280,
+      "contour_semitones_10pt": [
+        -2.18,
+        -1.87,
+        -1.6,
+        -1.88,
+        -2.12,
+        -2.49,
+        -3.21,
+        -3.18,
+        -3.08,
+        -3.08
+      ],
+      "start_st": -2.18,
+      "end_st": -3.08,
+      "min_st": -3.28,
+      "max_st": -1.58,
+      "min_position": 0.68,
+      "unvoiced_fraction": 0.17,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.85,
+      "mean_hnr_db": 13.31,
+      "syllable": "dừng"
+    },
+    {
+      "start_s": 0.87,
+      "duration_ms": 220,
+      "contour_semitones_10pt": [
+        -2.98,
+        -2.98,
+        -2.98,
+        -3.18,
+        -3.18,
+        -3.64,
+        -4.31,
+        -4.58,
+        -4.58,
+        -4.58
+      ],
+      "start_st": -2.98,
+      "end_st": -4.58,
+      "min_st": -4.58,
+      "max_st": -2.98,
+      "min_position": 0.73,
+      "unvoiced_fraction": 0.43,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.94,
+      "mean_hnr_db": 6.23,
+      "syllable": "ở"
+    },
+    {
+      "start_s": 1.07,
+      "duration_ms": 360,
+      "contour_semitones_10pt": [
+        -2.18,
+        -2.38,
+        -1.78,
+        -1.38,
+        -0.68,
+        0.32,
+        0.82,
+        1.42,
+        1.52,
+        1.62
+      ],
+      "start_st": -2.18,
+      "end_st": 1.62,
+      "min_st": -2.38,
+      "max_st": 1.62,
+      "min_position": 0.11,
+      "unvoiced_fraction": 0.08,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.24,
+      "mean_hnr_db": 17.51,
+      "syllable": "đây"
+    }
+  ]
+}
