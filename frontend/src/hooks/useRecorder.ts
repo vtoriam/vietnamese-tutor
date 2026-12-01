@@ -152,8 +152,16 @@ export function useRecorder(): UseRecorderResult {
   }, [clearTimer, releaseStream, revokeAudioUrl]);
 
   const setSubmitting = useCallback((submitting: boolean) => {
-    setStatus((current) => (submitting && current === "recorded" ? "submitting" : current));
-  }, []);
+    setStatus((current) => {
+      if (submitting && current === "recorded") {
+        return "submitting";
+      }
+      if (!submitting && current === "submitting") {
+        return audioBlob ? "recorded" : "idle";
+      }
+      return current;
+    });
+  }, [audioBlob]);
 
   const handleFile = useCallback(
     (file: File | null) => {

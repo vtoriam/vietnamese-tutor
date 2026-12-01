@@ -22,7 +22,7 @@ type UseAttemptResult = {
 function requestError(error: unknown): AttemptError {
   if (error instanceof ApiError) {
     return {
-      code: "API_ERROR",
+      code: error.code,
       message: `${error.message} (HTTP ${error.status})`,
     };
   }
@@ -72,6 +72,15 @@ export function useAttempt(): UseAttemptResult {
       setError(null);
       setStatus("uploading");
 
+      timeoutTimerRef.current = window.setTimeout(() => {
+        if (requestId === requestIdRef.current) {
+          requestIdRef.current += 1;
+          clearTimers();
+          setStatus("failed");
+          setError({ code: "TIMEOUT", message: "This is taking too long." });
+        }
+      }, TIMEOUT_MS);
+
       try {
         const created = await createAttempt(request);
         if (requestId !== requestIdRef.current) {
@@ -79,7 +88,6 @@ export function useAttempt(): UseAttemptResult {
         }
 
         setStatus(created.status);
-        const deadline = Date.now() + TIMEOUT_MS;
 
         const poll = async () => {
           if (requestId !== requestIdRef.current) {
@@ -112,30 +120,28 @@ export function useAttempt(): UseAttemptResult {
               return;
             }
 
-            if (Date.now() >= deadline) {
-              clearTimers();
-              setError({ code: "TIMEOUT", message: "This is taking too long." });
-              return;
-            }
-
             pollTimerRef.current = window.setTimeout(() => {
               void poll();
             }, POLL_INTERVAL_MS);
           } catch (pollError) {
+            if (requestId !== requestIdRef.current) {
+              return;
+            }
             clearTimers();
+            requestIdRef.current += 1;
+            setStatus("failed");
             setError(requestError(pollError));
           }
         };
 
-        timeoutTimerRef.current = window.setTimeout(() => {
-          if (requestId === requestIdRef.current) {
-            clearTimers();
-            setError({ code: "TIMEOUT", message: "This is taking too long." });
-          }
-        }, TIMEOUT_MS);
         void poll();
       } catch (submitError) {
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
         clearTimers();
+        requestIdRef.current += 1;
+        setStatus("failed");
         setError(requestError(submitError));
       }
     },
