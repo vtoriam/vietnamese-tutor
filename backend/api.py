@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tempfile
@@ -12,12 +13,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from calibration import CALIB_WORDS, CalibrationError, calibrate
+from compare import compare, load_reference
 from feedback import find_differences
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
 MIN_DURATION_SECONDS = 0.5
 MAX_DURATION_SECONDS = 5.0
 AUDIO_DIRECTORY = Path(__file__).parent / "Audio"
+try:
+    REFERENCE = load_reference()          # native reference (reference/reference_final.json)
+except (OSError, ValueError):
+    REFERENCE = None                      # no reference: transcript-only feedback
+
+# One concrete tip per Northern tone, used when the pitch check finds a difference.
+TONE_TIPS = {
+    "ngang": "Keep your voice level and steady at a comfortable mid-high pitch from start to finish.",
+    "sắc": "Start at a mid pitch and rise steadily to high by the end.",
+    "huyền": "Start mid-low and let your voice fall gently and relax, like a sigh.",
+    "hỏi": "Start mid, dip down low, then lift back up slightly at the end.",
+    "ngã": "Start mid and rise to high, with a brief catch in your throat in the middle.",
+    "nặng": "Start low and drop quickly, cutting the sound off short.",
+}
 AUDIO_FILES = {
     "pilot_001": "xinchao.m4a",
     "pilot_002": "bankhoekhong.m4a",
@@ -68,8 +84,52 @@ def convert_to_wav(source_path, wav_path):
         raise RuntimeError(result.stderr.strip() or "FFmpeg could not convert the audio")
 
 
-def deterministic_feedback(target_text, transcript, confidence):
+PART_WORDS = {"start": "at the start", "middle": "in the middle", "end": "at the end",
+              "start-middle": "from the start to the middle", "middle-end": "from the middle to the end",
+              "start-end": "throughout"}
+
+
+def plain_pitch_note(part_text):
+    """'points 8-10 (end), too high by up to 8.5 semitones' -> 'much too high at the end'."""
+    match = re.match(r"points? [\d-]+ \(([a-z-]+)\), (too high|too low) by up to ([\d.]+) semitones", part_text)
+    if not match:
+        return None
+    part, direction, size = match.group(1), match.group(2), float(match.group(3))
+    amount = "much " if size >= 4 else "a little " if size < 2.5 else ""
+    return f"{amount}{direction} {PART_WORDS.get(part, 'in part of the word')}"
+
+
+def acoustic_item(difference, heard):
+    """Feedback item for a tone difference found by the pitch comparison (compare.py)."""
+    evidence = difference["evidence"]
+    tone = difference["expected_tone"]
+    parts = evidence["outside_native_range"]
+    notes = [n for n in (plain_pitch_note(p) for p in parts) if n] if isinstance(parts, list) else []
+    if notes:
+        explanation = f"This word uses the {tone} tone. Compared with a native speaker, your pitch was " + " and ".join(notes) + "."
+    else:
+        explanation = f"This word uses the {tone} tone. The pitch movement was close, but the length was not."
+    duration = evidence["duration_ms"]
+    if duration["outside_native_range"]:
+        longer = "longer" if duration["yours"] > duration["native_range"][1] else "shorter"
+        explanation += f" You also held it {longer} than a native speaker does."
+    return {
+        "word_index": difference["word_index"],
+        "expected": difference["expected"],
+        "heard": heard,
+        "category": "tone",
+        "explanation": explanation,
+        "tip": TONE_TIPS.get(tone, "Copy the native speaker's pitch movement."),
+        "estimated_from_transcript": False,
+    }
+
+
+def deterministic_feedback(target_text, transcript, confidence, acoustic_differences=()):
     differences = find_differences(target_text, transcript)
+    # The pitch check is the better evidence for tone, so it replaces a transcript-based tone item.
+    acoustic_words = {d["word_index"] for d in acoustic_differences}
+    differences = [d for d in differences
+                   if not (d["category"] == "tone" and d["word_index"] in acoustic_words)]
     items = []
     for difference in differences:
         category = "other" if difference["category"] == "vowel" else difference["category"]
@@ -95,14 +155,22 @@ def deterministic_feedback(target_text, transcript, confidence):
             "estimated_from_transcript": True,
         })
 
-    if items:
+    heard_words = transcript.split()
+    for difference in acoustic_differences:
+        index = difference["word_index"]
+        items.append(acoustic_item(difference, heard_words[index] if index < len(heard_words) else None))
+    items.sort(key=lambda item: item["word_index"])
+
+    if acoustic_differences:
+        summary = "Good effort. Your pitch was compared with a native speaker's; review the tones below."
+    elif items:
         summary = "Good effort. The transcript suggests a few pronunciation differences to review."
     else:
         summary = "Good effort. The recogniser did not find any differences from the target text."
     return {"summary": summary, "items": items, "acoustic": None}
 
 
-def process_attempt(attempt_id, source_path, target_text):
+def process_attempt(attempt_id, source_path, target_text, session_id=None):
     wav_path = None
     try:
         from transcribe import analyse
@@ -137,7 +205,17 @@ def process_attempt(attempt_id, source_path, target_text):
             "mean": asr["mean_confidence"],
             "min": asr["min_confidence"],
         }
-        feedback = deterministic_feedback(target_text, transcript, confidence)
+        acoustic_differences = []
+        f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
+        if f0_avg and REFERENCE is not None:
+            try:
+                check = compare(wav_path, target_text, f0_avg, REFERENCE)
+                acoustic_differences = check["detected_differences"]
+                with attempts_lock:
+                    attempts[attempt_id]["acoustic_check"] = check["syllables"]
+            except Exception:
+                acoustic_differences = []          # pitch check failed: fall back to transcript only
+        feedback = deterministic_feedback(target_text, transcript, confidence, acoustic_differences)
         with attempts_lock:
             attempts[attempt_id]["status"] = "done"
             attempts[attempt_id]["feedback"] = feedback
@@ -270,7 +348,7 @@ async def create_attempt(
     source_path = str(Path(temporary_directory) / f"input{suffix}")
     Path(source_path).write_bytes(audio_bytes)
 
-    background_tasks.add_task(process_attempt, attempt_id, source_path, target_text)
+    background_tasks.add_task(process_attempt, attempt_id, source_path, target_text, session_id)
     return {"attempt_id": attempt_id, "status": "uploading"}
 
 
