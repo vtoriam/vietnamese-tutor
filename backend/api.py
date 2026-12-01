@@ -110,26 +110,43 @@ def _shape(contour):
     return "stayed fairly flat"
 
 
-def _closest_tone(contour, word):
-    """Which of the six native tones on the same syllable (e.g. ta, tá, tà...) the attempt sounds most like."""
+HEIGHT_WEIGHT = 0.5   # how much overall voice height counts next to shape (separates huyền from nặng)
+
+
+def _tone_distances(contour, word, unshifted=None):
+    """How far the attempt's pitch shape is from each of the six native tones on the same syllable
+    (e.g. ta, tá, tà, tả, tã, tạ). Returns {tone: (word with that tone, distance)}."""
     from compare import TONE_MARKS, _key, _tone
     base = "".join(ch for ch in unicodedata.normalize("NFD", word) if ch not in TONE_MARKS)
-    me = np.array([np.nan if v is None else v for v in contour], dtype=float)
-    best = None
+    me = _arr(contour)
+    out = {}
     for mark in ["", *TONE_MARKS]:
         candidate = unicodedata.normalize("NFC", base + mark)
         ref = native_reference().get(_key(candidate))
         if ref is None:
             continue
-        nat = np.array([np.nan if v is None else v for v in ref["syllables"][0]["contour_mean"]], dtype=float)
+        nat = _arr(ref["syllables"][0]["contour_mean"])
         ok = ~np.isnan(me) & ~np.isnan(nat)
         if ok.sum() < 5:
             continue
-        a, b = me[ok] - me[ok].mean(), nat[ok] - nat[ok].mean()   # compare shape, not voice height
+        a, b = me[ok] - me[ok].mean(), nat[ok] - nat[ok].mean()   # shape, with voice height removed
         dist = float(np.mean(np.abs(a - b)))
-        if best is None or dist < best[0]:
-            best = (dist, candidate, _tone(candidate))
-    return best and best[1:]
+        if unshifted is not None:                                 # height, both re own voice average
+            raw = _arr(unshifted)
+            okh = ~np.isnan(raw) & ~np.isnan(nat)
+            if okh.sum() >= 5:
+                dist += HEIGHT_WEIGHT * abs(float(raw[okh].mean() - nat[okh].mean()))
+        out[_tone(candidate)] = (candidate, dist)
+    return out
+
+
+def _closest_tone(contour, word, unshifted=None):
+    """(word, tone) of the native tone the attempt sounds most like, or None."""
+    d = _tone_distances(contour, word, unshifted)
+    if not d:
+        return None
+    tone = min(d, key=lambda t: d[t][1])
+    return d[tone][0], tone
 
 
 def _arr(values):
@@ -200,6 +217,30 @@ def plain_english_evidence(acoustic_result):
     return acoustic_result
 
 
+TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllable is closer by more than this
+
+
+def _tone_gate(result):
+    """The tolerance band alone lets some wrong tones through (e.g. tà passes as tạ), so for drills
+    also require the attempt to be closest to the target among the six native tones."""
+    for syl in result["syllables"]:
+        ev = syl.get("evidence")
+        if syl["result"] != "matches native" or ev is None:
+            continue
+        d = _tone_distances(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
+        own = d.get(syl["expected_tone"])
+        if not own:
+            continue
+        best_tone = min(d, key=lambda t: d[t][1])
+        if own[1] - d[best_tone][1] > TONE_GATE_ST:
+            syl["result"] = "differs"
+            result["detected_differences"].append({
+                "word_index": syl["word_index"], "expected": syl["syllable"], "heard": None,
+                "category": "tone", "expected_tone": syl["expected_tone"], "source": "acoustic",
+                "evidence": ev, "closer_to_other_tone": True})
+    return result
+
+
 def tone_drill_feedback(result):
     """Turn compare()'s verdict for one syllable into feedback a learner can act on."""
     if not result["syllables"]:
@@ -218,8 +259,9 @@ def tone_drill_feedback(result):
         return {"summary": "We couldn't hear your pitch clearly. Try again a little louder and hold the vowel.",
                 "items": [], "acoustic": None}
 
-    evidence = result["detected_differences"][0]["evidence"]
-    pitch_off = evidence["outside_native_range"] != "none"
+    diff = result["detected_differences"][0]
+    evidence = diff["evidence"]
+    pitch_off = evidence["outside_native_range"] != "none" or diff.get("closer_to_other_tone", False)
     extra = _extra_checks(evidence, tone)
     dur = evidence["duration_ms"]
     if not pitch_off and not extra:
@@ -230,7 +272,7 @@ def tone_drill_feedback(result):
     lines = []
     if pitch_off:
         mine = _shape(evidence["your_contour"])
-        closest = _closest_tone(evidence["your_contour"], word)
+        closest = _closest_tone(evidence["your_contour"], word, evidence.get("your_contour_unshifted"))
         if closest and closest[1] != tone:
             summary = (f"Close! Your '{word}' sounded more like '{closest[0]}' "
                        f"({TONE_NAMES.get(closest[1], closest[1])}) than '{word}' ({TONE_NAMES.get(tone, tone)}).")
@@ -239,7 +281,10 @@ def tone_drill_feedback(result):
         if mine:
             lines.append(f"What we heard: your voice {mine}.")
         lines.append(f"What it should do: the {tone} tone {TONE_SHAPES.get(tone, 'has its own shape')}.")
-        lines += ["", "Part by part:"] + _part_by_part(evidence) + extra
+        parts = _part_by_part(evidence)
+        if any(not p.split(": ", 1)[1].startswith("good") for p in parts):
+            lines += ["", "Part by part:"] + parts
+        lines += ([""] if extra and lines[-1] != "" and not lines[-1].startswith("•") else []) + extra
     else:
         summary = f"Almost! The pitch of your '{word}' was right, with one small thing to fix."
         lines += extra
@@ -339,7 +384,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             with attempts_lock:
                 attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
                 attempts[attempt_id]["status"] = "done"
-                attempts[attempt_id]["feedback"] = tone_drill_feedback(result)
+                attempts[attempt_id]["feedback"] = tone_drill_feedback(_tone_gate(result))
             return
 
         asr = analyse(str(wav_path))

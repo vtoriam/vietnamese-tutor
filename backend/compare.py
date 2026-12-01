@@ -130,13 +130,14 @@ def compare(attempt_path, target_text, learner_f0_avg, reference):
             verdict = "differs"
         else:
             verdict = "matches native"
-        result["syllables"].append({"word_index": i, "syllable": word,
-                                    "expected_tone": nat["tone"], "result": verdict})
-        if verdict != "differs":
+        entry = {"word_index": i, "syllable": word, "expected_tone": nat["tone"], "result": verdict}
+        result["syllables"].append(entry)
+        if shifted is None:
             continue
 
         evidence = {
             "your_contour": _r(shifted),
+            "your_contour_unshifted": _r(mine["contour_semitones_10pt"]),   # re learner's own average
             "native_contour": _r(nat["contour_mean"]),
             "native_tolerance": _r(nat["contour_tolerance"]),
             "outside_native_range": [
@@ -148,6 +149,9 @@ def compare(attempt_path, target_text, learner_f0_avg, reference):
             "voicing_break": {"yours": bool(mine["unvoiced_mid_syllable"]),
                               "native_takes": nat["voicing_break"]},
         }
+        entry["evidence"] = evidence                  # kept for every measurable syllable
+        if verdict != "differs":
+            continue
         result["detected_differences"].append({
             "word_index": i, "expected": word, "heard": None, "category": "tone",
             "expected_tone": nat["tone"], "source": "acoustic", "evidence": evidence})
