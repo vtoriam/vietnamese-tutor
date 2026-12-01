@@ -53,16 +53,25 @@ const errorMessages: Record<string, { message: string | ((unit: Unit) => string)
   },
 };
 
+const SERVER_FAILURE_CODES = new Set(["TRANSCRIPTION_FAILED", "ANALYSIS_FAILED", "INTERNAL_ERROR"]);
+
 export function ErrorState({ code, message: apiMessage, onRetry, unit }: ErrorStateProps) {
   const content = errorMessages[code] ?? errorMessages.INTERNAL_ERROR;
   const defaultMessage = typeof content.message === "function" ? content.message(unit) : content.message;
   const message = code === "API_ERROR" && apiMessage ? apiMessage : defaultMessage;
+  // For server-side failures, show the backend's real reason under the friendly text.
+  const showDetail = SERVER_FAILURE_CODES.has(code) && apiMessage && apiMessage !== message;
 
   return (
     <Alert variant="destructive" className="error-state">
       <AlertCircle />
       <AlertTitle>We could not check that recording</AlertTitle>
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>
+        <p>{message}</p>
+        {showDetail ? (
+          <p style={{ fontSize: "0.8em", opacity: 0.8, overflowWrap: "anywhere" }}>Details: {apiMessage}</p>
+        ) : null}
+      </AlertDescription>
       <Button type="button" variant="outline" onClick={onRetry}>
         {content.action}
       </Button>

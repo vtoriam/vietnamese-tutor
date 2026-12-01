@@ -180,6 +180,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             attempts[attempt_id]["status"] = "done"
             attempts[attempt_id]["feedback"] = feedback
     except Exception as exc:
+        traceback.print_exc()   # show the real error in the backend terminal
         error_attempt(
             attempt_id,
             "ANALYSIS_FAILED",
