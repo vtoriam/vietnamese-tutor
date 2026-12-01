@@ -49,7 +49,6 @@ export function StartScreen({ onBegin, isStarting, startError, unit }: StartScre
             {micTesting ? "Testing..." : "Record 2 seconds and play back"}
           </Button>
         </div>
-        <div className="consent-placeholder">[CONSENT TEXT: to be added after ethics approval]</div>
         {startError ? <p className="start-error" role="alert">{startError}</p> : null}
         <Button type="button" className="begin-button" onClick={() => void onBegin()} disabled={isStarting}>
           {isStarting ? "Starting..." : "Begin"}

@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { ApiError, calibrateSession, type Calibration } from "@/api/client";
 import { PromptCard, type Prompt } from "@/components/PromptCard";
@@ -30,6 +30,7 @@ export function CalibrationScreen({ sessionId, onDone }: CalibrationScreenProps)
   const [phase, setPhase] = useState<Phase>("recording");
   const [result, setResult] = useState<Calibration | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmingSkip, setConfirmingSkip] = useState(false);
   const word = CALIBRATION_WORDS[index];
 
   const submit = async (all: Blob[]) => {
@@ -131,6 +132,28 @@ export function CalibrationScreen({ sessionId, onDone }: CalibrationScreenProps)
               unit="word"
               sendLabel={index === CALIBRATION_WORDS.length - 1 ? "Finish" : "Next"}
             />
+            {phase === "recording" && confirmingSkip ? (
+              <Alert className="calibration-skip-warning">
+                <AlertTriangle />
+                <AlertTitle>Skip the voice check?</AlertTitle>
+                <AlertDescription>
+                  Without it, your tones can&apos;t be compared with a native speaker&apos;s. Feedback will only use
+                  what the speech recogniser heard, so it may miss tone mistakes. It takes about a minute.
+                </AlertDescription>
+                <div className="calibration-actions col-start-2">
+                  <Button type="button" onClick={() => setConfirmingSkip(false)}>
+                    Do the voice check
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => onDone(null)}>
+                    Skip anyway
+                  </Button>
+                </div>
+              </Alert>
+            ) : phase === "recording" ? (
+              <Button type="button" variant="link" className="calibration-skip" onClick={() => setConfirmingSkip(true)}>
+                Skip voice check
+              </Button>
+            ) : null}
           </>
         )}
       </section>

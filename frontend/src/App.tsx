@@ -58,7 +58,8 @@ function App() {
     try {
       const session = await createSession();
       setSessionId(session.session_id);
-      setStep("calibrate");
+      const skipCalibration = new URLSearchParams(window.location.search).has("skip_calibration");
+      setStep(skipCalibration ? "practice" : "calibrate");
     } catch {
       setStartError("Could not start the session. Check your connection and try again.");
     } finally {
