@@ -62,4 +62,12 @@ uvicorn api:app --reload --host 0.0.0.0 --port 8000
 The API exposes `POST /sessions`, `POST /attempts`, `GET /attempts/{attempt_id}`,
 and `GET /audio/{prompt_id}` for the matching reference recording in `Audio/`.
 It accepts browser WebM/MP4 or WAV uploads, converts them to 16 kHz mono WAV with
-FFmpeg, and runs PhoWhisper transcription and the feedback analyser.
+FFmpeg, transcribes with PhoWhisper, compares measurable tone contours against
+the matching prompt recording in `Audio/`, and asks the configured Anthropic
+model to explain the combined transcript and acoustic evidence.
+
+Set `ANTHROPIC_API_KEY` in `backend/.env` (or in the backend process environment)
+before running attempts. For acoustic tone comparison, the backend selects the
+native clip from `Audio/` using the submitted `prompt_id` and converts it to WAV
+before extracting contours. Syllables without enough voiced pitch data are not
+scored acoustically; other detected differences remain transcript-based.
