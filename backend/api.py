@@ -46,7 +46,7 @@ app = FastAPI(title="Vietnamese Pronunciation Tutor API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_origin_regex=r"https://.*\.trycloudflare\.com",
+    allow_origin_regex=r"^(?:https?://(?:localhost|127\.0\.0\.1)(?::\d+)?|https://.*\.trycloudflare\.com)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -236,6 +236,25 @@ def process_attempt(attempt_id, source_path, target_text, session_id=None):
             Path(source_path).parent.rmdir()
         except OSError:
             pass
+
+
+@app.on_event("startup")
+def warm_up():
+    """Load PhoWhisper and run the pitch tracker once when the server starts, so the
+    first recording doesn't wait for model loading (the frontend gives up at 30 s)."""
+    import numpy as np
+    import torch
+    import tone_features
+    from transcribe import DEFAULT_MODEL, SAMPLE_RATE, _load
+
+    processor, model, device = _load(DEFAULT_MODEL)
+    silence = np.zeros(SAMPLE_RATE, dtype=np.float32)              # 1 s
+    inputs = processor(silence, sampling_rate=SAMPLE_RATE, return_tensors="pt").to(device)
+    with torch.no_grad():
+        model.generate(inputs.input_features, language="vi", task="transcribe", max_new_tokens=5)
+
+    t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
+    tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))
 
 
 @app.post("/sessions", status_code=201)
