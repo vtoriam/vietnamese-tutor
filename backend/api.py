@@ -37,6 +37,9 @@ AUDIO_FILES = {
 # contour and tolerance per syllable over 2-3 takes; her clips (reference-clips/,
 # outside the repo - participant audio is never committed) are the model audio.
 # Practice-list prompt ids are "duong_<phrase number>", e.g. duong_013.
+# Developer testing only: set SAVE_DEBUG_AUDIO=1 to keep a copy of each recording in vietnam/debug-audio
+# (outside the repo). Leave it unset for participants - their audio must not be kept.
+DEBUG_AUDIO_DIR = (Path(__file__).resolve().parent.parent.parent / "debug-audio") if os.getenv("SAVE_DEBUG_AUDIO") else None
 UNSURE_WORD_CONFIDENCE = 0.6   # PhoWhisper word confidence below this -> feedback says "might"
 DUONG_PROMPT = re.compile(r"^duong_(\d{3})$")
 REFERENCE_CLIPS = Path(os.getenv(
@@ -593,6 +596,10 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
 
         wav_path = Path(source_path).with_name("normalized.wav")
         convert_to_wav(source_path, wav_path)
+        if DEBUG_AUDIO_DIR:                   # developer testing only (off by default): keep a copy
+            DEBUG_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now().strftime("%H%M%S")
+            shutil.copy(wav_path, DEBUG_AUDIO_DIR / f"{stamp}_{prompt_id}.wav")
 
         duration = wav_duration_seconds(wav_path)
         if duration < MIN_DURATION_SECONDS:

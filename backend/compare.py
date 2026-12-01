@@ -37,6 +37,8 @@ MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge
 # leave-one-out on the native speaker's own takes showed 1.5 st falsely failed 6 % of native syllables
 # (11 % of phrases); 2.0 st gives 4 % (8 %) and still catches every typical learner tone error.
 MIN_TOLERANCE_ST = 2.0
+DIRECTION_NATIVE_ST = 1.5   # native rises/falls by at least this much (early vowel -> end)...
+DIRECTION_LEARNER_ST = 1.0  # ...and the learner goes the other way by at least this much = wrong
 MIN_HEARD_POINTS = 6      # a tone is only judged if pitch was heard at 6+ of the 10 points...
 MIN_HEARD_POINTS_CREAKY = 4   # ...or 4+ for nặng/hỏi/ngã, which are often creaky; sắc/ngã must have their end heard
 DURATION_MARGIN = 0.3     # learners are slower: flag only outside native range +/- 30 %
@@ -134,12 +136,26 @@ def _compare_contour(learner, native, tol):
         return len(r) >= 2 or abs(diff[r[0]]) > 2 * T[r[0]]
 
     runs = [r for r in runs if counts(r)]
+
+    # Direction: staying near the native line point by point isn't enough if the voice goes the
+    # opposite way (e.g. a short sắc like "đắt" only rises ~2 st, so a fall can stay in the band).
+    # Compare the change from the early vowel (points 3-4, after the consonant) to the end.
+    def change(c):
+        a_, b_ = c[2:4][~np.isnan(c[2:4])], c[-2:][~np.isnan(c[-2:])]
+        return float(b_.mean() - a_.mean()) if a_.size and b_.size else None
+    nat_change, my_change = change(N), change(shifted)
+    wrong_way = (nat_change is not None and my_change is not None and abs(nat_change) >= DIRECTION_NATIVE_ST
+                 and my_change * np.sign(nat_change) <= -DIRECTION_LEARNER_ST)
     summary = [{
         "points": f"{r[0] + 1}-{r[-1] + 1}" if len(r) > 1 else str(r[0] + 1),
         "part": _region(r),
         "direction": "too high" if diff[r[0]] > 0 else "too low",
         "max_semitones": round(float(np.max(np.abs(diff[r]))), 1),
     } for r in runs]
+    if wrong_way:
+        summary.append({"points": "3-10", "part": "whole syllable",
+                        "direction": "falling instead of rising" if nat_change > 0 else "rising instead of falling",
+                        "max_semitones": round(abs(my_change), 1)})
     return shifted, summary
 
 
