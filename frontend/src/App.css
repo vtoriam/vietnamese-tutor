@@ -479,6 +479,7 @@
   margin: 12px 0 0;
   color: var(--muted-foreground);
   line-height: 1.5;
+  white-space: pre-line;   /* keep line breaks in tone-drill feedback */
 }
 
 .feedback-card .feedback-heard {
