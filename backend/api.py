@@ -124,6 +124,9 @@ def _tone_distances(contour, word, unshifted=None):
     base = "".join(ch for ch in unicodedata.normalize("NFD", word) if ch not in TONE_MARKS)
     me = _arr(contour)
     raw = _arr(unshifted) if unshifted is not None else None
+    me[:2] = np.nan                                  # skip the consonant onset
+    if raw is not None:
+        raw[:2] = np.nan
     out = {}
     for mark in ["", *TONE_MARKS]:
         candidate = unicodedata.normalize("NFC", base + mark)
@@ -290,19 +293,19 @@ TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllab
 TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllable is closer by more than this
 
 
-NGA_LOW_START_ST = 1.0    # native ngã starts 2-3 st above the speaker's average; sắc starts below it
+NGA_LOW_START_ST = -1.0   # early vowel: native ngã ~+1 st, sắc ~-3 st (re the speaker's average)
 NANG_HEIGHT_MARGIN_ST = 1.5   # nặng sits ~3 st higher than huyền; closer to huyền by this much = said like huyền
 
 
 def _start_height(unshifted):
-    """Average of the first two pitch points, re the speaker's own average (None if unvoiced)."""
-    v = _arr(unshifted or [])[:2]
+    """Early part of the vowel (points 3-4, after the consonant onset), re the speaker's own average."""
+    v = _arr(unshifted or [])[2:4]
     v = v[~np.isnan(v)]
     return float(v.mean()) if v.size else None
 
 
 def _mean_height(unshifted):
-    v = _arr(unshifted or [])
+    v = _arr(unshifted or [])[2:]                    # skip the consonant onset
     v = v[~np.isnan(v)]
     return float(v.mean()) if v.size else None
 
@@ -397,13 +400,14 @@ def _tone_gate(result):
         raw = ev.get("your_contour_unshifted")
         if target == "ngã" and "sắc" in d:
             start = _start_height(raw)
-            if start is not None and start < NGA_LOW_START_ST and d["sắc"][1] <= d["ngã"][1] + TONE_GATE_ST:
+            if start is not None and start < NGA_LOW_START_ST and d["sắc"][1] <= d["ngã"][1]:
                 _flag(result, syl, ev, "sắc")
         elif target == "nặng" and "huyền" in d:
             h = _mean_height(raw)
             nat = {t: float(np.nanmean(_arr(native_reference()[_key_for(d[t][0])]["syllables"][0]["contour_mean"])))
                    for t in ("nặng", "huyền")}
-            if h is not None and abs(h - nat["nặng"]) - abs(h - nat["huyền"]) > NANG_HEIGHT_MARGIN_ST:
+            long_ = ev["duration_ms"]["yours"] > 1.3 * native_reference()[_key_for(d["nặng"][0])]["syllables"][0]["duration_ms_range"][1]
+            if h is not None and long_ and abs(h - nat["nặng"]) - abs(h - nat["huyền"]) > NANG_HEIGHT_MARGIN_ST:
                 _flag(result, syl, ev, "huyền")
         elif target == "huyền" and "nặng" in d:
             # nặng said for huyền: needs BOTH a nặng-like height AND nặng-like shortness,
@@ -412,7 +416,7 @@ def _tone_gate(result):
             nat_ref = {t: native_reference()[_key_for(d[t][0])]["syllables"][0] for t in ("nặng", "huyền")}
             nat = {t: float(np.nanmean(_arr(r["contour_mean"]))) for t, r in nat_ref.items()}
             short = ev["duration_ms"]["yours"] < 0.5 * (nat_ref["nặng"]["duration_ms_mean"] + nat_ref["huyền"]["duration_ms_mean"])
-            if h is not None and short and abs(h - nat["huyền"]) - abs(h - nat["nặng"]) > NANG_HEIGHT_MARGIN_ST:
+            if h is not None and short and abs(h - nat["huyền"]) - abs(h - nat["nặng"]) > NANG_HEIGHT_MARGIN_ST + 0.5:
                 _flag(result, syl, ev, "nặng")
     return result
 

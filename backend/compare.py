@@ -84,7 +84,23 @@ def _compare_contour(learner, native, tol):
     if ok.sum() < MIN_POINTS:
         return None, None
     shifted = L + (N[ok].mean() - L[ok].mean())          # remove overall height difference
-    diff = shifted - N
+    # Timing tolerance: try the whole line one step earlier, as is, and one step later, and keep the
+    # best fit. A rise that starts a fraction early or late then still matches, but a rise that falls
+    # short (or never comes) can't hide, because every point moves together.
+    def aligned(k):
+        d, t = np.full(len(N), np.nan), np.full(len(N), np.nan)
+        for i in range(len(N)):
+            j = i + k if i < len(N) - 2 else i     # the end must still reach the native end
+            if 0 <= j < len(N) and not np.isnan(N[j]) and not np.isnan(shifted[i]) and not np.isnan(T[j]):
+                d[i], t[i] = shifted[i] - N[j], T[j]
+        n_out = int(np.nansum(np.abs(d) > t))
+        n_used = int(np.sum(~np.isnan(d)))
+        return n_out, -n_used, d, t
+    fits = [aligned(k) for k in (0, -1, 1)]          # as-is first, so ties keep the plain comparison
+    best = min(fits, key=lambda f: (f[0], f[1]))
+    if best[1] > -MIN_POINTS:                        # too few overlapping points after shifting
+        best = fits[0]
+    diff, T = best[2], best[3]
     outside = [i for i in range(len(diff)) if ok[i] and abs(diff[i]) > T[i]]
 
     runs, cur = [], []                                   # group neighbouring points
