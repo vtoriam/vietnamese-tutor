@@ -91,6 +91,9 @@ def _compare_contour(learner, native, tol):
         cur.append(i)
     if cur:
         runs.append(cur)
+    # A single point just outside the band is usually timing (the rise starting a moment early
+    # or late), not a different tone. Count it only if it is far out (2x the tolerance).
+    runs = [r for r in runs if len(r) >= 2 or abs(diff[r[0]]) > 2 * T[r[0]]]
     summary = [{
         "points": f"{r[0] + 1}-{r[-1] + 1}" if len(r) > 1 else str(r[0] + 1),
         "part": _region(r),

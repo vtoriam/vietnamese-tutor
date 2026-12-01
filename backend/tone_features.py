@@ -28,7 +28,7 @@ SR = 16000
 HOP = 160            # 10 ms
 WIN = 320            # 20 ms energy window
 N_FFT = 512          # 32 ms STFT window
-FMIN, FMAX = 50, 400
+FMIN, FMAX = 50, 700   # 700: a higher voice's ngã/sắc rise goes past 400 Hz
 NOISE_MS = 500       # leading silence used for the noise floor
 MIN_RUN = 3          # min consecutive speech frames
 MAX_GAP = 6          # merge gaps <= 60 ms (6 hops)

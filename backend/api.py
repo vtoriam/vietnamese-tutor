@@ -222,6 +222,24 @@ def _extra_checks(evidence, tone):
     return lines
 
 
+def drop_if_misaligned(acoustic_result, target_text, transcript):
+    """If the learner skipped or added a word, the phrase is cut into the wrong syllables and every
+    tone after the slip is compared with the wrong word. Then don't judge tones from the pitch at all
+    (they become "unclear"); the transcript feedback about the missing or extra word still applies."""
+    if not acoustic_result or not acoustic_result.get("syllables"):
+        return acoustic_result
+    clean = lambda w: w.strip(".,!?;:\"' ")
+    n_target = len([w for w in target_text.split() if clean(w)])
+    n_heard = len([w for w in transcript.split() if clean(w)])
+    if n_target <= 1 or n_heard == n_target:
+        return acoustic_result
+    for syl in acoustic_result["syllables"]:
+        syl["result"] = "not measurable"
+    acoustic_result["detected_differences"] = []
+    acoustic_result["note"] = "word count differs from the target - tones not checked from pitch"
+    return acoustic_result
+
+
 def plain_english_evidence(acoustic_result):
     """Swap the numeric pitch evidence for learner-friendly notes before it goes to the LLM."""
     for d in (acoustic_result or {}).get("detected_differences", []):
@@ -477,6 +495,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                     str(reference_wav_path),
                 )
                 reference_source = f"prompt_audio_{AUDIO_FILES[prompt_id]}"
+        acoustic_result = drop_if_misaligned(acoustic_result, target_text, transcript)
         with attempts_lock:
             attempts[attempt_id]["reference_source"] = reference_source   # for the study log
 
