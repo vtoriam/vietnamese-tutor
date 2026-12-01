@@ -36,6 +36,12 @@ export const PRACTICE_LISTS: PracticeList[] = [
   },
 ];
 
+/** Single-word tone drills (ma/ta/la, phrases 34-51) are checked by pitch only, so they need the voice check. */
+export function isToneDrill(promptId: string): boolean {
+  const n = Number(promptId.replace("duong_", ""));
+  return n >= 34 && n <= 51;
+}
+
 /** ?list=A, ?list=B or ?list=practice in the address preselects a list (for study links). */
 export function listFromUrl(): ListId | null {
   const value = new URLSearchParams(window.location.search).get("list")?.toLowerCase();

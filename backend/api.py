@@ -50,6 +50,53 @@ def native_reference():
         return {}
 
 
+# Single-word tone drills (ma/ta/la x 6 tones = phrases 34-51): pitch check only, no ASR or LLM.
+TONE_DRILL = re.compile(r"^duong_0(3[4-9]|4\d|5[01])$")
+TONE_TIPS = {
+    "ngang": "Keep your voice level and steady at a comfortable middle pitch.",
+    "sắc": "Start in the middle and rise sharply at the end.",
+    "huyền": "Start a little low and let the pitch fall gently. Keep it soft.",
+    "hỏi": "Start in the middle, dip down, then come back up a little.",
+    "ngã": "Start fairly high, catch your voice briefly in the middle, then rise sharply.",
+    "nặng": "Start low, drop quickly and cut the sound off short.",
+}
+_OUTSIDE = re.compile(r"\((.+?)\), (too high|too low) by up to ([\d.]+)")
+
+
+def tone_drill_feedback(result):
+    """Turn compare()'s verdict for one syllable into the Feedback shape."""
+    if not result["syllables"]:
+        return {"summary": "There is no native reference for this word yet.", "items": [], "acoustic": None}
+    syl = result["syllables"][0]
+    word, tone = syl["syllable"], syl["expected_tone"]
+    if syl["result"] == "matches native":
+        return {"summary": f"Nice! Your {tone} tone on '{word}' matches the native speaker.",
+                "items": [], "acoustic": None}
+    if syl["result"] == "not measurable":
+        return {"summary": "We could not measure your pitch clearly. Speak a little louder and hold the vowel.",
+                "items": [], "acoustic": None}
+
+    evidence = result["detected_differences"][0]["evidence"]
+    problems = []
+    for text in evidence["outside_native_range"] if isinstance(evidence["outside_native_range"], list) else []:
+        m = _OUTSIDE.search(text)
+        if m:
+            part, direction, st = m.groups()
+            problems.append(f"your pitch was {direction} at the {part} (by up to {st} semitones)")
+    if evidence["duration_ms"]["outside_native_range"]:
+        lo, hi = evidence["duration_ms"]["native_range"]
+        yours = evidence["duration_ms"]["yours"]
+        problems.append(f"it was {'too short' if yours < lo else 'too long'} ({yours:.0f} ms, native {lo:.0f}-{hi:.0f} ms)")
+    explanation = f"Compared with the native {tone} tone, " + "; ".join(problems or ["the pitch shape was different"]) + "."
+    return {
+        "summary": f"Your tone on '{word}' was different from the native {tone} tone.",
+        "items": [{"word_index": 0, "expected": word, "heard": None, "category": "tone",
+                   "explanation": explanation, "tip": TONE_TIPS.get(tone, "Listen to the native audio and copy its pitch."),
+                   "estimated_from_transcript": False}],
+        "acoustic": None,
+    }
+
+
 @asynccontextmanager
 async def lifespan(_app):
     warm_up()          # defined below; runs once when the server starts
@@ -120,6 +167,21 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             error_attempt(attempt_id, "AUDIO_TOO_LONG", "The recording was longer than 5 seconds.")
             return
 
+        learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
+        if TONE_DRILL.match(prompt_id):
+            # single-word tone drill: pitch check against Duong only (ASR is unreliable on one syllable)
+            if learner_f0_avg is None:
+                error_attempt(attempt_id, "NOT_CALIBRATED", "Single-word tone practice needs the voice check first.")
+                return
+            with attempts_lock:
+                attempts[attempt_id]["status"] = "analysing"
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())
+            with attempts_lock:
+                attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
+                attempts[attempt_id]["status"] = "done"
+                attempts[attempt_id]["feedback"] = tone_drill_feedback(result)
+            return
+
         asr = analyse(str(wav_path))
         transcript = asr["text"].strip()
         with attempts_lock:
@@ -138,7 +200,6 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         }
         acoustic_result = None
         reference_source = None
-        learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
         if learner_f0_avg is not None:
             # 1. Duong's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
             result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())

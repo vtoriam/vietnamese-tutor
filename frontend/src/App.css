@@ -621,3 +621,9 @@
 .group-badge {
   margin-left: 6px;
 }
+
+.skipped-note {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}

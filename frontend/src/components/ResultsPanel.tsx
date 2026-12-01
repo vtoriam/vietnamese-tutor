@@ -126,16 +126,18 @@ export function ResultsPanel({
             />
           </div>
         </div>
-        <div>
-          <span className="results-label">Heard (transcript)</span>
-          <div className="word-row">
-            {heardWords.map((word, index) => (
-              <WordChip key={`${word}-${index}`} highlighted={isHighlightedHeard(word, feedback.items)}>
-                {word}
-              </WordChip>
-            ))}
+        {attempt.transcript ? (
+          <div>
+            <span className="results-label">Heard (transcript)</span>
+            <div className="word-row">
+              {heardWords.map((word, index) => (
+                <WordChip key={`${word}-${index}`} highlighted={isHighlightedHeard(word, feedback.items)}>
+                  {word}
+                </WordChip>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       <div className="summary-card">{feedback.summary}</div>
