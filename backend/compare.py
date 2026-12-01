@@ -33,6 +33,10 @@ HERE = Path(__file__).resolve().parent
 REFERENCE = HERE / "reference" / "reference_final.json"
 
 MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge a syllable
+# Minimum tolerance around the native line. The reference stores max(2 x SD, 1.5 st) from 2-3 takes;
+# leave-one-out on the native speaker's own takes showed 1.5 st falsely failed 6 % of native syllables
+# (11 % of phrases); 2.0 st gives 4 % (8 %) and still catches every typical learner tone error.
+MIN_TOLERANCE_ST = 2.0
 DURATION_MARGIN = 0.3     # learners are slower: flag only outside native range +/- 30 %
 # nặng is short compared with the speaker's own level tone (native: about half as long), so judge it
 # against the learner's own "ma" from the voice check, not the native speaker's milliseconds.
@@ -80,6 +84,7 @@ def _compare_contour(learner, native, tol):
     L = np.array([np.nan if v is None else v for v in learner], dtype=float)
     N = np.array([np.nan if v is None else v for v in native], dtype=float)
     T = np.array([np.nan if v is None else v for v in tol], dtype=float)
+    T = np.maximum(T, MIN_TOLERANCE_ST)
     ok = ~np.isnan(L) & ~np.isnan(N) & ~np.isnan(T)
     if ok.sum() < MIN_POINTS:
         return None, None
@@ -189,7 +194,7 @@ def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.
             "your_contour": _r(shifted),
             "your_contour_unshifted": _r(mine["contour_semitones_10pt"]),   # re learner's own average
             "native_contour": _r(nat["contour_mean"]),
-            "native_tolerance": _r(nat["contour_tolerance"]),
+            "native_tolerance": _r([None if t is None else max(t, MIN_TOLERANCE_ST) for t in nat["contour_tolerance"]]),
             "outside_native_range": [
                 f"points {o['points']} ({o['part']}), {o['direction']} by up to {o['max_semitones']} semitones"
                 for o in outside] or "none",
