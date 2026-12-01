@@ -43,6 +43,13 @@ Rules:
 - Each item: explanation (1-2 sentences, why it matters) and tip (one concrete action).
 - If detected_differences is empty, return an empty items list and a short summary saying no issues were found.
 - recogniser_confidence is how sure the speech recogniser was. It is not a pronunciation score.
+Plain language (the learner has no linguistics or audio background):
+- Never use technical words: contour, pitch range, semitones, milliseconds, ms, voicing, native takes, recogniser confidence, initial, final, onset, rime.
+  Say "the first sound", "the vowel", "the ending sound", "your voice went up/down", "a bit long/short" instead. Say "the app heard", not "the recogniser".
+- acoustic_evidence is already in plain words: what_the_learner_did, what_the_tone_should_do, part_by_part and practice_steps.
+  Build the explanation from what_the_learner_did vs what_the_tone_should_do and the part_by_part notes that are not "good". Mention what was good too.
+  Build the tip from practice_steps (you may shorten them). Never add numbers.
+- Be warm and encouraging. Learners should come away knowing exactly what to try next.
 Return JSON only."""
 
 FEEDBACK_SCHEMA = {

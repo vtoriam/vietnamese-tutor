@@ -8,9 +8,10 @@ type EndScreenProps = {
   prompts: Prompt[];
   attempts: Attempt[];
   onPracticeAgain: () => void;
+  listName?: string;
 };
 
-export function EndScreen({ prompts, attempts, onPracticeAgain }: EndScreenProps) {
+export function EndScreen({ prompts, attempts, onPracticeAgain, listName }: EndScreenProps) {
   const [finished, setFinished] = useState(false);
   const surveyUrl = import.meta.env.VITE_SURVEY_URL as string | undefined;
 
@@ -18,8 +19,10 @@ export function EndScreen({ prompts, attempts, onPracticeAgain }: EndScreenProps
     <main className="stage-one">
       <section className="setup-card end-card" aria-labelledby="end-heading">
         <p className="eyebrow">Complete</p>
-        <h1 id="end-heading">{unitLabel(prompts[0].unit).replace(/^./, (letter) => letter.toUpperCase())} practice complete</h1>
-        <p className="intro">Here is a summary of your {unitLabel(prompts[0].unit)} practice attempts.</p>
+        <h1 id="end-heading">
+          {listName ?? unitLabel(prompts[0].unit).replace(/^./, (letter) => letter.toUpperCase())} complete
+        </h1>
+        <p className="intro">Here is a summary of your attempts.</p>
         <div className="end-summary-list">
           {prompts.map((prompt) => {
             const promptAttempts = attempts.filter((attempt) => attempt.prompt_id === prompt.id);

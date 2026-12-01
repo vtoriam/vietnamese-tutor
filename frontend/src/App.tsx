@@ -11,7 +11,7 @@ import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import { useAttempt } from "@/hooks/useAttempt";
-import prompts from "@/data/prompts.json";
+import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
 
 function App() {
   const [step, setStep] = useState<"start" | "calibrate" | "practice" | "end">("start");
@@ -19,8 +19,16 @@ function App() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [listId, setListId] = useState<ListId | null>(listFromUrl);
+  const [calibrated, setCalibrated] = useState(false);
   const attempt = useAttempt();
-  const prompt = prompts[promptIndex] as Prompt;
+  const selectedList = PRACTICE_LISTS.find((list) => list.id === listId) ?? PRACTICE_LISTS[0];
+  // Without the voice check the single-word tone drills can't be checked, so they are skipped.
+  const prompts: Prompt[] = calibrated
+    ? selectedList.prompts
+    : selectedList.prompts.filter((item) => !isToneDrill(item.id));
+  const skippedDrills = selectedList.prompts.length - prompts.length;
+  const prompt = prompts[promptIndex];
   const promptAttempts = attempt.attempts.filter((item) => item.prompt_id === prompt.id);
   const previousAttempts = promptAttempts.filter((item) => item.attempt_id !== attempt.attempt?.attempt_id);
   const submissionStatus: SubmissionStatus | undefined =
@@ -68,17 +76,40 @@ function App() {
   };
 
   if (step === "start") {
-    return <StartScreen onBegin={handleBegin} isStarting={isStarting} startError={startError} unit={prompt.unit} />;
+    return (
+      <StartScreen
+        onBegin={handleBegin}
+        isStarting={isStarting}
+        startError={startError}
+        unit="phrase"
+        lists={PRACTICE_LISTS}
+        selectedListId={listId}
+        onSelectList={(id) => {
+          setListId(id);
+          setPromptIndex(0);
+        }}
+      />
+    );
   }
 
   if (step === "calibrate" && sessionId) {
-    return <CalibrationScreen sessionId={sessionId} onDone={() => setStep("practice")} />;
+    return (
+      <CalibrationScreen
+        sessionId={sessionId}
+        onDone={(calibration) => {
+          setCalibrated(calibration !== null);
+          setPromptIndex(0);
+          setStep("practice");
+        }}
+      />
+    );
   }
 
   if (step === "end") {
     return (
       <EndScreen
-        prompts={prompts as Prompt[]}
+        prompts={prompts}
+        listName={selectedList.name}
         attempts={attempt.attempts}
         onPracticeAgain={() => {
           setPromptIndex(0);
@@ -94,8 +125,13 @@ function App() {
       <section className="practice-preview" aria-labelledby="practice-heading">
         <div className="practice-header">
           <div>
-            <p className="eyebrow">Practice</p>
+            <p className="eyebrow">{selectedList.name}</p>
             <h1 id="practice-heading">Practice</h1>
+            {skippedDrills > 0 && promptIndex === 0 ? (
+              <p className="skipped-note">
+                {skippedDrills} single-word tone items skipped because the voice check was skipped.
+              </p>
+            ) : null}
           </div>
           <span>{promptIndex + 1} of {prompts.length}</span>
         </div>

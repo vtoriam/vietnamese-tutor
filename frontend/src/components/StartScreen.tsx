@@ -1,6 +1,7 @@
 import { Mic } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { ListId, PracticeList } from "@/data/lists";
 import { unitPluralLabel, type Unit } from "@/lib/unitLabel";
 
 type StartScreenProps = {
@@ -8,9 +9,12 @@ type StartScreenProps = {
   isStarting: boolean;
   startError: string | null;
   unit: Unit;
+  lists: PracticeList[];
+  selectedListId: ListId | null;
+  onSelectList: (id: ListId) => void;
 };
 
-export function StartScreen({ onBegin, isStarting, startError, unit }: StartScreenProps) {
+export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList }: StartScreenProps) {
   const [micStatus, setMicStatus] = useState<"Not tested" | "Mic works">("Not tested");
   const [micTesting, setMicTesting] = useState(false);
 
@@ -49,8 +53,26 @@ export function StartScreen({ onBegin, isStarting, startError, unit }: StartScre
             {micTesting ? "Testing..." : "Record 2 seconds and play back"}
           </Button>
         </div>
+        <fieldset className="list-picker">
+          <legend>Choose a list</legend>
+          {lists.map((list) => (
+            <label key={list.id} className={`list-option ${selectedListId === list.id ? "list-option-selected" : ""}`}>
+              <input
+                type="radio"
+                name="practice-list"
+                value={list.id}
+                checked={selectedListId === list.id}
+                onChange={() => onSelectList(list.id)}
+              />
+              <span>
+                <strong>{list.name}</strong>
+                <small>{list.description}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
         {startError ? <p className="start-error" role="alert">{startError}</p> : null}
-        <Button type="button" className="begin-button" onClick={() => void onBegin()} disabled={isStarting}>
+        <Button type="button" className="begin-button" onClick={() => void onBegin()} disabled={isStarting || !selectedListId}>
           {isStarting ? "Starting..." : "Begin"}
         </Button>
       </section>

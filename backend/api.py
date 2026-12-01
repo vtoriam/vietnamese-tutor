@@ -1,13 +1,19 @@
+import os
+import re
 import shutil
 import subprocess
 import tempfile
 import traceback
 import uuid
+import unicodedata
 import wave
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
+
+import numpy as np
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,6 +32,275 @@ AUDIO_FILES = {
     "pilot_010": "Oigioioi.m4a",
     "pilot_011": "dungroi.m4a",
 }
+
+# Native speaker reference (Duong): reference/reference_final.json holds her mean
+# contour and tolerance per syllable over 2-3 takes; her clips (reference-clips/,
+# outside the repo - participant audio is never committed) are the model audio.
+# Practice-list prompt ids are "duong_<phrase number>", e.g. duong_013.
+DUONG_PROMPT = re.compile(r"^duong_(\d{3})$")
+REFERENCE_CLIPS = Path(os.getenv(
+    "REFERENCE_CLIPS_DIR", Path(__file__).resolve().parent.parent.parent / "reference-clips"))
+MODEL_AUDIO_ROUND = "round1"         # round 1 is the cleanest recording (never excluded for noise)
+
+
+@lru_cache(maxsize=1)
+def native_reference():
+    """Duong's reference, loaded once. Empty if the file is missing."""
+    from compare import load_reference
+    try:
+        return load_reference()
+    except (OSError, ValueError):
+        return {}
+
+
+# Single-word tone drills (ma/ta/la x 6 tones = phrases 34-51): pitch check only, no ASR or LLM.
+TONE_DRILL = re.compile(r"^duong_0(3[4-9]|4\d|5[01])$")
+TONE_NAMES = {          # tone -> short plain-English name
+    "ngang": "level", "sắc": "rising", "huyền": "low falling",
+    "hỏi": "dipping", "ngã": "broken rising", "nặng": "low, short and heavy",
+}
+TONE_SHAPES = {         # what the native tone does, in a learner's words
+    "ngang": "stays flat the whole way",
+    "sắc": "starts in the middle and goes up at the end",
+    "huyền": "starts a little low and slowly goes down",
+    "hỏi": "dips down and then comes back up a little",
+    "ngã": "goes up, with a little catch in the middle",
+    "nặng": "drops quickly and stops short",
+}
+TONE_STEPS = {         # step-by-step practice for each tone; {w} is the word
+    "ngang": ["Say '{w}' and hold it like singing one steady note.",
+              "Keep the same note from start to finish. Don't let it drop at the end.",
+              "Say it at your normal speaking height, not high or low."],
+    "sắc": ["Start '{w}' at your normal speaking height.",
+            "Slide your voice up at the end, like asking 'huh?' in surprise.",
+            "Exaggerate the rise at first, then make it smaller."],
+    "huyền": ["Start '{w}' a little lower than normal.",
+              "Let your voice slowly sink, like a relaxed sigh.",
+              "Keep it soft. Don't push or cut the sound off."],
+    "hỏi": ["Start '{w}' at your normal speaking height.",
+            "Let your voice dip down, like a doubtful 'hmm?'.",
+            "In Northern Vietnamese it only comes back up a little. The dip is the important part."],
+    "ngã": ["Start '{w}' a little above your normal height.",
+            "In the middle, briefly catch your voice in your throat (a tiny break).",
+            "Then jump up higher to finish."],
+    "nặng": ["Start '{w}' low.",
+             "Drop quickly and stop the sound suddenly, like a short 'uh!'.",
+             "Keep it short. The sudden stop is the important part."],
+}
+PARTS = (("Beginning", 0, 3), ("Middle", 3, 7), ("End", 7, 10))
+SHAPE_STEP_ST = 1.5     # a change bigger than this (semitones) is something a listener hears
+
+
+def _shape(contour):
+    """Describe a 10-point pitch contour as a learner would hear it."""
+    c = _arr(contour)
+    start, mid, end = (np.nanmean(c[a:b]) for a, b in ((0, 3), (3, 7), (7, 10)))
+    if np.isnan([start, mid, end]).any():
+        return None
+    up_end, down_end = end - mid > SHAPE_STEP_ST, mid - end > SHAPE_STEP_ST
+    up_mid, down_mid = mid - start > SHAPE_STEP_ST, start - mid > SHAPE_STEP_ST
+    if down_mid and up_end:
+        return "dipped down and came back up"
+    if up_mid and down_end:
+        return "went up and then came down"
+    if end - start > SHAPE_STEP_ST:
+        return "went up"
+    if start - end > SHAPE_STEP_ST:
+        return "went down"
+    return "stayed fairly flat"
+
+
+HEIGHT_WEIGHT = 0.5   # how much overall voice height counts next to shape (separates huyền from nặng)
+
+
+def _tone_distances(contour, word, unshifted=None):
+    """How far the attempt's pitch shape is from each of the six native tones on the same syllable
+    (e.g. ta, tá, tà, tả, tã, tạ). Returns {tone: (word with that tone, distance)}."""
+    from compare import TONE_MARKS, _key, _tone
+    base = "".join(ch for ch in unicodedata.normalize("NFD", word) if ch not in TONE_MARKS)
+    me = _arr(contour)
+    out = {}
+    for mark in ["", *TONE_MARKS]:
+        candidate = unicodedata.normalize("NFC", base + mark)
+        ref = native_reference().get(_key(candidate))
+        if ref is None:
+            continue
+        nat = _arr(ref["syllables"][0]["contour_mean"])
+        ok = ~np.isnan(me) & ~np.isnan(nat)
+        if ok.sum() < 5:
+            continue
+        a, b = me[ok] - me[ok].mean(), nat[ok] - nat[ok].mean()   # shape, with voice height removed
+        dist = float(np.mean(np.abs(a - b)))
+        if unshifted is not None:                                 # height, both re own voice average
+            raw = _arr(unshifted)
+            okh = ~np.isnan(raw) & ~np.isnan(nat)
+            if okh.sum() >= 5:
+                dist += HEIGHT_WEIGHT * abs(float(raw[okh].mean() - nat[okh].mean()))
+        out[_tone(candidate)] = (candidate, dist)
+    return out
+
+
+def _closest_tone(contour, word, unshifted=None):
+    """(word, tone) of the native tone the attempt sounds most like, or None."""
+    d = _tone_distances(contour, word, unshifted)
+    if not d:
+        return None
+    tone = min(d, key=lambda t: d[t][1])
+    return d[tone][0], tone
+
+
+def _arr(values):
+    return np.array([np.nan if v is None else v for v in values], dtype=float)
+
+
+def _movement(c):
+    """What the voice does across a stretch of the contour, in plain words."""
+    c = c[~np.isnan(c)]
+    if len(c) < 2:
+        return None
+    change = c[-1] - c[0]
+    return "goes up" if change > 1 else "goes down" if change < -1 else "stays level"
+
+
+def _part_by_part(evidence):
+    """Beginning / middle / end compared with the native speaker, without numbers."""
+    me, nat, tol = _arr(evidence["your_contour"]), _arr(evidence["native_contour"]), _arr(evidence["native_tolerance"])
+    lines = []
+    for name, a, b in PARTS:
+        diff = np.nanmean(me[a:b] - nat[a:b])
+        allow = max(float(np.nanmean(tol[a:b])), 1.5)
+        if np.isnan(diff):
+            continue
+        if abs(diff) <= allow:
+            lines.append(f"• {name}: good, like the native speaker.")
+            continue
+        size = "much " if abs(diff) > 2 * allow else "a little "
+        side = "higher" if diff > 0 else "lower"
+        nat_move = _movement(nat[max(a - 1, 0):b])
+        hint = f" Here the native voice {nat_move}." if nat_move else ""
+        lines.append(f"• {name}: {size}{side} than the native speaker.{hint}")
+    return lines
+
+
+def _extra_checks(evidence, tone):
+    """Length and voice-catch notes, only where they matter for the tone."""
+    lines = []
+    dur = evidence["duration_ms"]
+    if dur["outside_native_range"]:
+        long_ = dur["yours"] > dur["native_range"][1]
+        if tone == "nặng" and long_:
+            lines.append("• Length: too long. Nặng is short and stops suddenly.")
+        elif not long_:
+            lines.append("• Length: a bit short. Hold the vowel a little longer so the tone has time to show.")
+    vb = evidence["voicing_break"]
+    try:
+        x, y = (int(n) for n in str(vb["native_takes"]).split("/"))
+        native_breaks = y > 0 and x / y >= 0.5
+    except ValueError:
+        native_breaks = False
+    if tone in ("ngã", "nặng") and native_breaks and not vb["yours"]:
+        lines.append(f"• Voice catch: native speakers briefly catch their voice in {tone}. We didn't hear that in yours.")
+    return lines
+
+
+def plain_english_evidence(acoustic_result):
+    """Swap the numeric pitch evidence for learner-friendly notes before it goes to the LLM."""
+    for d in (acoustic_result or {}).get("detected_differences", []):
+        ev, tone, word = d["evidence"], d["expected_tone"], d["expected"]
+        mine = _shape(ev["your_contour"])
+        d["evidence"] = {
+            "what_the_learner_did": f"their voice {mine}" if mine else "unclear",
+            "what_the_tone_should_do": f"the {tone} ({TONE_NAMES.get(tone, tone)}) tone {TONE_SHAPES.get(tone, '')}",
+            "part_by_part": [line.lstrip("• ") for line in _part_by_part(ev) + _extra_checks(ev, tone)],
+            "practice_steps": [st.format(w=word) for st in TONE_STEPS.get(tone, [])],
+        }
+    return acoustic_result
+
+
+TONE_GATE_ST = 0.3   # a "match" only stands if no other tone on the same syllable is closer by more than this
+
+
+def _tone_gate(result):
+    """The tolerance band alone lets some wrong tones through (e.g. tà passes as tạ), so for drills
+    also require the attempt to be closest to the target among the six native tones."""
+    for syl in result["syllables"]:
+        ev = syl.get("evidence")
+        if syl["result"] != "matches native" or ev is None:
+            continue
+        d = _tone_distances(ev["your_contour"], syl["syllable"], ev.get("your_contour_unshifted"))
+        own = d.get(syl["expected_tone"])
+        if not own:
+            continue
+        best_tone = min(d, key=lambda t: d[t][1])
+        if own[1] - d[best_tone][1] > TONE_GATE_ST:
+            syl["result"] = "differs"
+            result["detected_differences"].append({
+                "word_index": syl["word_index"], "expected": syl["syllable"], "heard": None,
+                "category": "tone", "expected_tone": syl["expected_tone"], "source": "acoustic",
+                "evidence": ev, "closer_to_other_tone": True})
+    return result
+
+
+def tone_drill_feedback(result):
+    """Turn compare()'s verdict for one syllable into feedback a learner can act on."""
+    if not result["syllables"]:
+        return {"summary": "There is no native recording for this word yet, so we couldn't check it.",
+                "items": [], "acoustic": None}
+    syl = result["syllables"][0]
+    word, tone = syl["syllable"], syl["expected_tone"]
+    label = f"{tone} ({TONE_NAMES.get(tone, 'tone')})"
+    good = {"summary": f"Nice! Your '{word}' sounds like the native {label} tone: "
+                       f"your voice {TONE_SHAPES.get(tone, 'had the right shape')}, just like the native speaker.",
+            "items": [], "acoustic": None}
+
+    if syl["result"] == "matches native":
+        return good
+    if syl["result"] == "not measurable":
+        return {"summary": "We couldn't hear your pitch clearly. Try again a little louder and hold the vowel.",
+                "items": [], "acoustic": None}
+
+    diff = result["detected_differences"][0]
+    evidence = diff["evidence"]
+    pitch_off = evidence["outside_native_range"] != "none" or diff.get("closer_to_other_tone", False)
+    extra = _extra_checks(evidence, tone)
+    dur = evidence["duration_ms"]
+    if not pitch_off and not extra:
+        # pitch right; only a longer vowel, which doesn't matter here
+        note = " You held it a little longer than the native speaker, but that's fine." if dur["outside_native_range"] else ""
+        return {**good, "summary": good["summary"] + note}
+
+    lines = []
+    if pitch_off:
+        mine = _shape(evidence["your_contour"])
+        closest = _closest_tone(evidence["your_contour"], word, evidence.get("your_contour_unshifted"))
+        if closest and closest[1] != tone:
+            summary = (f"Close! Your '{word}' sounded more like '{closest[0]}' "
+                       f"({TONE_NAMES.get(closest[1], closest[1])}) than '{word}' ({TONE_NAMES.get(tone, tone)}).")
+        else:
+            summary = f"Close! Your '{word}' was nearly the native {label} tone."
+        if mine:
+            lines.append(f"What we heard: your voice {mine}.")
+        lines.append(f"What it should do: the {tone} tone {TONE_SHAPES.get(tone, 'has its own shape')}.")
+        parts = _part_by_part(evidence)
+        if any(not p.split(": ", 1)[1].startswith("good") for p in parts):
+            lines += ["", "Part by part:"] + parts
+        lines += ([""] if extra and lines[-1] != "" and not lines[-1].startswith("•") else []) + extra
+    else:
+        summary = f"Almost! The pitch of your '{word}' was right, with one small thing to fix."
+        lines += extra
+
+    steps = [st.format(w=word) for st in TONE_STEPS.get(tone, [])]
+    tip = "\n".join(f"{n}. {st}" for n, st in enumerate(steps, 1))
+    tip += "\nPlay the native audio above, then copy it."
+
+    return {
+        "summary": summary,
+        "items": [{"word_index": 0, "expected": word, "heard": None, "category": "tone",
+                   "explanation": "\n".join(lines), "tip": "\n" + tip,
+                   "estimated_from_transcript": False}],
+        "acoustic": None,
+    }
+
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -80,7 +355,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
     reference_wav_path = None
     try:
         from transcribe import analyse
-        from compare import compare_audio_reference
+        from compare import compare, compare_audio_reference
         from feedback import combine_differences, get_feedback
 
         with attempts_lock:
@@ -95,6 +370,21 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             return
         if duration > MAX_DURATION_SECONDS:
             error_attempt(attempt_id, "AUDIO_TOO_LONG", "The recording was longer than 5 seconds.")
+            return
+
+        learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
+        if TONE_DRILL.match(prompt_id):
+            # single-word tone drill: pitch check against Duong only (ASR is unreliable on one syllable)
+            if learner_f0_avg is None:
+                error_attempt(attempt_id, "NOT_CALIBRATED", "Single-word tone practice needs the voice check first.")
+                return
+            with attempts_lock:
+                attempts[attempt_id]["status"] = "analysing"
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())
+            with attempts_lock:
+                attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
+                attempts[attempt_id]["status"] = "done"
+                attempts[attempt_id]["feedback"] = tone_drill_feedback(_tone_gate(result))
             return
 
         asr = analyse(str(wav_path))
@@ -114,18 +404,27 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             "min": asr["min_confidence"],
         }
         acoustic_result = None
-        learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
+        reference_source = None
         if learner_f0_avg is not None:
-            reference_path = AUDIO_DIRECTORY / AUDIO_FILES[prompt_id]
-            reference_wav_path = Path(source_path).with_name("reference.wav")
-            convert_to_wav(reference_path, reference_wav_path)
-            acoustic_result = compare_audio_reference(
-                str(wav_path),
-                target_text,
-                learner_f0_avg,
-                str(reference_wav_path),
-            )
+            # 1. Duong's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
+            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference())
+            if result["reference_phrase"] is not None:
+                acoustic_result, reference_source = result, f"duong_reference_phrase_{result['reference_phrase']}"
+            # 2. otherwise the single prompt recording in Audio/, if there is one
+            elif prompt_id in AUDIO_FILES:
+                reference_wav_path = Path(source_path).with_name("reference.wav")
+                convert_to_wav(AUDIO_DIRECTORY / AUDIO_FILES[prompt_id], reference_wav_path)
+                acoustic_result = compare_audio_reference(
+                    str(wav_path),
+                    target_text,
+                    learner_f0_avg,
+                    str(reference_wav_path),
+                )
+                reference_source = f"prompt_audio_{AUDIO_FILES[prompt_id]}"
+        with attempts_lock:
+            attempts[attempt_id]["reference_source"] = reference_source   # for the study log
 
+        acoustic_result = plain_english_evidence(acoustic_result)
         differences = combine_differences(target_text, transcript, acoustic_result)
         llm_result = get_feedback(
             target_text,
@@ -148,6 +447,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             attempts[attempt_id]["status"] = "done"
             attempts[attempt_id]["feedback"] = feedback
     except Exception as exc:
+        traceback.print_exc()   # show the real error in the backend terminal
         error_attempt(
             attempt_id,
             "ANALYSIS_FAILED",
@@ -243,6 +543,13 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
 
 @app.get("/audio/{prompt_id}")
 async def get_prompt_audio(prompt_id: str):
+    match = DUONG_PROMPT.match(prompt_id)
+    if match:                                            # Duong's recording of that phrase
+        audio_path = REFERENCE_CLIPS / MODEL_AUDIO_ROUND / f"{match.group(1)}.wav"
+        if not audio_path.is_file():
+            raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Audio file not found"})
+        return FileResponse(audio_path, media_type="audio/wav")
+
     filename = AUDIO_FILES.get(prompt_id)
     if filename is None:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Audio not found"})
@@ -267,7 +574,7 @@ async def create_attempt(
 ):
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
-    if prompt_id not in AUDIO_FILES:
+    if prompt_id not in AUDIO_FILES and not DUONG_PROMPT.match(prompt_id):
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown prompt_id"})
     if unit not in {"word", "phrase", "sentence"}:
         raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "Invalid unit"})

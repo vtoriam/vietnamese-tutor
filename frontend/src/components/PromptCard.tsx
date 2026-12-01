@@ -6,6 +6,7 @@ export type Prompt = {
   vietnamese: string;
   english: string;
   unit: Unit;
+  group?: string;
 };
 
 type PromptCardProps = {
@@ -17,6 +18,7 @@ export function PromptCard({ prompt }: PromptCardProps) {
     <Card className="target-card">
       <CardContent>
         <span className="unit-badge">{unitLabel(prompt.unit).replace(/^./, (letter) => letter.toUpperCase())}</span>
+        {prompt.group ? <span className="unit-badge group-badge">{prompt.group}</span> : null}
         <strong>{prompt.vietnamese}</strong>
         <p>{prompt.english}</p>
       </CardContent>
