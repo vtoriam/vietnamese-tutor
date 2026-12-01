@@ -81,6 +81,12 @@ function SyllableChart({ check }: { check: ToneCheck }) {
         <text x={PAD.left} y={H - 6} className="pitch-axis">start</text>
         <text x={W - PAD.right} y={H - 6} className="pitch-axis" textAnchor="end">end</text>
       </svg>
+      {check.result === "unclear" ? (
+        <p className="pitch-unclear-note">
+          We couldn't hear enough of this word to check the tone. Try again a little louder, and hold the
+          vowel right to the end.
+        </p>
+      ) : null}
     </figure>
   );
 }

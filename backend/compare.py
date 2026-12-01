@@ -37,6 +37,8 @@ MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge
 # leave-one-out on the native speaker's own takes showed 1.5 st falsely failed 6 % of native syllables
 # (11 % of phrases); 2.0 st gives 4 % (8 %) and still catches every typical learner tone error.
 MIN_TOLERANCE_ST = 2.0
+MIN_HEARD_POINTS = 6      # a tone is only judged if pitch was heard at 6+ of the 10 points...
+MIN_HEARD_POINTS_CREAKY = 4   # ...or 4+ for nặng/hỏi/ngã, which are often creaky; sắc/ngã must have their end heard
 DURATION_MARGIN = 0.3     # learners are slower: flag only outside native range +/- 30 %
 # nặng is short compared with the speaker's own level tone (native: about half as long), so judge it
 # against the learner's own "ma" from the voice check, not the native speaker's milliseconds.
@@ -177,8 +179,18 @@ def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.
             dur_off = mine["duration_ms"] > limit
             hi = limit
 
+        heard = [v is not None for v in mine["contour_semitones_10pt"]]
+        tone = nat["tone"]
+        need = MIN_HEARD_POINTS_CREAKY if tone in ("nặng", "hỏi", "ngã") else MIN_HEARD_POINTS
+        # rising tones are judged on their end, so it must have been heard; nặng/hỏi often end in a
+        # creak or glottal stop with no clear pitch, which is normal
+        enough = sum(heard) >= need and (any(heard[7:]) or tone not in ("sắc", "ngã"))
         if shifted is None:
             verdict = "not measurable"                # whisper / too little pitch: don't blame learner
+        elif not enough:
+            # Too little of the syllable was heard (usually the end, where rises and falls happen).
+            # Don't pass or fail a tone on half a line: call it unclear and show what was heard.
+            verdict = "not measurable"
         elif outside or (dur_off and nat["tone"] == "nặng" and mine["duration_ms"] > hi):
             # length only counts for nặng (short and clipped); a longer or shorter syllable is
             # normal for learners and doesn't change which tone it is
