@@ -310,13 +310,39 @@ def _drops_at_end(contour):
     return not np.isnan(c[-2:]).any() and c[-2] - c[-1] >= 2.0 and c[-2] - np.nanmin(c[:7]) >= 2.0
 
 
+def _lifts_at_end(contour):
+    """A falling tone whose last points bounce back up from its low point."""
+    c = _arr(contour)
+    if np.isnan(c[-3:]).all() or np.isnan(c[3:8]).all():
+        return False
+    low_i = 3 + int(np.nanargmin(c[3:8]))
+    return np.nanmax(c[low_i + 1:]) - c[low_i] >= 1.0 if low_i < 9 else False
+
+
+TEXTBOOK_HOI_MAX_RISE = 2.5
+
+
+def accept_textbook_hoi(result):
+    """hỏi said the textbook way (dip, then back up) is fine in Northern speech, even though our
+    native speaker's hỏi mostly falls. Applies to every word, not just the drills."""
+    for syl in (result or {}).get("syllables", []):
+        ev = syl.get("evidence")
+        if syl.get("expected_tone") == "hỏi" and syl["result"] == "differs" and ev and _is_textbook_hoi(ev["your_contour"]):
+            syl["result"] = "matches native"
+            syl["textbook_hoi"] = True
+            result["detected_differences"] = [d for d in result["detected_differences"]
+                                              if d["word_index"] != syl["word_index"]]
+    return result
+
+
 def _is_textbook_hoi(contour):
     """Dips clearly, then comes back up only part of the way (a sắc rises well above its start)."""
     c = _arr(contour)
     start, low, end = np.nanmean(c[:2]), np.nanmin(c[2:8]), np.nanmean(c[-2:])
     if np.isnan([start, low, end]).any():
         return False
-    return start - low >= 2.0 and end - low >= 1.0 and end - start <= 1.0
+    # a textbook hỏi may come back a little above its start; a sắc rises 3.5+ st above its start
+    return start - low >= 1.5 and end - low >= 1.0 and end - start <= TEXTBOOK_HOI_MAX_RISE
 
 
 def _tone_gate(result):
@@ -330,18 +356,14 @@ def _tone_gate(result):
     3. hỏi said the textbook way (dip, then rise) is accepted; it is fine in Northern speech even
        though our native speaker's hỏi mostly falls.
     """
+    accept_textbook_hoi(result)
     for syl in result["syllables"]:
         ev = syl.get("evidence")
         if ev is None:
             continue
         target = syl["expected_tone"]
 
-        if target == "hỏi" and syl["result"] == "differs" and _is_textbook_hoi(ev["your_contour"]):
-            syl["result"] = "matches native"                       # textbook hỏi
-            result["detected_differences"] = [d for d in result["detected_differences"]
-                                              if d["word_index"] != syl["word_index"]]
-            continue
-        if syl["result"] != "matches native":
+        if syl["result"] != "matches native" or syl.get("textbook_hoi"):
             continue
 
         d = _tone_distances(ev["your_contour"], syl["syllable"])     # shape only
@@ -422,6 +444,10 @@ def tone_drill_feedback(result):
 
     if syl["result"] == "matches native":
         ev = syl.get("evidence")
+        if ev and _lifts_at_end(ev["your_contour"]) and tone in ("nặng", "huyền"):
+            how = "stop it suddenly while it's still low" if tone == "nặng" else "let it stay low until the sound fades"
+            return {**good, "summary": good["summary"] + f" One thing to polish: your voice lifted a little right"
+                    f" at the end. Keep it from bouncing back up: {how}."}
         if ev and _drops_at_end(ev["your_contour"]) and tone in ("sắc", "ngã"):
             return {**good, "summary": good["summary"] + " One thing to polish: your voice dropped right as you"
                     " finished. Keep it up until the sound stops, without the falling ending English words have."}
@@ -604,7 +630,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                     str(reference_wav_path),
                 )
                 reference_source = f"prompt_audio_{AUDIO_FILES[prompt_id]}"
-        acoustic_result = drop_if_misaligned(acoustic_result, target_text, transcript)
+        acoustic_result = accept_textbook_hoi(drop_if_misaligned(acoustic_result, target_text, transcript))
         with attempts_lock:
             attempts[attempt_id]["reference_source"] = reference_source   # for the study log
 
