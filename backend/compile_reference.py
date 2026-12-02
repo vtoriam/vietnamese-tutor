@@ -11,7 +11,7 @@ Reads (defaults relative to this file):
   exclude.txt (optional)            takes to leave out by hand, one per line:
                                         round2/073  bad syllable split
 
-Writes reference/reference_final.json: per phrase and syllable, Duong's mean
+Writes reference/reference_final.json: per phrase and syllable, the native speaker's mean
 contour with a tolerance band, duration, dip position, voicing break and HNR,
 plus which takes were used or excluded and why.
 

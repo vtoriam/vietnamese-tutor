@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Get the reference recording for a prompt
-         * @description Prompt ids "duong_<phrase number>" (List A, List B, Practice) return the
+         * @description Prompt ids "native_<phrase number>" (List A, List B, Practice) return the
          *     native reference speaker's recording (audio/wav). The original pilot ids
          *     return their recording in backend/Audio (audio/mp4).
          */

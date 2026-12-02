@@ -1,125 +1,125 @@
 [
   {
-    "id": "duong_014",
+    "id": "native_014",
     "vietnamese": "Tôi",
     "english": "I",
     "unit": "word",
     "group": "Pronouns"
   },
   {
-    "id": "duong_019",
+    "id": "native_019",
     "vietnamese": "Bà",
     "english": "Grandmother / Mrs",
     "unit": "word",
     "group": "Pronouns"
   },
   {
-    "id": "duong_020",
+    "id": "native_020",
     "vietnamese": "Mình",
     "english": "I / we (casual)",
     "unit": "word",
     "group": "Pronouns"
   },
   {
-    "id": "duong_021",
+    "id": "native_021",
     "vietnamese": "Chú",
     "english": "Uncle / you (to an older man)",
     "unit": "word",
     "group": "Pronouns"
   },
   {
-    "id": "duong_017",
+    "id": "native_017",
     "vietnamese": "Chị",
     "english": "Older sister / you (to a woman)",
     "unit": "word",
     "group": "Pronouns"
   },
   {
-    "id": "duong_025",
+    "id": "native_025",
     "vietnamese": "Cậu",
     "english": "You (Northern, casual)",
     "unit": "word",
     "group": "Pronouns"
   },
   {
-    "id": "duong_001",
+    "id": "native_001",
     "vietnamese": "Xin chào",
     "english": "Hello",
     "unit": "phrase",
     "group": "Common phrases"
   },
   {
-    "id": "duong_003",
+    "id": "native_003",
     "vietnamese": "Cảm ơn",
     "english": "Thank you",
     "unit": "phrase",
     "group": "Common phrases"
   },
   {
-    "id": "duong_004",
+    "id": "native_004",
     "vietnamese": "Không có gì",
     "english": "You're welcome",
     "unit": "phrase",
     "group": "Common phrases"
   },
   {
-    "id": "duong_007",
+    "id": "native_007",
     "vietnamese": "Hẹn gặp lại",
     "english": "See you again",
     "unit": "phrase",
     "group": "Common phrases"
   },
   {
-    "id": "duong_002",
+    "id": "native_002",
     "vietnamese": "Tôi khỏe, cảm ơn",
     "english": "I'm fine, thanks",
     "unit": "phrase",
     "group": "Common phrases"
   },
   {
-    "id": "duong_013",
+    "id": "native_013",
     "vietnamese": "Rất vui được gặp bạn",
     "english": "Nice to meet you",
     "unit": "sentence",
     "group": "Common phrases"
   },
   {
-    "id": "duong_060",
+    "id": "native_060",
     "vietnamese": "Cơm",
     "english": "Rice (cooked)",
     "unit": "word",
     "group": "Food"
   },
   {
-    "id": "duong_056",
+    "id": "native_056",
     "vietnamese": "Phở",
     "english": "Pho (noodle soup)",
     "unit": "word",
     "group": "Food"
   },
   {
-    "id": "duong_029",
+    "id": "native_029",
     "vietnamese": "Sữa",
     "english": "Milk",
     "unit": "word",
     "group": "Food"
   },
   {
-    "id": "duong_059",
+    "id": "native_059",
     "vietnamese": "Bánh mì",
     "english": "Bread / bánh mì sandwich",
     "unit": "phrase",
     "group": "Food"
   },
   {
-    "id": "duong_068",
+    "id": "native_068",
     "vietnamese": "Ngon quá!",
     "english": "So delicious!",
     "unit": "phrase",
     "group": "Food"
   },
   {
-    "id": "duong_061",
+    "id": "native_061",
     "vietnamese": "Cà phê sữa đá",
     "english": "Iced milk coffee",
     "unit": "phrase",
