@@ -72,6 +72,7 @@ Sounds:
 - If a difference has unclear_word true, the app could not make that word out. Do not list or guess
   which sounds were wrong and do not repeat what was heard: say the app couldn't hear that word clearly,
   and suggest saying it again slowly and clearly after listening to the native audio. Set heard to null.
+  A tone backed by acoustic_evidence on that word is still real: explain it as usual.
 Return JSON only."""
 
 FEEDBACK_SCHEMA = {
@@ -194,7 +195,10 @@ def combine_differences(target, transcript, acoustic_result=None):
 
     combined = []
     for difference in differences:
-        if verdicts.get(difference["word_index"]) == "matches native":
+        # Once the pitch check has looked at a word (whatever its verdict), the transcript's tone mark
+        # is ignored: PhoWhisper's tone marks are unreliable for learners, and the pitch check is the
+        # authority on tone. A real tone problem arrives below from acoustic_result instead.
+        if difference["word_index"] in verdicts:
             parts = difference.get("differing_parts", [])
             if "tone" in parts:
                 parts.remove("tone")
@@ -240,6 +244,77 @@ def combine_differences(target, transcript, acoustic_result=None):
         existing["acoustic_evidence"] = acoustic["evidence"]
 
     return combined
+
+
+# --- Recognition leniency ---------------------------------------------------------------------
+# PhoWhisper often mishears short, clipped syllables (e.g. "đắt" -> "đạt", "đặt", "đậm") even when they
+# were said correctly. These rules stop the transcript from turning those mishearings into feedback.
+REPORT_MIN_CONFIDENCE = 0.6    # below this, a single-part difference is dropped (not just softened)
+CONFUSABLE_CONFIDENCE = 0.85   # sounds PhoWhisper often swaps need at least this confidence to count
+
+# Pairs PhoWhisper commonly swaps on learners' speech (and that are acoustically close).
+CONFUSABLE = {
+    "initial": [{"đ", "d"}, {"đ", "t"}, {"t", "th"}, {"b", "p"}, {"c", "g"}, {"k", "g"}, {"n", "l"},
+                {"", "h"}, {"qu", "h"}, {"qu", "c"}, {"qu", "k"}],
+    "vowel": [{"ă", "a"}, {"â", "ơ"}, {"ă", "â"}, {"o", "ô"}, {"e", "ê"}, {"u", "ư"}, {"ơ", "o"},
+              {"ia", "iê"}, {"ua", "uô"}, {"ưa", "ươ"}],
+    "final": [{"t", "c"}, {"t", "p"}, {"c", "p"}, {"c", "ch"}, {"n", "ng"}, {"n", "nh"}, {"ng", "nh"},
+              {"m", "n"}, {"t", "m"}, {"t", "n"}, {"c", "ng"}, {"p", "m"}, {"t", ""}, {"c", ""}, {"p", ""}],
+}
+
+
+def _confusable(part, expected, heard):
+    return {expected or "", heard or ""} in CONFUSABLE.get(part, [])
+
+
+def apply_recognition_leniency(differences, word_confidences):
+    """Drop or downgrade transcript-based sound differences PhoWhisper can't be trusted on.
+
+    word_confidences[i] is PhoWhisper's confidence in heard word i (None if unknown).
+    - Tone parts backed by the pitch check are never touched.
+    - A difference made only of commonly-swapped sounds needs high confidence (CONFUSABLE_CONFIDENCE).
+    - A single-part difference PhoWhisper was unsure about (< REPORT_MIN_CONFIDENCE) is dropped.
+    - Two or more parts with low confidence, or three or more parts at all, means the app couldn't make
+      the word out: it becomes one "unclear word" item instead of a list of guessed mistakes.
+    - Remaining low-ish confidence differences are marked unsure, so the feedback says "might".
+    """
+    kept = []
+    for d in differences:
+        i = d["word_index"]
+        conf = word_confidences[i] if i < len(word_confidences) else None
+        acoustic_parts = set(d.get("acoustic_backed_parts", []))
+        sound_parts = [p for p in d.get("differing_parts", []) if p not in acoustic_parts]
+        if not d.get("heard") or not sound_parts:      # missing word, or pitch-only difference
+            kept.append(d)
+            continue
+        e, h = d.get("expected_parts", {}), d.get("heard_parts", {})
+        real = [p for p in sound_parts if p == "tone" or not _confusable(p, e.get(p), h.get(p))
+                or (conf is not None and conf >= CONFUSABLE_CONFIDENCE)]
+        dropped = [p for p in sound_parts if p not in real]
+        for p in dropped:                               # commonly misheard, not confident: drop it
+            d["differing_parts"].remove(p)
+            d.get("sound_hints", {}).pop(p, None)
+        sound_parts = real
+        if not d["differing_parts"]:
+            continue
+        unsure = conf is None or conf < REPORT_MIN_CONFIDENCE
+        if sound_parts and ((unsure and len(sound_parts) >= 2) or len(sound_parts) >= 3):
+            d["unclear_word"] = True
+            d.pop("sound_hints", None)
+        elif sound_parts and unsure and conf is not None:
+            for p in sound_parts:                       # one unsure sound difference: drop it
+                d["differing_parts"].remove(p)
+                d.get("sound_hints", {}).pop(p, None)
+            if not d["differing_parts"]:
+                continue
+        elif sound_parts and conf is not None and conf < CONFUSABLE_CONFIDENCE:
+            d["heard_certainty"] = "unsure"
+        parts = d["differing_parts"]
+        d["category"] = PART_CATEGORY.get(parts[0], "other") if len(parts) == 1 else "other"
+        if d["category"] == "vowel":
+            d["category"] = "other"
+        kept.append(d)
+    return kept
 
 
 def validate(feedback, n_words):
