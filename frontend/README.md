@@ -181,3 +181,15 @@ The backend must provide:
 - Optional `acoustic` data; the current UI ignores it.
 
 See [`../contract/openapi.yaml`](../contract/openapi.yaml) for the complete contract.
+
+## 15. Demo sets (developer mode)
+
+Add `?dev` to the address to show three extra demo sets on the start screen (and the feedback model picker). Each starts with the voice check, then a short mixed-difficulty set. Every item is from the native reference speaker's phrase set, so reference audio is already available.
+
+| Set | Items | Use it for |
+|---|---|---|
+| Demo 1: Native speaker | Hôm nay trời đẹp quá, tã, Bệnh viện, Nghĩ, Có trả bằng thẻ được không? | A native speaker should pass all five; a fail points to a checker problem |
+| Demo 2: Food | Phở, Ngon quá!, lạ, Trà đá | The easy set |
+| Demo 3: Getting around | Nhà vệ sinh ở đâu?, là, Đi thẳng, Muỗi | A typical learner set |
+
+Link straight to a set with `?dev&list=demo1` (or `demo2`, `demo3`). The single tone drill in each set (tã, lạ, là) is only kept if the voice check was completed. Edit the sets in [`src/data/demo.json`](./src/data/demo.json).

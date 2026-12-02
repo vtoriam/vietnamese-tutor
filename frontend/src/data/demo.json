@@ -1,0 +1,98 @@
+[
+  {
+    "id": "demo1",
+    "name": "Demo 1: Native speaker",
+    "prompts": [
+      {
+        "id": "native_093",
+        "vietnamese": "Hôm nay trời đẹp quá",
+        "english": "The weather is lovely today",
+        "unit": "sentence"
+      },
+      {
+        "id": "native_044",
+        "vietnamese": "tã",
+        "english": "Nappy (diaper)",
+        "unit": "word"
+      },
+      {
+        "id": "native_083",
+        "vietnamese": "Bệnh viện",
+        "english": "Hospital",
+        "unit": "phrase"
+      },
+      {
+        "id": "native_031",
+        "vietnamese": "Nghĩ",
+        "english": "To think",
+        "unit": "word"
+      },
+      {
+        "id": "native_073",
+        "vietnamese": "Có trả bằng thẻ được không?",
+        "english": "Can I pay by card?",
+        "unit": "sentence"
+      }
+    ]
+  },
+  {
+    "id": "demo2",
+    "name": "Demo 2: Food",
+    "prompts": [
+      {
+        "id": "native_056",
+        "vietnamese": "Phở",
+        "english": "Pho (noodle soup)",
+        "unit": "word"
+      },
+      {
+        "id": "native_068",
+        "vietnamese": "Ngon quá!",
+        "english": "So delicious!",
+        "unit": "phrase"
+      },
+      {
+        "id": "native_051",
+        "vietnamese": "lạ",
+        "english": "Strange",
+        "unit": "word"
+      },
+      {
+        "id": "native_062",
+        "vietnamese": "Trà đá",
+        "english": "Iced tea",
+        "unit": "phrase"
+      }
+    ]
+  },
+  {
+    "id": "demo3",
+    "name": "Demo 3: Getting around",
+    "prompts": [
+      {
+        "id": "native_075",
+        "vietnamese": "Nhà vệ sinh ở đâu?",
+        "english": "Where is the toilet?",
+        "unit": "sentence"
+      },
+      {
+        "id": "native_048",
+        "vietnamese": "là",
+        "english": "To be",
+        "unit": "word"
+      },
+      {
+        "id": "native_078",
+        "vietnamese": "Đi thẳng",
+        "english": "Go straight",
+        "unit": "phrase"
+      },
+      {
+        "id": "native_033",
+        "vietnamese": "Muỗi",
+        "english": "Mosquito",
+        "unit": "word"
+      }
+    ]
+  }
+]
