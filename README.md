@@ -34,6 +34,8 @@ npm install
 $env:VITE_USE_MOCKS="true"; npm run dev
 ```
 
+For a demo, open the app with `?dev` to show three short demo sets (see section 15 of the frontend README).
+
 See [frontend/README.md](./frontend/README.md) for detailed setup and [contract/openapi.yaml](./contract/openapi.yaml) for the API.
 
 ## Team workflow
