@@ -1,6 +1,7 @@
 import { Mic } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { LlmModel } from "@/api/client";
 import type { ListId, PracticeList } from "@/data/lists";
 import { unitPluralLabel, type Unit } from "@/lib/unitLabel";
 
@@ -12,9 +13,19 @@ type StartScreenProps = {
   lists: PracticeList[];
   selectedListId: ListId | null;
   onSelectList: (id: ListId) => void;
+  /** Developer/demo only (shown with ?dev in the address): which model writes the feedback. */
+  llmModel?: LlmModel | null;
+  onSelectModel?: (model: LlmModel | null) => void;
 };
 
-export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList }: StartScreenProps) {
+const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
+  { value: "", label: "Server default" },
+  { value: "claude-haiku-5-5", label: "Haiku 5.5 (fastest)" },
+  { value: "claude-sonnet-5-5", label: "Sonnet 5.5" },
+  { value: "claude-opus-5-5", label: "Opus 5.5 (strongest, slowest)" },
+];
+
+export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel }: StartScreenProps) {
   const [micStatus, setMicStatus] = useState<"Not tested" | "Mic works">("Not tested");
   const [micTesting, setMicTesting] = useState(false);
 
@@ -71,6 +82,19 @@ export function StartScreen({ onBegin, isStarting, startError, unit, lists, sele
             </label>
           ))}
         </fieldset>
+        {onSelectModel ? (
+          <label className="dev-model-picker">
+            <span>Feedback model (developer only)</span>
+            <select
+              value={llmModel ?? ""}
+              onChange={(event) => onSelectModel((event.target.value || null) as LlmModel | null)}
+            >
+              {MODEL_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         {startError ? <p className="start-error" role="alert">{startError}</p> : null}
         <Button type="button" className="begin-button" onClick={() => void onBegin()} disabled={isStarting || !selectedListId}>
           {isStarting ? "Starting..." : "Begin"}

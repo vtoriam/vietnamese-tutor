@@ -72,6 +72,13 @@ paths:
       tags: [sessions]
       summary: Start an anonymous session
       operationId: createSession
+      requestBody:
+        required: false
+        description: Optional. Developer/demo use only - participants' sessions send no body.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionCreate"
       responses:
         "201":
           description: Session created
@@ -251,6 +258,19 @@ components:
         created_at:
           type: string
           format: date-time
+        llm_model:
+          $ref: "#/components/schemas/LlmModel"
+
+    SessionCreate:
+      type: object
+      properties:
+        llm_model:
+          $ref: "#/components/schemas/LlmModel"
+
+    LlmModel:
+      type: string
+      enum: [claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5]
+      description: Which Claude model writes the feedback for this session (default set on the server)
 
     Unit:
       type: string

@@ -1,7 +1,7 @@
 import "./App.css";
 
 import { useRef, useState } from "react";
-import { createSession, getPromptAudioUrl } from "@/api/client";
+import { createSession, getPromptAudioUrl, type LlmModel } from "@/api/client";
 import { CalibrationScreen } from "@/components/CalibrationScreen";
 import { EndScreen } from "@/components/EndScreen";
 import { ErrorState } from "@/components/ErrorState";
@@ -21,6 +21,8 @@ function App() {
   const [startError, setStartError] = useState<string | null>(null);
   const [listId, setListId] = useState<ListId | null>(listFromUrl);
   const [calibrated, setCalibrated] = useState(false);
+  const devMode = new URLSearchParams(window.location.search).has("dev");
+  const [llmModel, setLlmModel] = useState<LlmModel | null>(null);
   const [recorderInstance, setRecorderInstance] = useState(0);
   const lastAudioRef = useRef<Blob | null>(null);
   const attempt = useAttempt();
@@ -86,7 +88,7 @@ function App() {
     setIsStarting(true);
     setStartError(null);
     try {
-      const session = await createSession();
+      const session = await createSession(llmModel ?? undefined);
       setSessionId(session.session_id);
       const skipCalibration = new URLSearchParams(window.location.search).has("skip_calibration");
       setStep(skipCalibration ? "practice" : "calibrate");
@@ -101,6 +103,8 @@ function App() {
   if (step === "start") {
     return (
       <StartScreen
+        llmModel={llmModel}
+        onSelectModel={devMode ? setLlmModel : undefined}
         onBegin={handleBegin}
         isStarting={isStarting}
         startError={startError}

@@ -4,6 +4,7 @@ import { convertBlobToWav } from "@/lib/recording";
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
 
 type Session = components["schemas"]["Session"];
+export type LlmModel = components["schemas"]["LlmModel"];
 type Attempt = components["schemas"]["Attempt"];
 type AttemptCreated = components["schemas"]["AttemptCreated"];
 type Calibration = components["schemas"]["Calibration"];
@@ -41,8 +42,11 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function createSession(): Promise<Session> {
-  const response = await fetch(`${apiBaseUrl}/sessions`, { method: "POST" });
+/** Starts a session. llmModel is for developer/demo use only; participants send nothing. */
+export async function createSession(llmModel?: LlmModel): Promise<Session> {
+  const response = await fetch(`${apiBaseUrl}/sessions`, llmModel
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ llm_model: llmModel }) }
+    : { method: "POST" });
   return parseResponse<Session>(response);
 }
 

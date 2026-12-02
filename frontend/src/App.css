@@ -1143,3 +1143,25 @@ button.progress-dot:focus-visible {
   font-size: 0.8rem;
   line-height: 1.4;
 }
+
+/* developer-only model picker on the start screen (?dev) */
+.dev-model-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+.dev-model-picker select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.9rem;
+}

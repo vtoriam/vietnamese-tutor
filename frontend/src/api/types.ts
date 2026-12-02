@@ -119,7 +119,16 @@ export interface components {
             session_id: string;
             /** Format: date-time */
             created_at: string;
+            llm_model?: components["schemas"]["LlmModel"];
         };
+        SessionCreate: {
+            llm_model?: components["schemas"]["LlmModel"];
+        };
+        /**
+         * @description Which Claude model writes the feedback for this session (default set on the server)
+         * @enum {string}
+         */
+        LlmModel: "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
         /**
          * @description Size of the practice item. v1 testing uses word.
          * @enum {string}
@@ -349,7 +358,12 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        /** @description Optional. Developer/demo use only - participants' sessions send no body. */
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
         responses: {
             /** @description Session created */
             201: {
