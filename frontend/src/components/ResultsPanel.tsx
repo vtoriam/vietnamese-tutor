@@ -1,9 +1,10 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { Attempt } from "@/api/client";
 import type { components } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PitchCharts } from "@/components/PitchChart";
 import { unitLabel, type Unit } from "@/lib/unitLabel";
 
 type Feedback = components["schemas"]["Feedback"];
@@ -21,6 +22,7 @@ type ResultsPanelProps = {
   audioUrl: string;
   attemptNumber: number;
   previousAttempts: Attempt[];
+  myRecording?: Blob | null;
   onTryAgain: () => void;
   onNextUnit: () => void;
   unit: Unit;
@@ -156,43 +158,129 @@ function getPronunciationDiagrams(item: FeedbackItem): PronunciationDiagram[] {
   });
 }
 
-function FeedbackCard({ item }: { item: FeedbackItem }) {
-  const diagrams = getPronunciationDiagrams(item);
+/** Browser URL for a recorded Blob, released when it changes or the panel closes. */
+function useObjectUrl(blob?: Blob | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!blob) {
+      setUrl(null);
+      return;
+    }
+    const next = URL.createObjectURL(blob);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return url;
+}
+
+function DiagramCarousel({ diagrams, word }: { diagrams: PronunciationDiagram[]; word: string }) {
+  const [index, setIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const count = diagrams.length;
+  const current = diagrams[Math.min(index, count - 1)];
+  const go = (step: number) => setIndex((i) => (i + step + count) % count);
 
   return (
-    <article className="feedback-card">
-      <div className="feedback-title">
-        <strong>{item.expected}</strong>
-        <Badge variant="outline">{categoryLabels[item.category]}</Badge>
+    <div
+      className="diagram-carousel"
+      tabIndex={0}
+      aria-roledescription="carousel"
+      aria-label={`How to make the sounds in ${word}`}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") go(-1);
+        if (event.key === "ArrowRight") go(1);
+      }}
+      onTouchStart={(event) => {
+        touchStartX.current = event.touches[0].clientX;
+      }}
+      onTouchEnd={(event) => {
+        if (touchStartX.current === null) return;
+        const moved = event.changedTouches[0].clientX - touchStartX.current;
+        if (Math.abs(moved) > 40) go(moved < 0 ? 1 : -1);   // swipe
+        touchStartX.current = null;
+      }}
+    >
+      <div className="diagram-carousel-header">
+        <p className="pronunciation-diagrams-label">How to make the sounds in “{word}”</p>
+        {count > 1 ? <span className="diagram-carousel-count">{index + 1} of {count}</span> : null}
       </div>
-      {item.heard && clean(item.heard) !== clean(item.expected) ? (
-        <p className="feedback-heard">
-          Expected “{item.expected}”, heard “{item.heard}”.
-        </p>
-      ) : null}
-      <p>{item.explanation}</p>
-      <p className="feedback-tip">
-        <strong>Tip:</strong> {item.tip}
-      </p>
-      {diagrams.length > 0 ? (
-        <div className="pronunciation-diagrams">
-          <p className="pronunciation-diagrams-label">How to make the sound in “{item.expected}”</p>
-          <div className="pronunciation-diagram-list">
-            {diagrams.map((diagram) => (
-              <figure key={`${diagram.label}-${diagram.url}`}>
-                <figcaption>
-                  <strong>{diagram.label}</strong>
-                  {diagram.howTo ? <span>{diagram.howTo}</span> : null}
-                </figcaption>
-                <a href={diagram.url} target="_blank" rel="noreferrer" title="Open full size">
-                  <img src={diagram.url} alt={`Side view of the mouth for ${diagram.label}`} loading="lazy" />
-                </a>
-              </figure>
+
+      <figure aria-live="polite">
+        <figcaption>
+          <strong>{current.label}</strong>
+          {current.howTo ? <span>{current.howTo}</span> : null}
+        </figcaption>
+        <a href={current.url} target="_blank" rel="noreferrer" title="Open full size">
+          <img src={current.url} alt={`Side view of the mouth for ${current.label}`} />
+        </a>
+      </figure>
+
+      {count > 1 ? (
+        <div className="diagram-carousel-controls">
+          <Button type="button" variant="outline" size="icon" onClick={() => go(-1)} aria-label="Previous sound">
+            <ChevronLeft />
+          </Button>
+          <div className="diagram-carousel-dots">
+            {diagrams.map((diagram, i) => (
+              <button
+                key={diagram.label}
+                type="button"
+                className={i === index ? "active" : ""}
+                onClick={() => setIndex(i)}
+                aria-label={`Show ${diagram.label}`}
+                aria-current={i === index}
+              />
             ))}
           </div>
+          <Button type="button" variant="outline" size="icon" onClick={() => go(1)} aria-label="Next sound">
+            <ChevronRight />
+          </Button>
         </div>
       ) : null}
-      {item.estimated_from_transcript ? <p className="estimated-label">Estimated from transcript</p> : null}
+    </div>
+  );
+}
+
+function FeedbackCard({ item }: { item: FeedbackItem }) {
+  const diagrams = getPronunciationDiagrams(item);
+  const [showHow, setShowHow] = useState(false);
+
+  return (
+    <article className={`feedback-card${showHow ? " feedback-card-open" : ""}`}>
+      <div className="feedback-text">
+        <div className="feedback-title">
+          <strong>{item.expected}</strong>
+          <Badge variant="outline">{categoryLabels[item.category]}</Badge>
+        </div>
+        {item.heard && clean(item.heard) !== clean(item.expected) ? (
+          <p className="feedback-heard">
+            Expected “{item.expected}”, heard “{item.heard}”.
+          </p>
+        ) : null}
+        <p>{item.explanation}</p>
+        <p className="feedback-tip">
+          <strong>Tip:</strong> {item.tip}
+        </p>
+        {diagrams.length > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="show-how-button"
+            onClick={() => setShowHow((open) => !open)}
+            aria-expanded={showHow}
+          >
+            {showHow ? "Hide pictures" : "Show me how"}
+            {showHow ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          </Button>
+        ) : null}
+        {item.estimated_from_transcript ? <p className="estimated-label">Estimated from transcript</p> : null}
+      </div>
+      {diagrams.length > 0 && showHow ? (
+        <div className="pronunciation-diagrams">
+          <DiagramCarousel diagrams={diagrams} word={item.expected} />
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -229,6 +317,7 @@ export function ResultsPanel({
   audioUrl,
   attemptNumber,
   previousAttempts,
+  myRecording,
   onTryAgain,
   onNextUnit,
   unit,
@@ -236,6 +325,24 @@ export function ResultsPanel({
   const feedback: Feedback = attempt.feedback ?? { summary: "Recording checked.", items: [] };
   const targetWords = targetText.split(/\s+/).filter(Boolean);
   const heardWords = (attempt.transcript ?? "").split(/\s+/).filter(Boolean);
+  const myAudioUrl = useObjectUrl(myRecording);
+  const nativeRef = useRef<HTMLAudioElement>(null);
+  const mineRef = useRef<HTMLAudioElement>(null);
+
+  // Play the native speaker, then the learner's own attempt, so they can hear the difference.
+  const playBoth = () => {
+    const native = nativeRef.current;
+    const mine = mineRef.current;
+    if (!native || !mine) return;
+    mine.pause();
+    native.currentTime = 0;
+    native.onended = () => {
+      native.onended = null;
+      mine.currentTime = 0;
+      void mine.play();
+    };
+    void native.play();
+  };
 
   return (
     <section className="results-panel" aria-labelledby="results-heading">
@@ -256,14 +363,24 @@ export function ResultsPanel({
                 {word}
               </WordChip>
             ))}
-            <audio
-              className="target-audio"
-              controls
-              preload="none"
-              src={audioUrl}
-              aria-label={`Reference audio for ${targetText}`}
-            />
           </div>
+        </div>
+        <div className="listen-compare">
+          <div>
+            <span className="results-label">Native speaker</span>
+            <audio ref={nativeRef} controls preload="auto" src={audioUrl} aria-label={`Native audio for ${targetText}`} />
+          </div>
+          {myAudioUrl ? (
+            <div>
+              <span className="results-label">Your recording</span>
+              <audio ref={mineRef} controls preload="auto" src={myAudioUrl} aria-label="Your recording" />
+            </div>
+          ) : null}
+          {myAudioUrl ? (
+            <Button type="button" variant="outline" size="sm" onClick={playBoth}>
+              Play native, then mine
+            </Button>
+          ) : null}
         </div>
         {attempt.transcript ? (
           <div>
@@ -280,6 +397,8 @@ export function ResultsPanel({
       </div>
 
       <div className="summary-card">{feedback.summary}</div>
+
+      <PitchCharts checks={feedback.tone_check ?? []} />
 
       {feedback.items.length > 0 ? (
         feedback.items.map((item) => <FeedbackCard key={`${item.word_index}-${item.expected}`} item={item} />)

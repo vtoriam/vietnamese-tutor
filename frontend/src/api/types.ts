@@ -194,7 +194,40 @@ export interface components {
             items: components["schemas"]["FeedbackItem"][];
             /** @description Reserved for a later version. Front end hides it when null. */
             acoustic?: components["schemas"]["Acoustic"] | null;
+            /**
+             * @description Per-word pitch check against the native reference, for the end-of-session tone summary.
+             *     Empty when the voice check was skipped or the phrase has no native reference.
+             */
+            tone_check?: components["schemas"]["ToneCheck"][];
         };
+        ToneCheck: {
+            word_index: number;
+            /** @example tá */
+            syllable: string;
+            /** @enum {string} */
+            tone: "ngang" | "sắc" | "huyền" | "hỏi" | "ngã" | "nặng";
+            /** @enum {string} */
+            result: "right" | "wrong" | "unclear";
+            /**
+             * @description What the learner's voice did, in plain words
+             * @example stayed fairly flat
+             */
+            your_shape?: string | null;
+            /**
+             * @description Single words only. The tone the attempt was closest to, when wrong.
+             * @enum {string}
+             */
+            sounded_like?: "ngang" | "sắc" | "huyền" | "hỏi" | "ngã" | "nặng";
+            your_contour?: components["schemas"]["PitchPoints"];
+            native_contour?: components["schemas"]["PitchPoints"];
+            native_tolerance?: components["schemas"]["PitchPoints"];
+        };
+        /**
+         * @description 10 pitch points through the syllable, in semitones. your_contour is moved to the native
+         *     height (and stretched to the native pitch range) so the shapes can be compared directly.
+         *     Null where there was no pitch (e.g. a whispered or creaky part).
+         */
+        PitchPoints: (number | null)[];
         FeedbackItem: {
             /** @description Position of the word in target_text split on whitespace */
             word_index: number;
@@ -245,6 +278,10 @@ export interface components {
             f0_avg_hz: number;
             /** @description How many of the six recordings were usable (at least 4) */
             used: number;
+            /** @description How far the learner's pitch moved across the six tones (semitones, 10th-90th percentile) */
+            range_st?: number;
+            /** @description Stretch applied to the learner's pitch movements to match the native range (0.7-1.6) */
+            range_scale?: number;
             rejected: {
                 word: string;
                 reason: string;

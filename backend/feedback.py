@@ -50,7 +50,13 @@ Plain language (the learner has no linguistics or audio background):
 - acoustic_evidence is already in plain words: what_the_learner_did, what_the_tone_should_do, part_by_part and practice_steps.
   Build the explanation from what_the_learner_did vs what_the_tone_should_do and the part_by_part notes that are not "good". Mention what was good too.
   Build the tip from practice_steps (you may shorten them). Never add numbers.
+  If acoustic_evidence has key_point, it is the most important thing: lead the explanation with it
+  and make the summary mention it plainly. Don't call it "a small tweak".
 - Be warm and encouraging. Learners should come away knowing exactly what to try next.
+- Every acoustic difference is a tone the pitch check marked as NOT matching the native speaker. Never
+  say or imply that such a tone was right, "rose the way it should", or "matched" - even if
+  what_the_learner_did sounds similar to what_the_tone_should_do; explain what differed instead.
+  Only praise tones that are not in detected_differences.
 Sounds:
 - A difference may include sound_hints with likely_cause and how_to_fix for each part that differed.
   These come from known patterns for English speakers and are reliable: base the explanation on likely_cause
@@ -58,6 +64,9 @@ Sounds:
 - If a difference has heard_certainty "unsure", the app was not sure what it heard. Say it "might" have
   sounded like that, keep it gentle, and suggest listening to the native audio.
 - If the transcript matched the target and there are no differences, say clearly what went well.
+- If a difference has unclear_word true, the app could not make that word out. Do not list or guess
+  which sounds were wrong and do not repeat what was heard: say the app couldn't hear that word clearly,
+  and suggest saying it again slowly and clearly after listening to the native audio. Set heard to null.
 Return JSON only."""
 
 FEEDBACK_SCHEMA = {

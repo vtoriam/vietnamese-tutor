@@ -355,6 +355,55 @@ components:
             - $ref: "#/components/schemas/Acoustic"
             - type: "null"
           description: Reserved for a later version. Front end hides it when null.
+        tone_check:
+          type: array
+          description: |
+            Per-word pitch check against the native reference, for the end-of-session tone summary.
+            Empty when the voice check was skipped or the phrase has no native reference.
+          items:
+            $ref: "#/components/schemas/ToneCheck"
+
+    ToneCheck:
+      type: object
+      required: [word_index, syllable, tone, result]
+      properties:
+        word_index:
+          type: integer
+          minimum: 0
+        syllable:
+          type: string
+          examples: ["tá"]
+        tone:
+          type: string
+          enum: [ngang, sắc, huyền, hỏi, ngã, nặng]
+        result:
+          type: string
+          enum: [right, wrong, unclear]
+        your_shape:
+          type: [string, "null"]
+          description: What the learner's voice did, in plain words
+          examples: ["stayed fairly flat"]
+        sounded_like:
+          type: string
+          enum: [ngang, sắc, huyền, hỏi, ngã, nặng]
+          description: Single words only. The tone the attempt was closest to, when wrong.
+        your_contour:
+          $ref: "#/components/schemas/PitchPoints"
+        native_contour:
+          $ref: "#/components/schemas/PitchPoints"
+        native_tolerance:
+          $ref: "#/components/schemas/PitchPoints"
+
+    PitchPoints:
+      type: array
+      description: |
+        10 pitch points through the syllable, in semitones. your_contour is moved to the native
+        height (and stretched to the native pitch range) so the shapes can be compared directly.
+        Null where there was no pitch (e.g. a whispered or creaky part).
+      minItems: 10
+      maxItems: 10
+      items:
+        type: [number, "null"]
 
     FeedbackItem:
       type: object
@@ -440,6 +489,12 @@ components:
         used:
           type: integer
           description: How many of the six recordings were usable (at least 4)
+        range_st:
+          type: number
+          description: How far the learner's pitch moved across the six tones (semitones, 10th-90th percentile)
+        range_scale:
+          type: number
+          description: Stretch applied to the learner's pitch movements to match the native range (0.7-1.6)
         rejected:
           type: array
           items:

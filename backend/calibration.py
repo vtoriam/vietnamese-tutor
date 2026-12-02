@@ -26,13 +26,21 @@ MIN_USABLE = 4            # need at least this many of the 6 recordings to be us
 MIN_VOICED_FRAMES = 10    # 100 ms of pitch in a recording
 F0_RANGE_HZ = (60, 400)   # plausible adult speaking pitch
 
+# Pitch range: how far the voice moves across the six tones, as the 10th-90th percentile span of
+# all voiced frames in semitones re the speaker's average. Learners often move their pitch much
+# less than native speakers, so their contours are stretched by NATIVE_RANGE_ST / learner range
+# before comparing; then a correct shape said with a narrow range is not marked as wrong.
+NATIVE_RANGE_ST = 6.4        # Duong's ma set: 7.0, 6.6 and 5.6 st over rounds 1-3
+RANGE_SCALE_LIMITS = (0.7, 1.6)   # don't over-stretch a nearly flat or noisy calibration
+
+
 
 class CalibrationError(ValueError):
     """Not enough usable recordings to calibrate."""
 
 
 def _recording_f0(path):
-    """(mean F0 in Hz, None) for one recording, or (None, reason it can't be used)."""
+    """(voiced F0 frames in Hz, None) for one recording, or (None, reason it can't be used)."""
     try:
         seg = tf.segment(tf.load(str(path)))[0]
     except ValueError:
@@ -44,23 +52,33 @@ def _recording_f0(path):
     mean = float(np.mean(voiced))
     if not F0_RANGE_HZ[0] <= mean <= F0_RANGE_HZ[1]:
         return None, f"pitch {mean:.0f} Hz outside the expected range"
-    return mean, None
+    return (voiced, round(len(seg) / tf.SR * 1000)), None
 
 
 def calibrate(paths, words=CALIB_WORDS):
     """Average F0 from the calibration recordings. Raises CalibrationError if too few are usable."""
-    means, rejected = [], []
+    means, frames, rejected = [], [], []
+    ngang_ms = None
     for word, path in zip(words, paths):
-        f0, reason = _recording_f0(path)
-        if f0 is None:
+        got, reason = _recording_f0(path)
+        if got is None:
             rejected.append({"word": word, "reason": reason})
         else:
-            means.append(f0)
+            voiced, duration_ms = got
+            if word == words[0]:
+                ngang_ms = duration_ms            # "ma": the learner's own level-tone length
+            means.append(float(np.mean(voiced)))
+            frames.append(voiced)
     if len(means) < MIN_USABLE:
         raise CalibrationError(
             f"Only {len(means)} of {len(paths)} recordings were usable (need {MIN_USABLE}). "
             + "; ".join(f"{r['word']}: {r['reason']}" for r in rejected))
-    return {"f0_avg_hz": round(float(np.mean(means)), 1), "used": len(means), "rejected": rejected}
+    f0_avg = float(np.mean(means))
+    semitones = 12 * np.log2(np.concatenate(frames) / f0_avg)
+    range_st = float(np.percentile(semitones, 90) - np.percentile(semitones, 10))
+    scale = float(np.clip(NATIVE_RANGE_ST / max(range_st, 0.1), *RANGE_SCALE_LIMITS))
+    return {"f0_avg_hz": round(f0_avg, 1), "used": len(means), "rejected": rejected,
+            "range_st": round(range_st, 2), "range_scale": round(scale, 2), "ngang_ms": ngang_ms}
 
 
 if __name__ == "__main__":

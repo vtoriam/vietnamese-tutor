@@ -24,6 +24,7 @@ from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
 DEFAULT_MODEL = "vinai/PhoWhisper-small"
 SAMPLE_RATE = 16000       # Whisper models need 16 kHz mono
+MAX_NEW_TOKENS = 64      # plenty for 5 s of Vietnamese; caps runaway generation
 LOW_CONFIDENCE = 0.6      # token probability below this is marked "low"
 
 
@@ -49,6 +50,10 @@ def analyse(audio_path, model_id=DEFAULT_MODEL):
             task="transcribe",
             return_dict_in_generate=True,
             output_scores=True,
+            # Recordings are at most 5 s (about 20 syllables). Without a cap, Whisper can loop on a
+            # short or noisy clip and write hundreds of tokens, which takes minutes on a CPU.
+            max_new_tokens=MAX_NEW_TOKENS,
+            no_repeat_ngram_size=3,       # stops "xin chào xin chào xin chào ..." loops
         )
     text = processor.batch_decode(out.sequences, skip_special_tokens=True)[0].strip()
 
