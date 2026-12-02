@@ -2,17 +2,20 @@ import type { Prompt } from "@/components/PromptCard";
 import listA from "@/data/list_a.json";
 import listB from "@/data/list_b.json";
 import practice from "@/data/practice.json";
+import demo from "@/data/demo.json";
 
 // All items come from the native reference speaker's 100-phrase set; each id is
 // "native_<phrase number>", which the backend uses to find the reference data and audio.
 // The three lists do not share any items, and none uses the calibration words (ma, má, ...).
-export type ListId = "A" | "B" | "practice";
+export type ListId = "A" | "B" | "practice" | "demo1" | "demo2" | "demo3";
 
 export type PracticeList = {
   id: ListId;
   name: string;
   description: string;
   prompts: Prompt[];
+  /** Only shown with ?dev in the address. */
+  devOnly?: boolean;
 };
 
 export const PRACTICE_LISTS: PracticeList[] = [
@@ -34,6 +37,15 @@ export const PRACTICE_LISTS: PracticeList[] = [
     description: "18 items in three topics: pronouns, common phrases and food.",
     prompts: practice as Prompt[],
   },
+  // Developer demo sets (?dev), mixed difficulty; demo 1 (5 items) is harder, for a native
+  // speaker. Each has one tone drill (tã / lạ / là), which is only kept when the voice check (calibration) was completed.
+  ...(demo as { id: ListId; name: string; prompts: Prompt[] }[]).map((set) => ({
+    ...set,
+    description: set.id === "demo1"
+      ? "Demo for a native speaker: 5 harder items (ngã tones, long sentences). Do the voice check first."
+      : "Demo: 4 items, mixed difficulty. Do the voice check first.",
+    devOnly: true,
+  })),
 ];
 
 /** Single-word tone drills (ma/ta/la, phrases 34-51) are checked by pitch only, so they need the voice check. */
@@ -48,5 +60,6 @@ export function listFromUrl(): ListId | null {
   if (value === "a") return "A";
   if (value === "b") return "B";
   if (value === "practice") return "practice";
+  if (value === "demo1" || value === "demo2" || value === "demo3") return value;
   return null;
 }

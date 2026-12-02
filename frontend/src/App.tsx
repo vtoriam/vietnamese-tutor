@@ -109,7 +109,7 @@ function App() {
         isStarting={isStarting}
         startError={startError}
         unit="phrase"
-        lists={PRACTICE_LISTS}
+        lists={PRACTICE_LISTS.filter((list) => devMode || !list.devOnly)}
         selectedListId={listId}
         onSelectList={(id) => {
           setListId(id);
