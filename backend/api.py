@@ -34,15 +34,15 @@ AUDIO_FILES = {
     "pilot_011": "dungroi.m4a",
 }
 
-# Native speaker reference (Duong): reference/reference_final.json holds her mean
-# contour and tolerance per syllable over 2-3 takes; her clips (reference-clips/,
+# Native speaker reference: reference/reference_final.json holds the speaker's mean
+# contour and tolerance per syllable over 2-3 takes; the clips (reference-clips/,
 # outside the repo - participant audio is never committed) are the model audio.
-# Practice-list prompt ids are "duong_<phrase number>", e.g. duong_013.
+# Practice-list prompt ids are "native_<phrase number>", e.g. native_013.
 # Developer testing only: set SAVE_DEBUG_AUDIO=1 to keep a copy of each recording in vietnam/debug-audio
 # (outside the repo). Leave it unset for participants - their audio must not be kept.
 DEBUG_AUDIO_DIR = (Path(__file__).resolve().parent.parent.parent / "debug-audio") if os.getenv("SAVE_DEBUG_AUDIO") else None
 UNSURE_WORD_CONFIDENCE = 0.6   # PhoWhisper word confidence below this -> feedback says "might"
-DUONG_PROMPT = re.compile(r"^duong_(\d{3})$")
+NATIVE_PROMPT = re.compile(r"^native_(\d{3})$")
 REFERENCE_CLIPS = Path(os.getenv(
     "REFERENCE_CLIPS_DIR", Path(__file__).resolve().parent.parent.parent / "reference-clips"))
 MODEL_AUDIO_ROUND = "round1"         # round 1 is the cleanest recording (never excluded for noise)
@@ -50,7 +50,7 @@ MODEL_AUDIO_ROUND = "round1"         # round 1 is the cleanest recording (never 
 
 @lru_cache(maxsize=1)
 def native_reference():
-    """Duong's reference, loaded once. Empty if the file is missing."""
+    """The native speaker's reference, loaded once. Empty if the file is missing."""
     from compare import load_reference
     try:
         return load_reference()
@@ -59,7 +59,7 @@ def native_reference():
 
 
 # Single-word tone drills (ma/ta/la x 6 tones = phrases 34-51): pitch check only, no ASR or LLM.
-TONE_DRILL = re.compile(r"^duong_0(3[4-9]|4\d|5[01])$")
+TONE_DRILL = re.compile(r"^native_0(3[4-9]|4\d|5[01])$")
 TONE_NAMES = {          # tone -> short plain-English name
     "ngang": "level", "sắc": "rising", "huyền": "low falling",
     "hỏi": "dipping", "ngã": "broken rising", "nặng": "low, short and heavy",
@@ -614,7 +614,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         range_scale = sessions.get(session_id, {}).get("range_scale", 1.0)
         ngang_ms = sessions.get(session_id, {}).get("ngang_ms")
         if TONE_DRILL.match(prompt_id):
-            # single-word tone drill: pitch check against Duong only (ASR is unreliable on one syllable)
+            # single-word tone drill: pitch check against the native speaker only (ASR is unreliable on one syllable)
             if learner_f0_avg is None:
                 error_attempt(attempt_id, "NOT_CALIBRATED", "Single-word tone practice needs the voice check first.")
                 return
@@ -622,7 +622,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 attempts[attempt_id]["status"] = "analysing"
             result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale, ngang_ms)
             with attempts_lock:
-                attempts[attempt_id]["reference_source"] = f"duong_reference_phrase_{result['reference_phrase']}"
+                attempts[attempt_id]["reference_source"] = f"native_reference_phrase_{result['reference_phrase']}"
                 attempts[attempt_id]["status"] = "done"
                 result = _tone_gate(result)
                 attempts[attempt_id]["feedback"] = {**tone_drill_feedback(result), "tone_check": tone_check(result)}
@@ -647,10 +647,10 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         acoustic_result = None
         reference_source = None
         if learner_f0_avg is not None:
-            # 1. Duong's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
+            # 1. The native speaker's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
             result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale, ngang_ms)
             if result["reference_phrase"] is not None:
-                acoustic_result, reference_source = result, f"duong_reference_phrase_{result['reference_phrase']}"
+                acoustic_result, reference_source = result, f"native_reference_phrase_{result['reference_phrase']}"
             # 2. otherwise the single prompt recording in Audio/, if there is one
             elif prompt_id in AUDIO_FILES:
                 reference_wav_path = Path(source_path).with_name("reference.wav")
@@ -821,8 +821,8 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
 
 @app.get("/audio/{prompt_id}")
 async def get_prompt_audio(prompt_id: str):
-    match = DUONG_PROMPT.match(prompt_id)
-    if match:                                            # Duong's recording of that phrase
+    match = NATIVE_PROMPT.match(prompt_id)
+    if match:                                            # the native speaker's recording of that phrase
         audio_path = REFERENCE_CLIPS / MODEL_AUDIO_ROUND / f"{match.group(1)}.wav"
         if not audio_path.is_file():
             raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Audio file not found"})
@@ -852,7 +852,7 @@ async def create_attempt(
 ):
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
-    if prompt_id not in AUDIO_FILES and not DUONG_PROMPT.match(prompt_id):
+    if prompt_id not in AUDIO_FILES and not NATIVE_PROMPT.match(prompt_id):
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown prompt_id"})
     if unit not in {"word", "phrase", "sentence"}:
         raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "Invalid unit"})

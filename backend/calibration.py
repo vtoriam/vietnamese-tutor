@@ -30,7 +30,7 @@ F0_RANGE_HZ = (60, 400)   # plausible adult speaking pitch
 # all voiced frames in semitones re the speaker's average. Learners often move their pitch much
 # less than native speakers, so their contours are stretched by NATIVE_RANGE_ST / learner range
 # before comparing; then a correct shape said with a narrow range is not marked as wrong.
-NATIVE_RANGE_ST = 6.4        # Duong's ma set: 7.0, 6.6 and 5.6 st over rounds 1-3
+NATIVE_RANGE_ST = 6.4        # native speaker's ma set: 7.0, 6.6 and 5.6 st over rounds 1-3
 RANGE_SCALE_LIMITS = (0.7, 1.6)   # don't over-stretch a nearly flat or noisy calibration
 
 

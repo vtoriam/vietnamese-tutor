@@ -11,7 +11,7 @@ Inputs (defaults are relative to this file):
 Outputs (in --out, default backend/reference/):
   round<N>/<num>.json      one per clip, same format as the tone_features.py CLI
   reference_set.json       all phrases: every take + per-syllable mean/SD contour
-                           across rounds (Duong's natural range, for comparison)
+                           across rounds (the native speaker's natural range, for comparison)
   check_report.txt         everything that needs a listen (also printed at the end)
 
 Checks: missing clips, analysis errors, estimated syllable boundaries, non-silent
