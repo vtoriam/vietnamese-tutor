@@ -17,3 +17,5 @@ clips/
 # Python cache files (rebuilt automatically, never commit)
 __pycache__/
 *.pyc
+backend/reference_align/
+frontend/.env

@@ -15,6 +15,7 @@ from threading import Lock
 
 import numpy as np
 
+from pydantic import BaseModel
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -662,8 +663,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 )
                 reference_source = f"prompt_audio_{AUDIO_FILES[prompt_id]}"
         acoustic_result = accept_textbook_hoi(drop_if_misaligned(acoustic_result, target_text, transcript))
+        from feedback import LLM_MODEL
+        llm_model = sessions.get(session_id, {}).get("llm_model") or LLM_MODEL
         with attempts_lock:
             attempts[attempt_id]["reference_source"] = reference_source   # for the study log
+            attempts[attempt_id]["llm_model"] = llm_model                  # which model wrote the feedback
 
         acoustic_result = plain_english_evidence(acoustic_result)
         differences = combine_differences(target_text, transcript, acoustic_result)
@@ -684,6 +688,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             transcript,
             confidence,
             detected_differences=differences,
+            model=llm_model,
         )
         feedback = llm_result["feedback"]
         acoustic_tone_indices = {
@@ -736,11 +741,29 @@ def warm_up():
     t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
     tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))
 
+    if tone_features.SEGMENTER == "align":                         # phrase aligner, if switched on
+        try:
+            from align import warm_up as warm_up_aligner
+            warm_up_aligner()
+        except Exception as exc:
+            print(f"warning: aligner not loaded ({exc}); phrases will use energy dips")
+
+
+class SessionCreate(BaseModel):
+    llm_model: str | None = None      # developer/demo only: which Claude model writes feedback
+
 
 @app.post("/sessions", status_code=201)
-async def create_session():
+async def create_session(body: SessionCreate | None = None):
+    from feedback import LLM_MODELS
+    llm_model = body.llm_model if body else None
+    if llm_model is not None and llm_model not in LLM_MODELS:
+        raise HTTPException(status_code=400, detail={
+            "code": "INVALID_REQUEST", "message": f"llm_model must be one of {', '.join(LLM_MODELS)}"})
     session_id = f"sess_{uuid.uuid4().hex[:8]}"
     session = {"session_id": session_id, "created_at": utc_now()}
+    if llm_model:
+        session["llm_model"] = llm_model
     sessions[session_id] = session
     return session
 

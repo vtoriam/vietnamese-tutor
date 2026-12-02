@@ -20,7 +20,12 @@ from sound_hints import missing_word_hint, sound_hints
 
 load_dotenv(Path(__file__).with_name(".env"))
 
-LLM_MODEL = "claude-sonnet-5-5"   # check the Anthropic model list for a pinned snapshot id
+# Which Claude model writes the feedback. Choose when starting the backend, e.g.
+#   LLM_MODEL=claude-haiku-5-5 uvicorn api:app --port 8000     (fastest - good for demos)
+#   LLM_MODEL=claude-sonnet-5-5 ...                             (default)
+#   LLM_MODEL=claude-opus-5-5 ...                               (strongest, slowest)
+LLM_MODEL = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+LLM_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]   # choosable per session (dev)
 EFFORT = "low"                    # low / medium / high / xhigh / max; choose in the pilot
 MAX_OUTPUT_TOKENS = 2000          # thinking counts toward this, so leave room for it
 
@@ -247,7 +252,7 @@ def validate(feedback, n_words):
     return None
 
 
-def get_feedback(target, meaning, transcript, confidence=None, detected_differences=None):
+def get_feedback(target, meaning, transcript, confidence=None, detected_differences=None, model=None):
     """Ask the LLM to explain the detected differences. One retry on a bad response."""
     from anthropic import Anthropic  # imported here so the code above can be tested without it
 
@@ -272,7 +277,7 @@ def get_feedback(target, meaning, transcript, confidence=None, detected_differen
     }
     for _ in range(2):
         resp = client.messages.create(
-            model=LLM_MODEL,
+            model=model or LLM_MODEL,
             max_tokens=MAX_OUTPUT_TOKENS,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": json.dumps(message, ensure_ascii=False)}],

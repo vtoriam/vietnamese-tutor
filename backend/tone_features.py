@@ -17,6 +17,7 @@ Usage:
 """
 import argparse
 import json
+import os
 import sys
 
 import librosa
@@ -24,6 +25,11 @@ import numpy as np
 import parselmouth
 from scipy.signal import find_peaks
 
+# How phrases are cut into syllables: "energy" (dips in loudness) or "align" (forced alignment to the
+# target text, see align.py; falls back to energy if it fails). Learner and reference must match, so
+# rebuild the reference (build_reference.py + compile_reference.py) after changing this.
+SEGMENTER = os.getenv("SEGMENTER", "energy")
+ALIGN_MIN_CONFIDENCE = 0.3   # below this the aligner wasn't sure where the syllable is -> tone "unclear"
 SR = 16000
 HOP = 160            # 10 ms
 WIN = 320            # 20 ms energy window
@@ -101,7 +107,31 @@ def segment(y):
     return _cut(y, s, e)
 
 
-def segment_syllables(y, n_syll):
+# Aligner boundaries are refined to the nearby dip in loudness: the model "fires" for a letter near
+# the END of its sound, so its word starts run late. Tested on the native speaker's 171 multi-word
+# takes (leave-one-out): false tone flags 4.6 % (energy dips) -> 2.1 % (aligner) -> 1.5 % (snapped).
+SNAP_BEFORE_S = 0.12      # look this far before the aligner's boundary for a dip...
+SNAP_AFTER_S = 0.04       # ...and this far after
+SNAP_NO_DIP_SHIFT_S = 0.04   # no dip: move the boundary this much earlier
+
+
+def snap_to_energy(y, cuts_s):
+    """Move each aligner boundary to the deepest loudness dip near it (mostly before it)."""
+    loge = np.log(_energy(y) + MIN_ENERGY)
+    loge = np.convolve(loge, np.ones(SMOOTH) / SMOOTH, mode="same")
+    frames_per_s = SR / HOP
+    out = []
+    for c in cuts_s:
+        f = c * frames_per_s
+        a = int(max(0, f - SNAP_BEFORE_S * frames_per_s))
+        b = int(min(len(loge) - 1, f + SNAP_AFTER_S * frames_per_s))
+        win = loge[a:b + 1]
+        mins = [i for i in range(1, len(win) - 1) if win[i] <= win[i - 1] and win[i] <= win[i + 1]]
+        out.append((a + min(mins, key=lambda i: win[i])) / frames_per_s if mins else c - SNAP_NO_DIP_SHIFT_S)
+    return out
+
+
+def segment_syllables(y, n_syll, cuts_s=None):
     """Phrase: split the speech region into n_syll syllables.
 
     Boundaries are the n_syll - 1 most prominent dips in smoothed log energy.
@@ -122,6 +152,13 @@ def segment_syllables(y, n_syll):
     ok = (dips >= MIN_SYLL) & (dips <= len(loge) - 1 - MIN_SYLL)
     dips, prom = dips[ok], props["prominences"][ok]
     cuts = sorted((dips[np.argsort(prom)[::-1][:n_syll - 1]] + s).tolist())
+    if cuts_s is not None:
+        # boundaries from forced alignment (seconds) -> energy frames; keep them only if they are
+        # in order, inside the speech and leave room for each syllable
+        aligned = [int(round(c * SR / HOP)) for c in cuts_s]
+        frames = [s, *aligned, e]
+        if len(aligned) == n_syll - 1 and all(b - a >= MIN_SYLL for a, b in zip(frames, frames[1:])):
+            cuts = aligned
     bounds = [s, *cuts, e]
 
     # Fast connected speech may not dip between every syllable. Instead of
@@ -272,10 +309,22 @@ def extract(path, f0_avg, n_syll=1, words=None):
     if words:
         n_syll = len(words)
     y = load(path)
-    out = [features(seg, t0, t1, f0_avg) for seg, t0, t1 in segment_syllables(y, n_syll)]
+    cuts_s, confidence = None, None
+    if SEGMENTER == "align" and words and len(words) > 1:
+        try:
+            from align import align_words
+            aligned = align_words(path, words)
+            cuts_s = snap_to_energy(y, [a["start_s"] for a in aligned[1:]])   # each later word starts a syllable
+            confidence = [a["confidence"] for a in aligned]
+        except Exception as exc:                              # model missing, odd audio, ...
+            print(f"warning: alignment failed ({exc}) - using energy dips", file=sys.stderr)
+    out = [features(seg, t0, t1, f0_avg) for seg, t0, t1 in segment_syllables(y, n_syll, cuts_s)]
     if words:
         for w, f in zip(words, out):
             f["syllable"] = w
+    if confidence:
+        for c, f in zip(confidence, out):
+            f["align_confidence"] = c
     return out
 
 

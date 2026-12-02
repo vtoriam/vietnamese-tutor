@@ -30,7 +30,9 @@ import numpy as np
 import tone_features as tf
 
 HERE = Path(__file__).resolve().parent
-REFERENCE = HERE / "reference" / "reference_final.json"
+# The reference must be cut into syllables the same way as learner recordings (see SEGMENTER):
+# reference/ was built with energy dips, reference_align/ with forced alignment.
+REFERENCE = Path(__file__).resolve().parent / ("reference_align" if tf.SEGMENTER == "align" else "reference") / "reference_final.json"
 
 MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge a syllable
 # Minimum tolerance around the native line. The reference stores max(2 x SD, 1.5 st) from 2-3 takes;
@@ -203,6 +205,8 @@ def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.
         enough = sum(heard) >= need and (any(heard[7:]) or tone not in ("sắc", "ngã"))
         if shifted is None:
             verdict = "not measurable"                # whisper / too little pitch: don't blame learner
+        elif mine.get("align_confidence") is not None and mine["align_confidence"] < tf.ALIGN_MIN_CONFIDENCE:
+            verdict = "not measurable"                # the aligner couldn't place this syllable
         elif not enough:
             # Too little of the syllable was heard (usually the end, where rises and falls happen).
             # Don't pass or fail a tone on half a line: call it unclear and show what was heard.
