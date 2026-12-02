@@ -41,7 +41,6 @@ AUDIO_FILES = {
 # Developer testing only: set SAVE_DEBUG_AUDIO=1 to keep a copy of each recording in vietnam/debug-audio
 # (outside the repo). Leave it unset for participants - their audio must not be kept.
 DEBUG_AUDIO_DIR = (Path(__file__).resolve().parent.parent.parent / "debug-audio") if os.getenv("SAVE_DEBUG_AUDIO") else None
-UNSURE_WORD_CONFIDENCE = 0.6   # PhoWhisper word confidence below this -> feedback says "might"
 NATIVE_PROMPT = re.compile(r"^native_(\d{3})$")
 REFERENCE_CLIPS = Path(os.getenv(
     "REFERENCE_CLIPS_DIR", Path(__file__).resolve().parent.parent.parent / "reference-clips"))
@@ -590,7 +589,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
     try:
         from transcribe import analyse
         from compare import compare, compare_audio_reference
-        from feedback import combine_differences, get_feedback
+        from feedback import apply_recognition_leniency, combine_differences, get_feedback
 
         with attempts_lock:
             attempts[attempt_id]["status"] = "transcribing"
@@ -672,16 +671,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         acoustic_result = plain_english_evidence(acoustic_result)
         differences = combine_differences(target_text, transcript, acoustic_result)
         word_conf = [w["confidence"] for w in asr.get("words", [])]
-        for d in differences:                 # flag words PhoWhisper itself wasn't sure about
-            i = d["word_index"]
-            if d.get("heard") and i < len(word_conf) and word_conf[i] < UNSURE_WORD_CONFIDENCE:
-                d["heard_certainty"] = "unsure"
-            # The app couldn't make the word out (unsure and several parts differ, or nearly
-            # everything differs): don't list guessed mistakes, ask them to say it again.
-            parts = [p for p in d.get("differing_parts", []) if p != "tone" or "acoustic_evidence" not in d]
-            if d.get("heard") and ((d.get("heard_certainty") == "unsure" and len(parts) >= 2) or len(parts) >= 3):
-                d["unclear_word"] = True
-                d.pop("sound_hints", None)
+        differences = apply_recognition_leniency(differences, word_conf)
         llm_result = get_feedback(
             target_text,
             "",
