@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 380,
+      "contour_semitones_10pt": [
+        1.12,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.82,
+        0.87
+      ],
+      "start_st": 1.12,
+      "end_st": 0.87,
+      "min_st": 0.62,
+      "max_st": 1.12,
+      "min_position": 0.08,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 1.51,
+      "mean_hnr_db": 20.31,
+      "syllable": "tôi"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Mệt quá",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 160,
+      "contour_semitones_10pt": [
+        2.12,
+        1.68,
+        1.23,
+        0.96,
+        -0.21,
+        -0.88,
+        -1.29,
+        -1.52,
+        -0.93,
+        -1.13
+      ],
+      "start_st": 2.12,
+      "end_st": -1.13,
+      "min_st": -1.63,
+      "max_st": 2.12,
+      "min_position": 0.75,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.63,
+      "mean_hnr_db": 11.91,
+      "syllable": "mệt"
+    },
+    {
+      "start_s": 0.86,
+      "duration_ms": 320,
+      "contour_semitones_10pt": [
+        -3.63,
+        -3.63,
+        -4.16,
+        -4.38,
+        -4.38,
+        -4.38,
+        -3.79,
+        -1.57,
+        1.23,
+        1.87
+      ],
+      "start_st": -3.63,
+      "end_st": 1.87,
+      "min_st": -4.38,
+      "max_st": 1.87,
+      "min_position": 0.25,
+      "unvoiced_fraction": 0.03,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.06,
+      "mean_hnr_db": 10.96,
+      "syllable": "quá"
+    }
+  ]
+}

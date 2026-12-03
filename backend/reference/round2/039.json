@@ -7,15 +7,15 @@
       "duration_ms": 250,
       "contour_semitones_10pt": [
         2.12,
-        1.49,
-        1.01,
-        0.46,
-        0.21,
-        -0.07,
-        -0.41,
-        -0.82,
+        1.43,
+        0.98,
+        0.37,
+        0.12,
+        -0.1,
+        -0.38,
+        -0.74,
         -0.88,
-        -0.88
+        null
       ],
       "start_st": 2.12,
       "end_st": -0.88,
@@ -24,7 +24,7 @@
       "min_position": 0.8,
       "unvoiced_fraction": 0.15,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": -0.93,
+      "mean_h1_h2_db": -0.94,
       "mean_hnr_db": 12.61,
       "syllable": "mạ"
     }

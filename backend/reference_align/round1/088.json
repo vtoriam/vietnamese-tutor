@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi bị sốt",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 220,
+      "contour_semitones_10pt": [
+        3.87,
+        3.62,
+        3.62,
+        3.62,
+        3.62,
+        3.82,
+        3.21,
+        2.84,
+        2.48,
+        2.62
+      ],
+      "start_st": 3.87,
+      "end_st": 2.62,
+      "min_st": 2.37,
+      "max_st": 3.87,
+      "min_position": 0.91,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 13.35,
+      "mean_hnr_db": 18.95,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.81,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        4.37,
+        3.37,
+        3.12,
+        2.87,
+        2.62,
+        2.62,
+        2.62,
+        2.87,
+        2.87,
+        2.37
+      ],
+      "start_st": 4.37,
+      "end_st": 2.37,
+      "min_st": 2.37,
+      "max_st": 4.37,
+      "min_position": 0.61,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 25.09,
+      "mean_hnr_db": 14.19,
+      "syllable": "bị"
+    },
+    {
+      "start_s": 1.09,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        4.87,
+        4.62,
+        4.62,
+        4.87,
+        5.62,
+        6.12,
+        6.37,
+        7.87,
+        8.87,
+        9.87
+      ],
+      "start_st": 4.87,
+      "end_st": 9.87,
+      "min_st": 4.62,
+      "max_st": 10.12,
+      "min_position": 0.06,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.4,
+      "mean_hnr_db": 11.1,
+      "syllable": "sốt"
+    }
+  ]
+}

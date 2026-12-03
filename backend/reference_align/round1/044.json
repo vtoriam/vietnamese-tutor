@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "tã",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 350,
+      "contour_semitones_10pt": [
+        2.62,
+        1.4,
+        0.68,
+        -0.21,
+        0.76,
+        1.48,
+        3.04,
+        5.48,
+        6.68,
+        8.12
+      ],
+      "start_st": 2.62,
+      "end_st": 8.12,
+      "min_st": -0.38,
+      "max_st": 8.12,
+      "min_position": 0.31,
+      "unvoiced_fraction": 0.11,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 8.25,
+      "mean_hnr_db": 9.45,
+      "syllable": "tã"
+    }
+  ]
+}

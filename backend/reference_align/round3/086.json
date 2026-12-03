@@ -1,0 +1,110 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi bị đau đầu",
+  "syllables": [
+    {
+      "start_s": 0.62,
+      "duration_ms": 240,
+      "contour_semitones_10pt": [
+        3.87,
+        3.62,
+        3.87,
+        3.87,
+        4.12,
+        4.12,
+        4.12,
+        3.46,
+        3.04,
+        2.87
+      ],
+      "start_st": 3.87,
+      "end_st": 2.87,
+      "min_st": 2.87,
+      "max_st": 4.12,
+      "min_position": 0.92,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.06,
+      "mean_hnr_db": 23.37,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.84,
+      "duration_ms": 130,
+      "contour_semitones_10pt": [
+        4.12,
+        3.76,
+        3.4,
+        3.29,
+        3.12,
+        3.07,
+        2.87,
+        2.84,
+        2.48,
+        2.12
+      ],
+      "start_st": 4.12,
+      "end_st": 2.12,
+      "min_st": 2.12,
+      "max_st": 4.12,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 30.87,
+      "mean_hnr_db": 22.66,
+      "syllable": "bị"
+    },
+    {
+      "start_s": 1.08,
+      "duration_ms": 310,
+      "contour_semitones_10pt": [
+        2.87,
+        1.76,
+        1.62,
+        1.96,
+        2.37,
+        2.57,
+        2.37,
+        1.09,
+        0.73,
+        -0.38
+      ],
+      "start_st": 2.87,
+      "end_st": -0.38,
+      "min_st": -0.38,
+      "max_st": 2.87,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 20.56,
+      "mean_hnr_db": 17.37,
+      "syllable": "đau"
+    },
+    {
+      "start_s": 1.37,
+      "duration_ms": 230,
+      "contour_semitones_10pt": [
+        -0.88,
+        -1.13,
+        -1.63,
+        -2.04,
+        -2.63,
+        -2.88,
+        -3.21,
+        -3.38,
+        -3.88,
+        -3.88
+      ],
+      "start_st": -0.88,
+      "end_st": -3.88,
+      "min_st": -3.88,
+      "max_st": -0.88,
+      "min_position": 0.87,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.02,
+      "mean_hnr_db": 14.68,
+      "syllable": "đầu"
+    }
+  ]
+}

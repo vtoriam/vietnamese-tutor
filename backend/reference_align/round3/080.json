@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Xe máy",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 400,
+      "contour_semitones_10pt": [
+        2.87,
+        2.87,
+        2.87,
+        2.79,
+        2.37,
+        1.82,
+        0.37,
+        -3.18,
+        -4.27,
+        -4.38
+      ],
+      "start_st": 2.87,
+      "end_st": -4.38,
+      "min_st": -4.38,
+      "max_st": 2.87,
+      "min_position": 0.9,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 25.84,
+      "mean_hnr_db": 20.09,
+      "syllable": "xe"
+    },
+    {
+      "start_s": 0.98,
+      "duration_ms": 200,
+      "contour_semitones_10pt": [
+        -4.38,
+        -4.43,
+        -4.63,
+        -4.21,
+        -2.96,
+        -1.99,
+        1.21,
+        2.26,
+        2.37,
+        2.87
+      ],
+      "start_st": -4.38,
+      "end_st": 2.87,
+      "min_st": -4.63,
+      "max_st": 2.87,
+      "min_position": 0.15,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 14.05,
+      "mean_hnr_db": 9.65,
+      "syllable": "máy"
+    }
+  ]
+}

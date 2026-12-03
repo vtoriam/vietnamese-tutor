@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Không có gì",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 220,
+      "contour_semitones_10pt": [
+        2.87,
+        2.62,
+        2.62,
+        2.37,
+        2.12,
+        2.12,
+        2.12,
+        1.87,
+        1.87,
+        1.37
+      ],
+      "start_st": 2.87,
+      "end_st": 1.37,
+      "min_st": 1.37,
+      "max_st": 2.87,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 27.11,
+      "mean_hnr_db": 22.71,
+      "syllable": "không"
+    },
+    {
+      "start_s": 0.83,
+      "duration_ms": 210,
+      "contour_semitones_10pt": [
+        null,
+        -1.71,
+        -2.46,
+        -3.38,
+        -4.21,
+        -4.63,
+        -4.88,
+        -4.63,
+        -4.46,
+        -4.13
+      ],
+      "start_st": -1.63,
+      "end_st": -4.13,
+      "min_st": -4.88,
+      "max_st": -1.63,
+      "min_position": 0.62,
+      "unvoiced_fraction": 0.09,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.34,
+      "mean_hnr_db": 6.57,
+      "syllable": "có"
+    },
+    {
+      "start_s": 1.13,
+      "duration_ms": 260,
+      "contour_semitones_10pt": [
+        -0.13,
+        -0.88,
+        -1.32,
+        -1.79,
+        -2.27,
+        -2.99,
+        -3.71,
+        -4.63,
+        -4.88,
+        -4.88
+      ],
+      "start_st": -0.13,
+      "end_st": -4.88,
+      "min_st": -4.88,
+      "max_st": -0.13,
+      "min_position": 0.85,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 4.97,
+      "mean_hnr_db": 12.22,
+      "syllable": "gì"
+    }
+  ]
+}

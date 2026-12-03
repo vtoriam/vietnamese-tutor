@@ -1,14 +1,23 @@
+round1/001.wav: warning: phrase aligner not used (model missing or reference_align/ out of date) - using energy dips
+006: round2: 'biệt' has pitch at only 4/10 points
 012: round2: 'tên' lasts 50 ms (bad cut?)
+013: round2: 'gặp' has pitch at only 0/10 points
+013: round3: 'gặp' has pitch at only 0/10 points
 026: round2: phrase lasts 170 ms vs 340 ms in the other rounds (wrong clip?)
 027: round2: 'nhỏ' lasts 1120 ms (bad cut?)
 027: round2: phrase lasts 1120 ms vs 510 ms in the other rounds (wrong clip?)
 027: round3: phrase lasts 250 ms vs 510 ms in the other rounds (wrong clip?)
+028: round3: 'bảy' has pitch at only 0/10 points
 028: round2: phrase lasts 150 ms vs 350 ms in the other rounds (wrong clip?)
 049: round1: phrase lasts 410 ms vs 210 ms in the other rounds (wrong clip?)
-061: rounds disagree on 'sữa' (contour SD up to 4.4 st)
-061: rounds disagree on 'đá' (contour SD up to 3.0 st)
-062: rounds disagree on 'đá' (contour SD up to 3.1 st)
-072: rounds disagree on 'mua' (contour SD up to 3.3 st)
+061: rounds disagree on 'sữa' (contour SD up to 4.3 st)
+061: rounds disagree on 'đá' (contour SD up to 3.1 st)
+062: rounds disagree on 'đá' (contour SD up to 3.2 st)
+063: rounds disagree on 'một' (contour SD up to 3.1 st)
+064: round3: 'đá' has pitch at only 2/10 points
+069: round2: 'em' has pitch at only 4/10 points
+072: rounds disagree on 'mua' (contour SD up to 3.4 st)
 073: round2: 'bằng' has pitch at only 0/10 points
 073: round2: 'được' lasts 50 ms (bad cut?)
+088: round3: 'tôi' has pitch at only 4/10 points
 100: round2: 'quá' has pitch at only 0/10 points

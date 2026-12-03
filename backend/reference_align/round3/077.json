@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Rẽ phải",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        2.37,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        3.37,
+        3.87,
+        4.12,
+        4.62,
+        4.62
+      ],
+      "start_st": 2.37,
+      "end_st": 4.62,
+      "min_st": 2.12,
+      "max_st": 4.62,
+      "min_position": 0.06,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 10.02,
+      "mean_hnr_db": 16.48,
+      "syllable": "rẽ"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 230,
+      "contour_semitones_10pt": [
+        3.12,
+        2.62,
+        2.34,
+        1.71,
+        0.04,
+        -1.82,
+        -2.46,
+        -3.57,
+        -4.38,
+        -4.63
+      ],
+      "start_st": 3.12,
+      "end_st": -4.63,
+      "min_st": -4.63,
+      "max_st": 3.12,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 20.32,
+      "mean_hnr_db": 11.08,
+      "syllable": "phải"
+    }
+  ]
+}

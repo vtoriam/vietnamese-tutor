@@ -1,0 +1,110 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bạn có rảnh không?",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 200,
+      "contour_semitones_10pt": [
+        2.37,
+        2.18,
+        1.76,
+        1.62,
+        1.4,
+        1.37,
+        1.37,
+        1.23,
+        0.93,
+        1.37
+      ],
+      "start_st": 2.37,
+      "end_st": 1.37,
+      "min_st": 0.87,
+      "max_st": 2.37,
+      "min_position": 0.9,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 22.24,
+      "mean_hnr_db": 12.74,
+      "syllable": "bạn"
+    },
+    {
+      "start_s": 0.84,
+      "duration_ms": 280,
+      "contour_semitones_10pt": [
+        null,
+        null,
+        null,
+        -1.96,
+        -2.38,
+        -3.02,
+        -3.88,
+        -4.13,
+        -4.13,
+        -4.38
+      ],
+      "start_st": -1.88,
+      "end_st": -4.38,
+      "min_st": -4.38,
+      "max_st": -1.88,
+      "min_position": 0.93,
+      "unvoiced_fraction": 0.31,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 10.07,
+      "mean_hnr_db": 7.86,
+      "syllable": "có"
+    },
+    {
+      "start_s": 1.19,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        1.87,
+        1.12,
+        0.87,
+        0.87,
+        0.37,
+        -0.38,
+        -1.63,
+        -2.38,
+        -2.38,
+        -1.63
+      ],
+      "start_st": 1.87,
+      "end_st": -1.63,
+      "min_st": -2.63,
+      "max_st": 1.87,
+      "min_position": 0.83,
+      "unvoiced_fraction": 0.05,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.32,
+      "mean_hnr_db": 11.52,
+      "syllable": "rảnh"
+    },
+    {
+      "start_s": 1.49,
+      "duration_ms": 300,
+      "contour_semitones_10pt": [
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38,
+        -1.38
+      ],
+      "start_st": -1.38,
+      "end_st": -1.38,
+      "min_st": -1.63,
+      "max_st": -1.38,
+      "min_position": 0.27,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 9.91,
+      "mean_hnr_db": 15.92,
+      "syllable": "không"
+    }
+  ]
+}

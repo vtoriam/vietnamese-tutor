@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi bị ốm",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 270,
+      "contour_semitones_10pt": [
+        3.12,
+        3.12,
+        2.87,
+        2.87,
+        2.87,
+        2.87,
+        2.87,
+        2.62,
+        2.37,
+        2.37
+      ],
+      "start_st": 3.12,
+      "end_st": 2.37,
+      "min_st": 2.37,
+      "max_st": 3.12,
+      "min_position": 0.85,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 14.18,
+      "mean_hnr_db": 22.54,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.85,
+      "duration_ms": 160,
+      "contour_semitones_10pt": [
+        3.12,
+        2.71,
+        2.48,
+        2.29,
+        2.12,
+        1.9,
+        1.71,
+        1.37,
+        1.43,
+        1.62
+      ],
+      "start_st": 3.12,
+      "end_st": 1.62,
+      "min_st": 1.37,
+      "max_st": 3.12,
+      "min_position": 0.75,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 28.94,
+      "mean_hnr_db": 18.54,
+      "syllable": "bị"
+    },
+    {
+      "start_s": 1.07,
+      "duration_ms": 380,
+      "contour_semitones_10pt": [
+        -1.88,
+        -2.13,
+        -2.74,
+        -3.79,
+        -3.88,
+        -3.85,
+        -2.13,
+        1.4,
+        2.37,
+        3.12
+      ],
+      "start_st": -1.88,
+      "end_st": 3.12,
+      "min_st": -3.88,
+      "max_st": 3.62,
+      "min_position": 0.34,
+      "unvoiced_fraction": 0.05,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 9.81,
+      "mean_hnr_db": 14.95,
+      "syllable": "ốm"
+    }
+  ]
+}

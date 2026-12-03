@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Hôm nay",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 370,
+      "contour_semitones_10pt": [
+        2.87,
+        2.62,
+        2.57,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12
+      ],
+      "start_st": 2.87,
+      "end_st": 2.12,
+      "min_st": 1.87,
+      "max_st": 2.87,
+      "min_position": 0.41,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 22.01,
+      "mean_hnr_db": 28.71,
+      "syllable": "hôm"
+    },
+    {
+      "start_s": 0.96,
+      "duration_ms": 290,
+      "contour_semitones_10pt": [
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        1.87,
+        1.87,
+        1.87,
+        1.62
+      ],
+      "start_st": 2.12,
+      "end_st": 1.62,
+      "min_st": 1.62,
+      "max_st": 2.37,
+      "min_position": 0.97,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 20.82,
+      "mean_hnr_db": 27.5,
+      "syllable": "nay"
+    }
+  ]
+}

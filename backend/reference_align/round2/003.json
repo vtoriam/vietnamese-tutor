@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Cảm ơn",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 220,
+      "contour_semitones_10pt": [
+        2.62,
+        1.4,
+        0.9,
+        -0.04,
+        -1.07,
+        -2.18,
+        -2.79,
+        -3.63,
+        null,
+        null
+      ],
+      "start_st": 2.62,
+      "end_st": -3.63,
+      "min_st": -3.63,
+      "max_st": 2.62,
+      "min_position": 0.77,
+      "unvoiced_fraction": 0.22,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 10.36,
+      "mean_hnr_db": 9.05,
+      "syllable": "cảm"
+    },
+    {
+      "start_s": 0.86,
+      "duration_ms": 310,
+      "contour_semitones_10pt": [
+        -0.63,
+        0.48,
+        1.57,
+        1.96,
+        2.12,
+        2.43,
+        2.79,
+        2.9,
+        3.12,
+        3.37
+      ],
+      "start_st": -0.63,
+      "end_st": 3.37,
+      "min_st": -0.63,
+      "max_st": 3.37,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.05,
+      "mean_hnr_db": 22.43,
+      "syllable": "ơn"
+    }
+  ]
+}

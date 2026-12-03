@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Sân bay",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 310,
+      "contour_semitones_10pt": [
+        3.12,
+        2.37,
+        2.15,
+        1.96,
+        2.12,
+        2.37,
+        2.21,
+        2.12,
+        2.12,
+        1.87
+      ],
+      "start_st": 3.12,
+      "end_st": 1.87,
+      "min_st": 1.87,
+      "max_st": 3.12,
+      "min_position": 0.29,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 22.18,
+      "mean_hnr_db": 23.15,
+      "syllable": "sân"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 260,
+      "contour_semitones_10pt": [
+        1.87,
+        1.87,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        1.87
+      ],
+      "start_st": 1.87,
+      "end_st": 1.87,
+      "min_st": 1.87,
+      "max_st": 2.12,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 19.67,
+      "mean_hnr_db": 25.28,
+      "syllable": "bay"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Cứu tôi với!",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 230,
+      "contour_semitones_10pt": [
+        2.12,
+        1.23,
+        0.59,
+        -0.29,
+        -0.38,
+        0.01,
+        1.54,
+        2.12,
+        2.62,
+        3.12
+      ],
+      "start_st": 2.12,
+      "end_st": 3.12,
+      "min_st": -0.38,
+      "max_st": 3.12,
+      "min_position": 0.35,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 17.68,
+      "mean_hnr_db": 15.03,
+      "syllable": "cứu"
+    },
+    {
+      "start_s": 0.85,
+      "duration_ms": 280,
+      "contour_semitones_10pt": [
+        6.62,
+        5.09,
+        4.57,
+        4.12,
+        4.37,
+        4.62,
+        4.21,
+        3.23,
+        2.37,
+        1.12
+      ],
+      "start_st": 6.62,
+      "end_st": 1.12,
+      "min_st": 1.12,
+      "max_st": 6.62,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 16.99,
+      "mean_hnr_db": 15.6,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 1.11,
+      "duration_ms": 340,
+      "contour_semitones_10pt": [
+        0.62,
+        -1.27,
+        -1.88,
+        -2.71,
+        -3.13,
+        -2.66,
+        -1.71,
+        0.4,
+        2.43,
+        3.62
+      ],
+      "start_st": 0.62,
+      "end_st": 3.62,
+      "min_st": -3.13,
+      "max_st": 3.62,
+      "min_position": 0.44,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 3.79,
+      "mean_hnr_db": 15.68,
+      "syllable": "với"
+    }
+  ]
+}

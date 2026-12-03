@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tạm biệt",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 140,
+      "contour_semitones_10pt": [
+        3.62,
+        3.37,
+        3.12,
+        2.96,
+        2.82,
+        2.43,
+        2.29,
+        1.9,
+        1.15,
+        1.62
+      ],
+      "start_st": 3.62,
+      "end_st": 1.62,
+      "min_st": 0.87,
+      "max_st": 3.62,
+      "min_position": 0.93,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 20.16,
+      "mean_hnr_db": 16.77,
+      "syllable": "tạm"
+    },
+    {
+      "start_s": 0.77,
+      "duration_ms": 260,
+      "contour_semitones_10pt": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        -1.63,
+        -2.21,
+        -2.68,
+        -3.13,
+        null
+      ],
+      "start_st": -1.63,
+      "end_st": -3.13,
+      "min_st": -3.13,
+      "max_st": -1.63,
+      "min_position": 0.85,
+      "unvoiced_fraction": 0.67,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 8.64,
+      "mean_hnr_db": 9.27,
+      "syllable": "biệt"
+    }
+  ]
+}

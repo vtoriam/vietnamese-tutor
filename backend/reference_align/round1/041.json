@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "tá",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 410,
+      "contour_semitones_10pt": [
+        -0.88,
+        -2.27,
+        -3.41,
+        -3.71,
+        -3.38,
+        -2.93,
+        -1.54,
+        1.59,
+        3.21,
+        5.12
+      ],
+      "start_st": -0.88,
+      "end_st": 5.12,
+      "min_st": -3.88,
+      "max_st": 5.62,
+      "min_position": 0.29,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 9.91,
+      "mean_hnr_db": 12.63,
+      "syllable": "tá"
+    }
+  ]
+}

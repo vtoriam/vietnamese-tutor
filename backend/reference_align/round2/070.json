@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bao nhiêu tiền?",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 110,
+      "contour_semitones_10pt": [
+        1.62,
+        1.07,
+        0.76,
+        0.46,
+        0.37,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ],
+      "start_st": 1.62,
+      "end_st": 0.12,
+      "min_st": 0.12,
+      "max_st": 1.62,
+      "min_position": 0.55,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 6.4,
+      "mean_hnr_db": 11.23,
+      "syllable": "bao"
+    },
+    {
+      "start_s": 0.7,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        0.37,
+        0.79,
+        1.12,
+        1.12,
+        1.12,
+        1.21,
+        1.37,
+        1.37,
+        1.37,
+        1.62
+      ],
+      "start_st": 0.37,
+      "end_st": 1.62,
+      "min_st": 0.37,
+      "max_st": 1.62,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 17.36,
+      "mean_hnr_db": 21.22,
+      "syllable": "nhiêu"
+    },
+    {
+      "start_s": 1.11,
+      "duration_ms": 210,
+      "contour_semitones_10pt": [
+        0.87,
+        -0.71,
+        -1.46,
+        -2.13,
+        -2.38,
+        -2.63,
+        -2.63,
+        -3.21,
+        -3.38,
+        -3.88
+      ],
+      "start_st": 0.87,
+      "end_st": -3.88,
+      "min_st": -3.88,
+      "max_st": 0.87,
+      "min_position": 0.95,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 3.55,
+      "mean_hnr_db": 12.29,
+      "syllable": "tiền"
+    }
+  ]
+}

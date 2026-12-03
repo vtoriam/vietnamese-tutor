@@ -1,0 +1,84 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bún bò Huế",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 150,
+      "contour_semitones_10pt": [
+        -1.38,
+        -2.04,
+        -2.38,
+        -2.63,
+        -2.88,
+        -3.21,
+        -3.38,
+        -3.46,
+        -3.63,
+        -3.38
+      ],
+      "start_st": -1.38,
+      "end_st": -3.38,
+      "min_st": -3.63,
+      "max_st": -1.38,
+      "min_position": 0.73,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.75,
+      "mean_hnr_db": 12.36,
+      "syllable": "bún"
+    },
+    {
+      "start_s": 0.73,
+      "duration_ms": 370,
+      "contour_semitones_10pt": [
+        -3.38,
+        -2.6,
+        -1.57,
+        1.12,
+        1.26,
+        0.62,
+        -0.71,
+        -1.63,
+        -2.6,
+        -3.38
+      ],
+      "start_st": -3.38,
+      "end_st": -3.38,
+      "min_st": -3.38,
+      "max_st": 1.62,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.94,
+      "mean_hnr_db": 12.93,
+      "syllable": "bò"
+    },
+    {
+      "start_s": 1.17,
+      "duration_ms": 380,
+      "contour_semitones_10pt": [
+        -3.38,
+        -3.32,
+        -3.38,
+        -3.54,
+        -3.88,
+        -3.35,
+        -2.21,
+        -0.71,
+        2.32,
+        3.12
+      ],
+      "start_st": -3.38,
+      "end_st": 3.12,
+      "min_st": -3.88,
+      "max_st": 3.12,
+      "min_position": 0.39,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.05,
+      "mean_hnr_db": 12.85,
+      "syllable": "huế"
+    }
+  ]
+}

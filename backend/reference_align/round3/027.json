@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Nhỏ",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 250,
+      "contour_semitones_10pt": [
+        1.87,
+        1.37,
+        0.98,
+        0.29,
+        -0.41,
+        -1.1,
+        -1.96,
+        -2.85,
+        -3.93,
+        -4.63
+      ],
+      "start_st": 1.87,
+      "end_st": -4.63,
+      "min_st": -4.63,
+      "max_st": 1.87,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 9.21,
+      "mean_hnr_db": 14.06,
+      "syllable": "nhỏ"
+    }
+  ]
+}

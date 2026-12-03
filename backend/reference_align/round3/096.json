@@ -1,0 +1,58 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Tôi thích",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 190,
+      "contour_semitones_10pt": [
+        2.62,
+        2.34,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.12,
+        2.37
+      ],
+      "start_st": 2.62,
+      "end_st": 2.37,
+      "min_st": 2.12,
+      "max_st": 2.62,
+      "min_position": 0.16,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 20.32,
+      "mean_hnr_db": 25.18,
+      "syllable": "tôi"
+    },
+    {
+      "start_s": 0.89,
+      "duration_ms": 80,
+      "contour_semitones_10pt": [
+        5.87,
+        6.09,
+        6.32,
+        6.54,
+        6.62,
+        6.62,
+        6.71,
+        6.93,
+        7.12,
+        7.12
+      ],
+      "start_st": 5.87,
+      "end_st": 7.12,
+      "min_st": 5.87,
+      "max_st": 7.12,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 11.58,
+      "mean_hnr_db": 14.11,
+      "syllable": "thích"
+    }
+  ]
+}

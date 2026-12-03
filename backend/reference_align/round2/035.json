@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "má",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 440,
+      "contour_semitones_10pt": [
+        -0.63,
+        -1.66,
+        -2.38,
+        -3.38,
+        -3.88,
+        -3.88,
+        -3.29,
+        -1.77,
+        2.62,
+        3.87
+      ],
+      "start_st": -0.63,
+      "end_st": 3.87,
+      "min_st": -4.13,
+      "max_st": 3.87,
+      "min_position": 0.48,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 14.3,
+      "mean_hnr_db": 12.88,
+      "syllable": "má"
+    }
+  ]
+}

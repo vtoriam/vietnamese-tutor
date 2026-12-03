@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Hỏi",
+  "syllables": [
+    {
+      "start_s": 0.64,
+      "duration_ms": 170,
+      "contour_semitones_10pt": [
+        1.62,
+        1.15,
+        0.87,
+        0.46,
+        0.23,
+        -0.24,
+        -0.96,
+        -1.74,
+        -2.41,
+        -2.88
+      ],
+      "start_st": 1.62,
+      "end_st": -2.88,
+      "min_st": -2.88,
+      "max_st": 1.62,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 2.89,
+      "mean_hnr_db": 9.52,
+      "syllable": "hỏi"
+    }
+  ]
+}
