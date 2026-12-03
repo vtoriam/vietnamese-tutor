@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { LlmModel } from "@/api/client";
 import type { ListId, PracticeList } from "@/data/lists";
 import { unitPluralLabel, type Unit } from "@/lib/unitLabel";
+import { RAW_AUDIO } from "@/hooks/useRecorder";
 
 type StartScreenProps = {
   onBegin: () => Promise<void>;
@@ -32,7 +33,7 @@ export function StartScreen({ onBegin, isStarting, startError, unit, lists, sele
   const checkMicrophone = async () => {
     setMicTesting(true);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: RAW_AUDIO });
       await new Promise((resolve) => window.setTimeout(resolve, 2_000));
       stream.getTracks().forEach((track) => track.stop());
       setMicStatus("Mic works");

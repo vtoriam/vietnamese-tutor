@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_RECORDING_DURATION_MS, MIN_RECORDING_DURATION_MS } from "@/lib/recording";
 
+// Ask the browser for the microphone signal as it is. Chrome's default noise suppression,
+// echo cancellation and automatic volume control can bend pitch and cut quiet word endings
+// (where hỏi, ngã and nặng show), which the tone check would then judge.
+export const RAW_AUDIO: MediaTrackConstraints = {
+  echoCancellation: false,
+  noiseSuppression: false,
+  autoGainControl: false,
+  channelCount: 1,
+};
+
 export type RecorderStatus = "idle" | "recording" | "recorded" | "submitting" | "error";
 export type RecorderError = "mic_blocked" | "too_short" | "unsupported";
 
@@ -106,7 +116,7 @@ export function useRecorder(): UseRecorderResult {
     chunksRef.current = [];
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: RAW_AUDIO });
       const recorder = new MediaRecorder(stream, { mimeType });
       streamRef.current = stream;
       recorderRef.current = recorder;
