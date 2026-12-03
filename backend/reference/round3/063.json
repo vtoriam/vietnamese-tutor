@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 23.59,
       "mean_hnr_db": 22.3,
-      "syllable": "cho",
-      "align_confidence": 0.955
+      "syllable": "cho"
     },
     {
       "start_s": 0.84,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 27.88,
       "mean_hnr_db": 23.67,
-      "syllable": "tôi",
-      "align_confidence": 0.899
+      "syllable": "tôi"
     },
     {
       "start_s": 1.07,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 8.35,
       "mean_hnr_db": 9.16,
-      "syllable": "một",
-      "align_confidence": 0.995
+      "syllable": "một"
     },
     {
       "start_s": 1.29,
@@ -107,8 +104,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 11.92,
       "mean_hnr_db": 10.04,
-      "syllable": "bát",
-      "align_confidence": 0.879
+      "syllable": "bát"
     },
     {
       "start_s": 1.6,
@@ -134,8 +130,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 4.13,
       "mean_hnr_db": 8.34,
-      "syllable": "phở",
-      "align_confidence": 0.637
+      "syllable": "phở"
     }
   ]
 }

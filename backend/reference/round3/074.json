@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 8.86,
       "mean_hnr_db": 11.16,
-      "syllable": "ở",
-      "align_confidence": 0.992
+      "syllable": "ở"
     },
     {
       "start_s": 0.85,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.0,
       "mean_hnr_db": 20.54,
-      "syllable": "đâu",
-      "align_confidence": 0.984
+      "syllable": "đâu"
     }
   ]
 }

@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 8.45,
       "mean_hnr_db": 9.81,
-      "syllable": "rẽ",
-      "align_confidence": 0.045
+      "syllable": "rẽ"
     },
     {
       "start_s": 0.9,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 9.11,
       "mean_hnr_db": 6.04,
-      "syllable": "phải",
-      "align_confidence": 0.504
+      "syllable": "phải"
     }
   ]
 }

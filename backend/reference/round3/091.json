@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 9.33,
       "mean_hnr_db": 10.63,
-      "syllable": "gọi",
-      "align_confidence": 0.079
+      "syllable": "gọi"
     },
     {
       "start_s": 0.89,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": -5.29,
       "mean_hnr_db": 16.36,
-      "syllable": "cấp",
-      "align_confidence": 0.996
+      "syllable": "cấp"
     },
     {
       "start_s": 1.13,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.52,
       "mean_hnr_db": 14.48,
-      "syllable": "cứu",
-      "align_confidence": 0.856
+      "syllable": "cứu"
     }
   ]
 }

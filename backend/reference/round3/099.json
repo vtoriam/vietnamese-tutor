@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 11.28,
       "mean_hnr_db": 14.51,
-      "syllable": "chờ",
-      "align_confidence": 0.419
+      "syllable": "chờ"
     },
     {
       "start_s": 0.78,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 17.68,
       "mean_hnr_db": 18.96,
-      "syllable": "một",
-      "align_confidence": 0.998
+      "syllable": "một"
     },
     {
       "start_s": 1.06,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 15.38,
       "mean_hnr_db": 14.62,
-      "syllable": "chút",
-      "align_confidence": 0.998
+      "syllable": "chút"
     }
   ]
 }

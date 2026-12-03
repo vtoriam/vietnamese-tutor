@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 23.52,
       "mean_hnr_db": 13.08,
-      "syllable": "ít",
-      "align_confidence": 0.991
+      "syllable": "ít"
     },
     {
       "start_s": 0.85,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 17.88,
       "mean_hnr_db": 21.31,
-      "syllable": "cay",
-      "align_confidence": 0.6
+      "syllable": "cay"
     },
     {
       "start_s": 1.2,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.69,
       "mean_hnr_db": 21.99,
-      "syllable": "thôi",
-      "align_confidence": 0.961
+      "syllable": "thôi"
     }
   ]
 }

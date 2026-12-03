@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.71,
       "mean_hnr_db": 13.11,
-      "syllable": "tạm",
-      "align_confidence": 0.845
+      "syllable": "tạm"
     },
     {
       "start_s": 0.81,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 7.25,
       "mean_hnr_db": 10.6,
-      "syllable": "biệt",
-      "align_confidence": 0.811
+      "syllable": "biệt"
     }
   ]
 }

@@ -79,7 +79,8 @@ Set these when starting the API, e.g. `LLM_MODEL=claude-haiku-5-5 uvicorn api:ap
 | Setting | Default | What it does |
 |---|---|---|
 | `LLM_MODEL` | `claude-sonnet-5-5` | Model that writes phrase feedback (`claude-haiku-5-5` is fastest). Single-word tone drills don't use the LLM. |
-| `SEGMENTER` | `auto` | How phrases are cut into syllables. `auto` uses the forced aligner only if its model is downloaded (`python3 download_aligner.py`) **and** `reference_align/` was built with the same method; otherwise energy dips. `align` forces it (for building), `energy` never uses it. |
+| `SEGMENTER` | `auto` | How phrases are cut into syllables. `auto` uses the forced aligner only if its model is downloaded (`python3 download_aligner.py`) **and** `reference_align/` was built with the same method; otherwise energy dips. `align` forces it, `energy` never uses it. The reference builders ignore this: the output folder decides (`reference_align/` = aligner, `reference/` = energy dips). With the aligner, tones are measured from just before the vowel when the syllable starts with a voiced consonant (b, đ, l, m, n...), so the consonant's own pitch isn't judged as tone. |
+| `ASR_DEVICE` | `auto` | Where PhoWhisper runs: NVIDIA GPU, else the Mac GPU (Apple Silicon), else CPU. If the GPU fails it switches to the CPU by itself. `cpu` forces the CPU. The backend prints which one it uses at start-up and in each attempt's timings. |
 | `NATIVE_AUDIO_PLAYBACK` | off | Lets learners hear the native reference speaker's recordings. **Leave off** unless that speaker has agreed in writing: their consent covers analysis and listening by the research team only. The pitch check works without it. |
 | `SAVE_DEBUG_AUDIO` | off | Developer testing only: keeps a copy of each recording in `vietnam/debug-audio/`. Never on for participants. |
 
@@ -91,8 +92,10 @@ Each attempt prints its timings (transcribe / pitch / feedback / total) in the b
 **Rebuild the reference after changing how audio is cut or pitch-tracked** (both take a few minutes):
 
 ```bash
+source .venv/bin/activate          # the aligner needs the venv's torch/transformers
 python3 build_reference.py && python3 compile_reference.py                       # energy reference/
-SEGMENTER=align python3 build_reference.py --out reference_align && \
-SEGMENTER=align python3 compile_reference.py --ref reference_align                # aligned reference_align/
+python3 build_reference.py --out reference_align && \
+python3 compile_reference.py --ref reference_align                                # aligned reference_align/
+python3 loo_eval.py reference_align   # native false-flag rate (leave-one-out), to compare settings
 ```
 

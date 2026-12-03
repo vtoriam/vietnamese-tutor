@@ -112,7 +112,7 @@ def main():
     # A reference built for the aligner must really be cut by the aligner. If its model or
     # libraries can't load, stop here instead of quietly falling back to energy dips and
     # writing a reference that claims to be aligned.
-    if tf.segmenter_in_use() == "align":
+    if tf.segmenter_for_reference(a.out) == "align":
         try:
             from align import warm_up
             warm_up()

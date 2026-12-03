@@ -16,8 +16,11 @@ Needs: pip install transformers torch librosa
 import argparse
 import json
 import math
+import os
+import sys
 from functools import lru_cache
 
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")   # ops the Mac GPU lacks run on the CPU
 import librosa
 import torch
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
@@ -28,10 +31,28 @@ MAX_NEW_TOKENS = 64      # plenty for 5 s of Vietnamese; caps runaway generation
 LOW_CONFIDENCE = 0.6      # token probability below this is marked "low"
 
 
-@lru_cache(maxsize=2)
-def _load(model_id):
-    """Load once and reuse. Loading is slow, so never do it per request."""
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+# Where PhoWhisper runs: "auto" (default) = NVIDIA GPU, else the Mac GPU (Apple Silicon), else CPU.
+# Set ASR_DEVICE=cpu to force the CPU. If the GPU fails on a recording, that recording is redone on
+# the CPU and the CPU is used from then on, so a GPU problem never breaks an attempt.
+ASR_DEVICE = os.getenv("ASR_DEVICE", "auto")
+_FALLEN_BACK = False
+
+
+def _pick_device():
+    if _FALLEN_BACK or ASR_DEVICE == "cpu":
+        return "cpu"
+    if ASR_DEVICE != "auto":
+        return ASR_DEVICE
+    if torch.cuda.is_available():
+        return "cuda"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+@lru_cache(maxsize=4)
+def _load(model_id, device):
+    """Load once per device and reuse. Loading is slow, so never do it per request."""
     processor = AutoProcessor.from_pretrained(model_id)
     model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id).to(device).eval()
     return processor, model, device
@@ -39,7 +60,25 @@ def _load(model_id):
 
 def analyse(audio_path, model_id=DEFAULT_MODEL):
     """Return a dict: text, tokens (each with confidence), mean_confidence, min_confidence."""
-    processor, model, device = _load(model_id)
+    global _FALLEN_BACK
+    device = _pick_device()
+    try:
+        return _analyse(audio_path, model_id, device)
+    except Exception as exc:
+        if device == "cpu":
+            raise
+        print(f"warning: PhoWhisper failed on {device} ({exc}) - using the CPU from now on", file=sys.stderr)
+        _FALLEN_BACK = True
+        return _analyse(audio_path, model_id, "cpu")
+
+
+def asr_device():
+    """The device PhoWhisper is using now (for the timing log)."""
+    return _pick_device()
+
+
+def _analyse(audio_path, model_id, device):
+    processor, model, device = _load(model_id, device)
     speech, _ = librosa.load(audio_path, sr=SAMPLE_RATE, mono=True)
 
     inputs = processor(speech, sampling_rate=SAMPLE_RATE, return_tensors="pt").to(device)
@@ -92,6 +131,18 @@ def analyse(audio_path, model_id=DEFAULT_MODEL):
         "mean_confidence": round(sum(probs) / len(probs), 3) if probs else None,
         "min_confidence": min(probs) if probs else None,
     }
+
+
+def warm_up(model_id=DEFAULT_MODEL):
+    """Load the model and run it once on 1 s of silence (server start-up), so the first learner
+    recording isn't slow. A GPU that fails here is swapped for the CPU before anyone records."""
+    import tempfile
+    import numpy as np
+    import soundfile as sf
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        sf.write(f.name, np.zeros(SAMPLE_RATE, dtype=np.float32), SAMPLE_RATE)
+        analyse(f.name, model_id)
+    return _pick_device()
 
 
 def transcribe(audio_path, model_id=DEFAULT_MODEL):

@@ -1,19 +1,26 @@
 006: round2: 'biệt' has pitch at only 4/10 points
+010: round2: 'rảnh' has pitch at only 0/10 points
+012: round1: 'bạn' has pitch at only 0/10 points
 013: round2: 'gặp' has pitch at only 0/10 points
 013: round3: 'gặp' has pitch at only 0/10 points
 026: round2: phrase lasts 170 ms vs 340 ms in the other rounds (wrong clip?)
 027: round2: 'nhỏ' lasts 1120 ms (bad cut?)
 027: round2: phrase lasts 1120 ms vs 510 ms in the other rounds (wrong clip?)
 027: round3: phrase lasts 250 ms vs 510 ms in the other rounds (wrong clip?)
+027: rounds disagree on 'nhỏ' (contour SD up to 3.7 st)
 028: round3: 'bảy' has pitch at only 0/10 points
 028: round2: phrase lasts 150 ms vs 350 ms in the other rounds (wrong clip?)
+028: rounds disagree on 'bảy' (contour SD up to 3.1 st)
+037: round1: 'mả' has pitch at only 0/10 points
 049: round1: phrase lasts 410 ms vs 210 ms in the other rounds (wrong clip?)
 062: round3: 'đá' has pitch at only 4/10 points
 064: round3: 'đá' has pitch at only 2/10 points
 069: round2: 'em' lasts 910 ms (bad cut?)
 069: round2: phrase lasts 1110 ms vs 600 ms in the other rounds (wrong clip?)
-073: round2: 'bằng' has pitch at only 0/10 points
 073: round2: 'được' lasts 50 ms (bad cut?)
+075: round1: 'vệ' has pitch at only 0/10 points
+075: round2: 'vệ' has pitch at only 0/10 points
 088: round3: 'tôi' has pitch at only 4/10 points
+091: round2: 'gọi' has pitch at only 0/10 points
 093: round2: 'đẹp' has pitch at only 3/10 points
 100: round2: 'quá' has pitch at only 0/10 points
