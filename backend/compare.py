@@ -32,7 +32,7 @@ import tone_features as tf
 HERE = Path(__file__).resolve().parent
 # The reference must be cut into syllables the same way as learner recordings (see SEGMENTER):
 # reference/ was built with energy dips, reference_align/ with forced alignment.
-REFERENCE = Path(__file__).resolve().parent / ("reference_align" if tf.SEGMENTER == "align" else "reference") / "reference_final.json"
+REFERENCE = Path(__file__).resolve().parent / ("reference_align" if tf.segmenter_in_use() == "align" else "reference") / "reference_final.json"
 
 MIN_POINTS = 5            # need pitch at >= this many of the 10 points to judge a syllable
 # Minimum tolerance around the native line. The reference stores max(2 x SD, 1.5 st) from 2-3 takes;

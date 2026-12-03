@@ -192,6 +192,17 @@ export interface components {
             feedback?: components["schemas"]["Feedback"] | null;
             /** @description Present only when status is "failed" */
             error?: components["schemas"]["AttemptError"] | null;
+            /** @description Study log. Which native reference the tones were checked against (null = no pitch check) */
+            reference_source?: string | null;
+            /** @description Study log. Which Claude model wrote the feedback (phrases only) */
+            llm_model?: string;
+            /**
+             * @description Study log. "llm" = written by the LLM; "local_no_issues" = nothing to explain, so plain-code
+             *     praise was used without calling the LLM; "local_llm_failed" = the LLM call failed and the
+             *     same evidence was turned into feedback by plain code.
+             * @enum {string}
+             */
+            feedback_source?: "llm" | "local_no_issues" | "local_llm_failed";
         };
         Feedback: {
             /**

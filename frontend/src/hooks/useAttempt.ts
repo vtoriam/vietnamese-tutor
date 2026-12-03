@@ -32,8 +32,8 @@ function requestError(error: unknown): AttemptError {
   };
 }
 
-const POLL_INTERVAL_MS = 1_000;
-const TIMEOUT_MS = 30_000;
+const POLL_INTERVAL_MS = 400;   // check often: results are often ready within a second or two
+const TIMEOUT_MS = 45_000;   // a slow laptop CPU can need longer for a long phrase
 
 export function useAttempt(): UseAttemptResult {
   const [attempt, setAttempt] = useState<Attempt | null>(null);

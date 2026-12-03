@@ -35,6 +35,8 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+import tone_features as tf
+
 HERE = Path(__file__).resolve().parent
 
 # ---- settings (report these in the methodology) ----
@@ -165,7 +167,11 @@ def main():
         "built": datetime.date.today().isoformat(),
         "settings": {"noise_limit_db": NOISE_LIMIT_DB, "hnr_noise_limit_db": HNR_NOISE_LIMIT_DB,
                      "tolerance": f"max({TOL_SD_MULT} x SD, {TOL_FLOOR_ST} st)",
-                     "noise_baseline": f"median lead noise of {rounds[0]} clips"},
+                     "noise_baseline": f"median lead noise of {rounds[0]} clips",
+                     # how the clips were cut and pitch-tracked; the app checks these match before
+                     # using this reference with the phrase aligner
+                     "segmenter": tf.SEGMENT_METHOD if tf.segmenter_in_use() == "align" else "energy",
+                     "pitch_resolution": tf.PITCH_RESOLUTION},
         "contour_units": "semitones re speaker F0 average, 10 time-normalised points",
     }
     out.write_text(json.dumps({**meta, "phrases": final}, ensure_ascii=False, indent=2),

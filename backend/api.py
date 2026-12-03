@@ -4,6 +4,8 @@ import shutil
 import subprocess
 import tempfile
 import traceback
+from concurrent.futures import ThreadPoolExecutor
+import time
 import uuid
 import unicodedata
 import wave
@@ -583,13 +585,22 @@ def convert_to_wav(source_path, wav_path):
         raise RuntimeError(result.stderr.strip() or "FFmpeg could not convert the audio")
 
 
+# The pitch check runs in a background thread while PhoWhisper transcribes (they are independent),
+# so a phrase takes about as long as the slower of the two instead of both added together.
+_PITCH_POOL = ThreadPoolExecutor(max_workers=2)
+
+
 def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id):
     wav_path = None
     reference_wav_path = None
+    pitch_future = None
+    started = time.perf_counter()
     try:
         from transcribe import analyse
         from compare import compare, compare_audio_reference
-        from feedback import apply_recognition_leniency, combine_differences, get_feedback
+        from feedback import (apply_recognition_leniency, combine_differences, get_feedback,
+                              local_feedback)
+        import tone_features
 
         with attempts_lock:
             attempts[attempt_id]["status"] = "transcribing"
@@ -627,7 +638,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 attempts[attempt_id]["feedback"] = {**tone_drill_feedback(result), "tone_check": tone_check(result)}
             return
 
+        if learner_f0_avg is not None:        # start the pitch check now, alongside transcription
+            pitch_future = _PITCH_POOL.submit(compare, str(wav_path), target_text, learner_f0_avg,
+                                              native_reference(), range_scale, ngang_ms)
         asr = analyse(str(wav_path))
+        asr_done = time.perf_counter()
         transcript = asr["text"].strip()
         with attempts_lock:
             attempts[attempt_id]["transcript"] = transcript or None
@@ -647,7 +662,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         reference_source = None
         if learner_f0_avg is not None:
             # 1. The native speaker's reference (mean of 2-3 takes with a tolerance band), if the phrase is in it
-            result = compare(str(wav_path), target_text, learner_f0_avg, native_reference(), range_scale, ngang_ms)
+            try:
+                result = pitch_future.result()
+            except Exception:                 # pitch check failed: carry on with transcript feedback
+                traceback.print_exc()
+                result = {"reference_phrase": None}
             if result["reference_phrase"] is not None:
                 acoustic_result, reference_source = result, f"native_reference_phrase_{result['reference_phrase']}"
             # 2. otherwise the single prompt recording in Audio/, if there is one
@@ -661,7 +680,12 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                     str(reference_wav_path),
                 )
                 reference_source = f"prompt_audio_{AUDIO_FILES[prompt_id]}"
-        acoustic_result = accept_textbook_hoi(drop_if_misaligned(acoustic_result, target_text, transcript))
+        if tone_features.segmenter_in_use() != "align":
+            # energy dips can't tell where a skipped or extra word was; the aligner places each target
+            # syllable itself (and marks ones it couldn't place as unclear), so it doesn't need this
+            acoustic_result = drop_if_misaligned(acoustic_result, target_text, transcript)
+        acoustic_result = accept_textbook_hoi(acoustic_result)
+        pitch_done = time.perf_counter()
         from feedback import LLM_MODEL
         llm_model = sessions.get(session_id, {}).get("llm_model") or LLM_MODEL
         with attempts_lock:
@@ -672,15 +696,24 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         differences = combine_differences(target_text, transcript, acoustic_result)
         word_conf = [w["confidence"] for w in asr.get("words", [])]
         differences = apply_recognition_leniency(differences, word_conf)
-        llm_result = get_feedback(
-            target_text,
-            "",
-            transcript,
-            confidence,
-            detected_differences=differences,
-            model=llm_model,
-        )
-        feedback = llm_result["feedback"]
+        if not differences:
+            # nothing to explain: plain-code praise is instant, no need to wait for the LLM
+            feedback, feedback_source = local_feedback(target_text, differences), "local_no_issues"
+        else:
+            try:
+                feedback = get_feedback(target_text, "", transcript, confidence,
+                                        detected_differences=differences, model=llm_model)["feedback"]
+                feedback_source = "llm"
+            except Exception:
+                # network, key or overload problem: still give feedback from the same evidence
+                traceback.print_exc()
+                feedback, feedback_source = local_feedback(target_text, differences), "local_llm_failed"
+        llm_done = time.perf_counter()
+        with attempts_lock:
+            attempts[attempt_id]["feedback_source"] = feedback_source       # for the study log
+        print(f"attempt {attempt_id}: transcribe {asr_done - started:.1f}s, pitch {pitch_done - asr_done:+.1f}s "
+              f"(parallel), feedback {llm_done - pitch_done:.1f}s [{feedback_source}], "
+              f"total {llm_done - started:.1f}s", flush=True)
         acoustic_tone_indices = {
             item["word_index"]
             for item in (acoustic_result or {}).get("detected_differences", [])
@@ -702,6 +735,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             f"Could not analyse the recording: {exc}",
         )
     finally:
+        if pitch_future is not None:          # never delete the audio while the pitch check reads it
+            try:
+                pitch_future.result()
+            except Exception:
+                pass
         for path in (source_path, wav_path, reference_wav_path):
             if path:
                 try:
@@ -716,7 +754,7 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
 
 def warm_up():
     """Load PhoWhisper and run the pitch tracker once when the server starts, so the
-    first recording doesn't wait for model loading (the frontend gives up at 30 s)."""
+    first recording doesn't wait for model loading (the frontend gives up at 45 s)."""
     import numpy as np
     import torch
     import tone_features
@@ -731,7 +769,7 @@ def warm_up():
     t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
     tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))
 
-    if tone_features.SEGMENTER == "align":                         # phrase aligner, if switched on
+    if tone_features.segmenter_in_use() == "align":               # phrase aligner, if in use
         try:
             from align import warm_up as warm_up_aligner
             warm_up_aligner()

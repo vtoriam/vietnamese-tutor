@@ -138,22 +138,73 @@ def parse_syllable(syllable):
     return {"initial": initial, "vowel": vowel, "final": final, "tone": tone}
 
 
+_PART_WEIGHT = {"initial": 0.3, "vowel": 0.35, "final": 0.2, "tone": 0.15}
+GAP_COST = 0.7   # cost of a skipped or extra word; two gaps cost more than one complete mismatch
+
+
+def _word_distance(expected, heard):
+    """0 = same syllable (Northern-equivalent initials count as equal), 1 = nothing in common."""
+    e, h = parse_syllable(expected), parse_syllable(heard)
+    d = 0.0
+    if INITIAL_SOUND.get(e["initial"], e["initial"]) != INITIAL_SOUND.get(h["initial"], h["initial"]):
+        d += _PART_WEIGHT["initial"]
+    for part in ("vowel", "final", "tone"):
+        if e[part] != h[part]:
+            d += _PART_WEIGHT[part]
+    return d
+
+
+def align_heard_words(expected_words, heard_words):
+    """Pair each expected word with the heard word that best matches it, allowing for words the
+    recogniser dropped or added (edit-distance alignment). Returns a heard index (or None) per expected
+    word. Matching by position instead would shift every later word after one dropped word."""
+    n, m = len(expected_words), len(heard_words)
+    cost = [[0.0] * (m + 1) for _ in range(n + 1)]
+    move = [[None] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        cost[i][0], move[i][0] = i * GAP_COST, "skip_expected"
+    for j in range(1, m + 1):
+        cost[0][j], move[0][j] = j * GAP_COST, "skip_heard"
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            options = [
+                (cost[i - 1][j - 1] + _word_distance(expected_words[i - 1], heard_words[j - 1]), "pair"),
+                (cost[i - 1][j] + GAP_COST, "skip_expected"),
+                (cost[i][j - 1] + GAP_COST, "skip_heard"),
+            ]
+            cost[i][j], move[i][j] = min(options, key=lambda o: o[0])
+    pairs, i, j = [None] * n, n, m
+    while i > 0 or j > 0:
+        step = move[i][j]
+        if step == "pair":
+            pairs[i - 1] = j - 1
+            i, j = i - 1, j - 1
+        elif step == "skip_expected":
+            i -= 1
+        else:
+            j -= 1
+    return pairs
+
+
 def find_differences(target, transcript):
     """Compare target and transcript word by word. Plain code, no LLM.
 
     Each word is split into initial, vowel, final and tone. Initials that sound
     the same in the Northern dialect (d, gi, r and so on) count as equal.
-    Words are matched by position, which is fine for single words and short phrases.
+    Heard words are paired with target words by alignment (see align_heard_words), so a word the
+    recogniser dropped or added only affects that word, not every word after it.
     """
     clean = lambda w: w.strip(".,!?;:\"' ")
     expected_words = [clean(w) for w in target.split()]   # "quá!" -> "quá"; keeps word positions
     heard_words = [clean(w) for w in transcript.split() if clean(w)]
+    pairs = align_heard_words(expected_words, heard_words)
     diffs = []
     for i, exp in enumerate(expected_words):
-        heard = heard_words[i] if i < len(heard_words) else None
+        j = pairs[i]
+        heard = heard_words[j] if j is not None else None
         if heard is None:
             diffs.append({"word_index": i, "expected": exp, "heard": None, "category": "other",
-                          "sound_hints": missing_word_hint()})
+                          "heard_index": None, "sound_hints": missing_word_hint()})
             continue
         e, h = parse_syllable(exp), parse_syllable(heard)
         differing = []
@@ -165,7 +216,7 @@ def find_differences(target, transcript):
         if not differing:
             continue
         diff = {
-            "word_index": i, "expected": exp, "heard": heard,
+            "word_index": i, "heard_index": j, "expected": exp, "heard": heard,
             "category": PART_CATEGORY[differing[0]] if len(differing) == 1 else "other",
             "differing_parts": differing,
             "expected_parts": e, "heard_parts": h,
@@ -187,6 +238,8 @@ def combine_differences(target, transcript, acoustic_result=None):
         for word in transcript.split()
         if word.strip(".,!?;:\"' ")
     ]
+    expected_words = [w.strip(".,!?;:\"' ") for w in target.split()]
+    pairs = align_heard_words(expected_words, heard_words)
     acoustic_result = acoustic_result or {}
     verdicts = {
         item["word_index"]: item["result"]
@@ -220,7 +273,8 @@ def combine_differences(target, transcript, acoustic_result=None):
             combined.append({
                 "word_index": index,
                 "expected": acoustic["expected"],
-                "heard": heard_words[index] if index < len(heard_words) else None,
+                "heard": heard_words[pairs[index]] if index < len(pairs) and pairs[index] is not None else None,
+                "heard_index": pairs[index] if index < len(pairs) else None,
                 "category": "tone",
                 "differing_parts": ["tone"],
                 "expected_parts": {"tone": acoustic["expected_tone"]},
@@ -280,8 +334,8 @@ def apply_recognition_leniency(differences, word_confidences):
     """
     kept = []
     for d in differences:
-        i = d["word_index"]
-        conf = word_confidences[i] if i < len(word_confidences) else None
+        j = d.get("heard_index", d["word_index"])
+        conf = word_confidences[j] if j is not None and j < len(word_confidences) else None
         acoustic_parts = set(d.get("acoustic_backed_parts", []))
         sound_parts = [p for p in d.get("differing_parts", []) if p not in acoustic_parts]
         if not d.get("heard") or not sound_parts:      # missing word, or pitch-only difference
@@ -315,6 +369,42 @@ def apply_recognition_leniency(differences, word_confidences):
             d["category"] = "other"
         kept.append(d)
     return kept
+
+
+def local_feedback(target, differences):
+    """Feedback written by plain code, used when nothing was wrong (no need to wait for the LLM) or
+    when the LLM call fails, so a recording is never lost to a network problem. Uses the same
+    plain-English evidence and hints the LLM would have been given."""
+    items = []
+    for d in differences:
+        ev = d.get("acoustic_evidence") or {}
+        hints = d.get("sound_hints") or {}
+        if d.get("unclear_word"):
+            explanation = f"The app couldn't hear '{d['expected']}' clearly, so it can't say which sounds need work."
+            tip = f"Listen to the native audio, then say '{d['expected']}' again slowly and clearly."
+        elif ev:
+            explanation = " ".join(x for x in (
+                ev.get("key_point"),
+                f"Your {ev['what_the_learner_did']}." if ev.get("what_the_learner_did") not in (None, "unclear") else None,
+                f"{ev['what_the_tone_should_do'][0].upper()}{ev['what_the_tone_should_do'][1:]}." if ev.get("what_the_tone_should_do") else None,
+            ) if x)
+            tip = " ".join(ev.get("practice_steps", [])[:2]) or "Play the native audio and copy its pitch."
+        elif hints:
+            first = next(iter(hints.values()))
+            explanation, tip = first["likely_cause"], first["how_to_fix"]
+        else:
+            explanation = f"'{d['expected']}' sounded a little different from the target."
+            tip = "Play the native audio and copy it."
+        items.append({"word_index": d["word_index"], "expected": d["expected"], "heard": d.get("heard"),
+                      "category": d.get("category", "other") if d.get("category") in CATEGORIES else "other",
+                      "explanation": explanation, "tip": tip})
+    if not items:
+        summary = f"Nice work! '{target}' matched the native speaker. Keep it up."
+    elif len(items) == 1:
+        summary = f"Good effort! One thing to work on: '{items[0]['expected']}'."
+    else:
+        summary = f"Good effort! A few things to work on: {', '.join(repr(i['expected']) for i in items)}."
+    return {"summary": summary, "items": items}
 
 
 def validate(feedback, n_words):
