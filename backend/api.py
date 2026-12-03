@@ -623,6 +623,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         if duration > MAX_DURATION_SECONDS:
             error_attempt(attempt_id, "AUDIO_TOO_LONG", "The recording was longer than 5 seconds.")
             return
+        from audio_quality import check as check_audio_quality
+        problem = check_audio_quality(wav_path)   # too quiet / distorted / noisy: ask for a new take
+        if problem:
+            error_attempt(attempt_id, problem["code"], problem["message"])
+            return
 
         learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
         range_scale = sessions.get(session_id, {}).get("range_scale", 1.0)

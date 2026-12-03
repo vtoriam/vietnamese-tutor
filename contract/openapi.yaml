@@ -505,6 +505,9 @@ components:
             - NO_SPEECH_DETECTED
             - AUDIO_TOO_SHORT
             - AUDIO_TOO_LONG
+            - AUDIO_TOO_QUIET
+            - AUDIO_CLIPPED
+            - AUDIO_TOO_NOISY
             - TRANSCRIPTION_FAILED
             - ANALYSIS_FAILED
             - INTERNAL_ERROR

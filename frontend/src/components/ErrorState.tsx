@@ -27,6 +27,18 @@ const errorMessages: Record<string, { message: string | ((unit: Unit) => string)
     message: "That recording was too long. Keep it under 5 seconds.",
     action: "Record again",
   },
+  AUDIO_TOO_QUIET: {
+    message: "That recording was very quiet. Move closer to the microphone and speak up a little.",
+    action: "Record again",
+  },
+  AUDIO_CLIPPED: {
+    message: "That recording was too loud and got distorted. Move a little further from the microphone.",
+    action: "Record again",
+  },
+  AUDIO_TOO_NOISY: {
+    message: "There was too much background noise to hear your tones. Try somewhere quieter.",
+    action: "Record again",
+  },
   NETWORK_ERROR: {
     message: "Could not reach the server. Check your connection.",
     action: "Try again",

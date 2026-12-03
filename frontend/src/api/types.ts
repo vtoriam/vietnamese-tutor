@@ -288,7 +288,7 @@ export interface components {
         Contour: number[][];
         AttemptError: {
             /** @enum {string} */
-            code: "NO_SPEECH_DETECTED" | "AUDIO_TOO_SHORT" | "AUDIO_TOO_LONG" | "TRANSCRIPTION_FAILED" | "ANALYSIS_FAILED" | "INTERNAL_ERROR";
+            code: "NO_SPEECH_DETECTED" | "AUDIO_TOO_SHORT" | "AUDIO_TOO_LONG" | "AUDIO_TOO_QUIET" | "AUDIO_CLIPPED" | "AUDIO_TOO_NOISY" | "TRANSCRIPTION_FAILED" | "ANALYSIS_FAILED" | "INTERNAL_ERROR";
             /** @description Plain message the front end can show */
             message: string;
         };
