@@ -44,7 +44,7 @@ DIRECTION_LEARNER_ST = 1.0  # ...and the learner goes the other way by at least 
 MIN_HEARD_POINTS = 6      # a tone is only judged if pitch was heard at 6+ of the 10 points...
 MIN_HEARD_POINTS_CREAKY = 4   # ...or 4+ for nặng/hỏi/ngã, which are often creaky; sắc/ngã must have their end heard
 DURATION_MARGIN = 0.3     # learners are slower: flag only outside native range +/- 30 %
-# nặng is short compared with the speaker's own level tone (native: about half as long), so judge it
+# Single words only (see compare()): nặng is short compared with the speaker's own level tone (native: about half as long), so judge it
 # against the learner's own "ma" from the voice check, not the native speaker's milliseconds.
 NANG_MAX_RATIO = 0.8      # nặng longer than 80 % of the learner's own level tone = not cut short
 NANG_FALLBACK = 2.0       # no voice check: allow up to 2x the native nặng length
@@ -191,7 +191,14 @@ def compare(attempt_path, target_text, learner_f0_avg, reference, range_scale=1.
         lo, hi = nat["duration_ms_range"]
         lo, hi = lo * (1 - DURATION_MARGIN), hi * (1 + DURATION_MARGIN)
         dur_off = not lo <= mine["duration_ms"] <= hi
-        if nat["tone"] == "nặng":                     # only "too long" matters, relative to the learner
+        if nat["tone"] == "nặng" and len(words) > 1:
+            # In a phrase, length can't fail a nặng. Syllable edges in connected speech are
+            # unreliable, especially around silent closures (the native "được" in "Có trả bằng
+            # thẻ được không?" is stored as 50-90 ms, about a third of its real length), and a
+            # second native speaker was failed on length alone. The pitch shape still counts.
+            dur_off = False
+            hi = float("inf")
+        elif nat["tone"] == "nặng":                   # single word: only "too long" matters, vs the learner
             limit = (NANG_MAX_RATIO * learner_ngang_ms if learner_ngang_ms
                      else NANG_FALLBACK * nat["duration_ms_range"][1])
             dur_off = mine["duration_ms"] > limit
