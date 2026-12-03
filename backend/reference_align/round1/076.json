@@ -1,0 +1,60 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Rẽ trái",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 200,
+      "contour_semitones_10pt": [
+        2.12,
+        1.87,
+        1.62,
+        1.46,
+        1.59,
+        2.43,
+        3.46,
+        4.4,
+        4.82,
+        5.12
+      ],
+      "start_st": 2.12,
+      "end_st": 5.12,
+      "min_st": 1.37,
+      "max_st": 5.12,
+      "min_position": 0.35,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 9.44,
+      "mean_hnr_db": 12.73,
+      "syllable": "rẽ",
+      "align_confidence": 0.038
+    },
+    {
+      "start_s": 0.82,
+      "duration_ms": 440,
+      "contour_semitones_10pt": [
+        null,
+        1.12,
+        -0.32,
+        -2.38,
+        -3.77,
+        -3.88,
+        -2.63,
+        -0.16,
+        3.12,
+        4.87
+      ],
+      "start_st": 1.12,
+      "end_st": 4.87,
+      "min_st": -3.88,
+      "max_st": 5.87,
+      "min_position": 0.45,
+      "unvoiced_fraction": 0.11,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 6.7,
+      "mean_hnr_db": 8.96,
+      "syllable": "trái",
+      "align_confidence": 0.928
+    }
+  ]
+}

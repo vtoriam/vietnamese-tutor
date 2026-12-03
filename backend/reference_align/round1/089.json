@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Thuốc",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        5.62,
+        5.12,
+        4.87,
+        5.12,
+        5.62,
+        6.37,
+        6.62,
+        7.12,
+        7.62,
+        7.62
+      ],
+      "start_st": 5.62,
+      "end_st": 7.62,
+      "min_st": 4.87,
+      "max_st": 7.87,
+      "min_position": 0.22,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 8.12,
+      "mean_hnr_db": 15.8,
+      "syllable": "thuốc"
+    }
+  ]
+}

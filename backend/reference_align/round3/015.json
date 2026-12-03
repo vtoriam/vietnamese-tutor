@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Anh",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 380,
+      "contour_semitones_10pt": [
+        2.62,
+        1.62,
+        1.62,
+        1.54,
+        1.62,
+        1.62,
+        1.62,
+        1.37,
+        1.37,
+        1.62
+      ],
+      "start_st": 2.62,
+      "end_st": 1.62,
+      "min_st": 1.37,
+      "max_st": 2.62,
+      "min_position": 0.32,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 25.08,
+      "mean_hnr_db": 22.44,
+      "syllable": "anh"
+    }
+  ]
+}

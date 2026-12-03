@@ -109,6 +109,18 @@ def main():
     ap.add_argument("--out", default=HERE / "reference", type=Path)
     a = ap.parse_args()
 
+    # A reference built for the aligner must really be cut by the aligner. If its model or
+    # libraries can't load, stop here instead of quietly falling back to energy dips and
+    # writing a reference that claims to be aligned.
+    if tf.segmenter_in_use() == "align":
+        try:
+            from align import warm_up
+            warm_up()
+        except Exception as exc:
+            raise SystemExit(f"The aligner can't load ({exc}). Activate the venv "
+                             "(source .venv/bin/activate) or pip install -r requirements.txt, "
+                             "then run this again.")
+
     with open(a.phrases, encoding="utf-8") as f:
         phrases = [dict(num=int(r["num"]), text=r["text"]) for r in csv.DictReader(f)]
     rounds = sorted(p for p in a.clips.iterdir() if p.is_dir() and p.name.startswith("round"))

@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "la",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 520,
+      "contour_semitones_10pt": [
+        2.37,
+        2.12,
+        2.37,
+        2.46,
+        2.62,
+        2.62,
+        2.62,
+        2.87,
+        2.87,
+        2.62
+      ],
+      "start_st": 2.37,
+      "end_st": 2.62,
+      "min_st": 2.12,
+      "max_st": 3.12,
+      "min_position": 0.02,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 20.63,
+      "mean_hnr_db": 26.15,
+      "syllable": "la"
+    }
+  ]
+}

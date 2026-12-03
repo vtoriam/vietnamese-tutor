@@ -326,6 +326,8 @@ export function ResultsPanel({
   const targetWords = targetText.split(/\s+/).filter(Boolean);
   const heardWords = (attempt.transcript ?? "").split(/\s+/).filter(Boolean);
   const myAudioUrl = useObjectUrl(myRecording);
+  // Native audio may be switched off on the server (speaker consent): hide the player if it won't load.
+  const [nativeAvailable, setNativeAvailable] = useState(true);
   const nativeRef = useRef<HTMLAudioElement>(null);
   const mineRef = useRef<HTMLAudioElement>(null);
 
@@ -366,17 +368,26 @@ export function ResultsPanel({
           </div>
         </div>
         <div className="listen-compare">
-          <div>
-            <span className="results-label">Native speaker</span>
-            <audio ref={nativeRef} controls preload="auto" src={audioUrl} aria-label={`Native audio for ${targetText}`} />
-          </div>
+          {nativeAvailable ? (
+            <div>
+              <span className="results-label">Native speaker</span>
+              <audio
+                ref={nativeRef}
+                controls
+                preload="auto"
+                src={audioUrl}
+                aria-label={`Native audio for ${targetText}`}
+                onError={() => setNativeAvailable(false)}
+              />
+            </div>
+          ) : null}
           {myAudioUrl ? (
             <div>
               <span className="results-label">Your recording</span>
               <audio ref={mineRef} controls preload="auto" src={myAudioUrl} aria-label="Your recording" />
             </div>
           ) : null}
-          {myAudioUrl ? (
+          {myAudioUrl && nativeAvailable ? (
             <Button type="button" variant="outline" size="sm" onClick={playBoth}>
               Play native, then mine
             </Button>

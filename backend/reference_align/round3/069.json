@@ -1,0 +1,60 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Em ơi!",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 390,
+      "contour_semitones_10pt": [
+        0.62,
+        0.54,
+        0.54,
+        1.12,
+        0.87,
+        0.46,
+        0.37,
+        0.87,
+        0.62,
+        0.62
+      ],
+      "start_st": 0.62,
+      "end_st": 0.62,
+      "min_st": -0.38,
+      "max_st": 1.12,
+      "min_position": 0.59,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.06,
+      "mean_hnr_db": 12.72,
+      "syllable": "em",
+      "align_confidence": 0.909
+    },
+    {
+      "start_s": 0.98,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.87,
+        0.87,
+        0.87,
+        0.87
+      ],
+      "start_st": 0.62,
+      "end_st": 0.87,
+      "min_st": 0.62,
+      "max_st": 0.87,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 3.27,
+      "mean_hnr_db": 19.07,
+      "syllable": "ơi",
+      "align_confidence": 0.671
+    }
+  ]
+}

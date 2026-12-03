@@ -28,7 +28,49 @@ from scipy.signal import find_peaks
 # How phrases are cut into syllables: "energy" (dips in loudness) or "align" (forced alignment to the
 # target text, see align.py; falls back to energy if it fails). Learner and reference must match, so
 # rebuild the reference (build_reference.py + compile_reference.py) after changing this.
-SEGMENTER = os.getenv("SEGMENTER", "energy")
+#   auto (default): use the aligner only if its model is downloaded AND reference_align/ was built
+#                   with the same method (checked from its settings); otherwise energy dips.
+#   align: force the aligner (used when building reference_align/).   energy: never use it.
+SEGMENTER = os.getenv("SEGMENTER", "auto")
+PITCH_RESOLUTION = 0.25   # pYIN pitch grid in semitones: 0.25 is ~4x faster than the default 0.1 and
+                          # changes contours by ~0.07 st on average (tolerance is 2 st)
+SEGMENT_METHOD = "align+snap"   # recorded in reference_align/ so a mismatched reference isn't used
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def reference_settings_match(settings):
+    """True if a reference was built with the current segmentation and pitch settings."""
+    return (settings or {}).get("segmenter") == SEGMENT_METHOD and \
+        float((settings or {}).get("pitch_resolution", 0.1)) == PITCH_RESOLUTION
+
+
+_ACTIVE = None
+
+
+def segmenter_in_use():
+    """'align' or 'energy' - decided once. Learner recordings and the reference must match."""
+    global _ACTIVE
+    if _ACTIVE is None:
+        _ACTIVE = "energy"
+        if SEGMENTER in ("align", "auto"):
+            try:
+                from align import ALIGN_MODEL_DIR
+                model_ok = ALIGN_MODEL_DIR.is_dir()
+            except Exception:
+                model_ok = False
+            ref = os.path.join(_HERE, "reference_align", "reference_final.json")
+            ref_ok = False
+            if os.path.exists(ref):
+                with open(ref, encoding="utf-8") as f:
+                    ref_ok = reference_settings_match(json.load(f).get("settings"))
+            if SEGMENTER == "align" and model_ok:
+                _ACTIVE = "align"                # forced, e.g. while building reference_align/
+            elif SEGMENTER == "auto" and model_ok and ref_ok:
+                _ACTIVE = "align"
+            elif SEGMENTER == "align" or (model_ok and os.path.exists(ref)):
+                print("warning: phrase aligner not used (model missing or reference_align/ out of date) "
+                      "- using energy dips", file=sys.stderr)
+    return _ACTIVE
 ALIGN_MIN_CONFIDENCE = 0.3   # below this the aligner wasn't sure where the syllable is -> tone "unclear"
 SR = 16000
 HOP = 160            # 10 ms
@@ -187,7 +229,7 @@ def pitch(seg):
     f0, voiced, vprob = librosa.pyin(
         seg, fmin=FMIN, fmax=FMAX, sr=SR,
         frame_length=1024,     # 64 ms: >= 3 periods at 50 Hz, fits short syllables
-        hop_length=HOP)
+        hop_length=HOP, resolution=PITCH_RESOLUTION)
     return _fix_octaves(f0), vprob   # NaN = unvoiced (kept on purpose)
 
 
@@ -310,7 +352,7 @@ def extract(path, f0_avg, n_syll=1, words=None):
         n_syll = len(words)
     y = load(path)
     cuts_s, confidence = None, None
-    if SEGMENTER == "align" and words and len(words) > 1:
+    if words and len(words) > 1 and segmenter_in_use() == "align":
         try:
             from align import align_words
             aligned = align_words(path, words)

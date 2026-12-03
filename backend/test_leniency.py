@@ -56,5 +56,48 @@ class LeniencyTests(unittest.TestCase):
         self.assertEqual(out[0]["source"], "acoustic")
 
 
+
+
+class AlignmentTests(unittest.TestCase):
+    """A dropped or extra word only affects itself, not every word after it."""
+
+    def test_dropped_word_in_phrase(self):
+        from feedback import find_differences
+        out = find_differences("Có trả bằng thẻ được không?", "có trả thẻ được không")
+        self.assertEqual([(d["expected"], d["heard"]) for d in out], [("bằng", None)])
+
+    def test_extra_word_is_ignored(self):
+        from feedback import find_differences
+        self.assertEqual(find_differences("Cho tôi hai cốc trà đá", "cho tôi hai cái cốc trà đá"), [])
+
+    def test_confidence_follows_the_matched_word(self):
+        # "bằng" dropped and "thẻ" heard as "thé" with low confidence (heard word 2 -> 0.4). Matching by
+        # position would look up confidence for word 3 (none) and keep the doubtful tone; aligned, the
+        # unsure single difference is dropped and only the missing "bằng" remains.
+        out = diffs("Có trả bằng thẻ", "có trả thé", [0.95, 0.95, 0.4])
+        self.assertEqual([d["expected"] for d in out], ["bằng"])
+
+
+class LocalFeedbackTests(unittest.TestCase):
+    def test_no_issues(self):
+        from feedback import local_feedback
+        fb = local_feedback("Xin chào", [])
+        self.assertEqual(fb["items"], [])
+        self.assertIn("Nice", fb["summary"])
+
+    def test_uses_hints_and_evidence(self):
+        from feedback import local_feedback
+        d = diffs("Đắt", "chắt", [0.95])
+        fb = local_feedback("Đắt", d)
+        self.assertEqual(fb["items"][0]["category"], "initial_consonant")
+        self.assertIn("đ", fb["items"][0]["explanation"])
+        ev = {"what_the_learner_did": "their voice stayed fairly flat",
+              "what_the_tone_should_do": "the sắc (rising) tone goes up at the end",
+              "practice_steps": ["Start low.", "Slide up."]}
+        fb = local_feedback("tá", [{"word_index": 0, "expected": "tá", "category": "tone", "acoustic_evidence": ev}])
+        self.assertIn("goes up at the end", fb["items"][0]["explanation"])
+        self.assertEqual(fb["items"][0]["tip"], "Start low. Slide up.")
+
+
 if __name__ == "__main__":
     unittest.main()

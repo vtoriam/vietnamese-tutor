@@ -1,0 +1,60 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Ngày mai",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        0.87,
+        0.37,
+        -0.13,
+        -0.38,
+        -0.79,
+        -1.38,
+        -1.88,
+        -2.13,
+        -2.63,
+        -2.88
+      ],
+      "start_st": 0.87,
+      "end_st": -2.88,
+      "min_st": -2.88,
+      "max_st": 0.87,
+      "min_position": 0.97,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 10.48,
+      "mean_hnr_db": 15.46,
+      "syllable": "ngày",
+      "align_confidence": 0.92
+    },
+    {
+      "start_s": 0.91,
+      "duration_ms": 470,
+      "contour_semitones_10pt": [
+        -2.88,
+        -1.41,
+        1.48,
+        2.04,
+        2.37,
+        2.4,
+        2.71,
+        2.62,
+        2.37,
+        2.62
+      ],
+      "start_st": -2.88,
+      "end_st": 2.62,
+      "min_st": -2.88,
+      "max_st": 2.87,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 31.95,
+      "mean_hnr_db": 25.13,
+      "syllable": "mai",
+      "align_confidence": 0.997
+    }
+  ]
+}

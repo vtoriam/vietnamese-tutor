@@ -1,0 +1,32 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Nghĩ",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 380,
+      "contour_semitones_10pt": [
+        2.12,
+        1.68,
+        1.62,
+        1.62,
+        0.84,
+        1.9,
+        2.79,
+        6.04,
+        7.26,
+        9.12
+      ],
+      "start_st": 2.12,
+      "end_st": 9.12,
+      "min_st": 0.37,
+      "max_st": 9.37,
+      "min_position": 0.39,
+      "unvoiced_fraction": 0.18,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 24.32,
+      "mean_hnr_db": 15.76,
+      "syllable": "nghĩ"
+    }
+  ]
+}

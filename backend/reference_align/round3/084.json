@@ -1,0 +1,60 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Bác sĩ",
+  "syllables": [
+    {
+      "start_s": 0.61,
+      "duration_ms": 160,
+      "contour_semitones_10pt": [
+        3.87,
+        4.43,
+        4.12,
+        4.46,
+        4.9,
+        5.34,
+        5.54,
+        5.87,
+        6.62,
+        6.62
+      ],
+      "start_st": 3.87,
+      "end_st": 6.62,
+      "min_st": 3.87,
+      "max_st": 6.62,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 7.76,
+      "mean_hnr_db": 10.91,
+      "syllable": "bác",
+      "align_confidence": 0.999
+    },
+    {
+      "start_s": 0.93,
+      "duration_ms": 250,
+      "contour_semitones_10pt": [
+        4.37,
+        3.43,
+        3.12,
+        2.62,
+        2.87,
+        3.12,
+        3.54,
+        4.48,
+        5.43,
+        6.62
+      ],
+      "start_st": 4.37,
+      "end_st": 6.62,
+      "min_st": 2.62,
+      "max_st": 6.62,
+      "min_position": 0.32,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 24.17,
+      "mean_hnr_db": 13.19,
+      "syllable": "sĩ",
+      "align_confidence": 0.926
+    }
+  ]
+}

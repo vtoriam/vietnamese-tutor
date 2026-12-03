@@ -71,3 +71,28 @@ before running attempts. For acoustic tone comparison, the backend selects the
 native clip from `Audio/` using the submitted `prompt_id` and converts it to WAV
 before extracting contours. Syllables without enough voiced pitch data are not
 scored acoustically; other detected differences remain transcript-based.
+
+## Settings, speed and rebuilding the reference
+
+Set these when starting the API, e.g. `LLM_MODEL=claude-haiku-5-5 uvicorn api:app --port 8000`.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `LLM_MODEL` | `claude-sonnet-5-5` | Model that writes phrase feedback (`claude-haiku-5-5` is fastest). Single-word tone drills don't use the LLM. |
+| `SEGMENTER` | `auto` | How phrases are cut into syllables. `auto` uses the forced aligner only if its model is downloaded (`python3 download_aligner.py`) **and** `reference_align/` was built with the same method; otherwise energy dips. `align` forces it (for building), `energy` never uses it. |
+| `NATIVE_AUDIO_PLAYBACK` | off | Lets learners hear the native reference speaker's recordings. **Leave off** unless that speaker has agreed in writing: their consent covers analysis and listening by the research team only. The pitch check works without it. |
+| `SAVE_DEBUG_AUDIO` | off | Developer testing only: keeps a copy of each recording in `vietnam/debug-audio/`. Never on for participants. |
+
+**Speed.** The pitch check runs alongside PhoWhisper instead of after it; pitch tracking uses a 0.25-semitone grid
+(~4x faster, contours change by ~0.07 st on average); the LLM isn't called when there is nothing to explain; and if the
+LLM call fails, the same evidence is turned into feedback by plain code (`feedback_source` in each attempt records which).
+Each attempt prints its timings (transcribe / pitch / feedback / total) in the backend terminal.
+
+**Rebuild the reference after changing how audio is cut or pitch-tracked** (both take a few minutes):
+
+```bash
+python3 build_reference.py && python3 compile_reference.py                       # energy reference/
+SEGMENTER=align python3 build_reference.py --out reference_align && \
+SEGMENTER=align python3 compile_reference.py --ref reference_align                # aligned reference_align/
+```
+

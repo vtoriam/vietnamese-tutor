@@ -1,0 +1,87 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Ít cay thôi",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 130,
+      "contour_semitones_10pt": [
+        3.37,
+        3.62,
+        3.84,
+        3.87,
+        4.07,
+        4.43,
+        4.96,
+        5.37,
+        5.37,
+        4.87
+      ],
+      "start_st": 3.37,
+      "end_st": 4.87,
+      "min_st": 3.37,
+      "max_st": 5.37,
+      "min_position": 0.0,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 19.75,
+      "mean_hnr_db": 17.13,
+      "syllable": "ít",
+      "align_confidence": 0.121
+    },
+    {
+      "start_s": 0.86,
+      "duration_ms": 210,
+      "contour_semitones_10pt": [
+        3.12,
+        2.54,
+        2.37,
+        2.37,
+        2.37,
+        2.37,
+        2.37,
+        2.37,
+        2.37,
+        2.37
+      ],
+      "start_st": 3.12,
+      "end_st": 2.37,
+      "min_st": 2.37,
+      "max_st": 3.12,
+      "min_position": 0.14,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 24.97,
+      "mean_hnr_db": 23.94,
+      "syllable": "cay",
+      "align_confidence": 0.333
+    },
+    {
+      "start_s": 1.14,
+      "duration_ms": 350,
+      "contour_semitones_10pt": [
+        2.62,
+        2.62,
+        2.62,
+        2.62,
+        2.62,
+        2.62,
+        2.87,
+        2.62,
+        2.37,
+        2.62
+      ],
+      "start_st": 2.62,
+      "end_st": 2.62,
+      "min_st": 2.37,
+      "max_st": 2.87,
+      "min_position": 0.37,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 26.04,
+      "mean_hnr_db": 26.89,
+      "syllable": "thôi",
+      "align_confidence": 0.765
+    }
+  ]
+}

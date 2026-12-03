@@ -1,0 +1,60 @@
+{
+  "f0_avg_hz": 250.2,
+  "text": "Xin lỗi",
+  "syllables": [
+    {
+      "start_s": 0.6,
+      "duration_ms": 210,
+      "contour_semitones_10pt": [
+        3.62,
+        3.37,
+        3.37,
+        3.37,
+        3.12,
+        3.12,
+        3.12,
+        3.37,
+        3.37,
+        3.37
+      ],
+      "start_st": 3.62,
+      "end_st": 3.37,
+      "min_st": 3.12,
+      "max_st": 3.62,
+      "min_position": 0.38,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 40.65,
+      "mean_hnr_db": 28.38,
+      "syllable": "xin",
+      "align_confidence": 0.999
+    },
+    {
+      "start_s": 0.79,
+      "duration_ms": 330,
+      "contour_semitones_10pt": [
+        3.62,
+        3.62,
+        3.04,
+        3.87,
+        5.04,
+        4.54,
+        3.37,
+        4.96,
+        6.21,
+        7.62
+      ],
+      "start_st": 3.62,
+      "end_st": 7.62,
+      "min_st": 2.37,
+      "max_st": 7.62,
+      "min_position": 0.3,
+      "unvoiced_fraction": 0.03,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 11.33,
+      "mean_hnr_db": 13.78,
+      "syllable": "lỗi",
+      "align_confidence": 0.916
+    }
+  ]
+}
