@@ -4,57 +4,55 @@
   "syllables": [
     {
       "start_s": 0.6,
-      "duration_ms": 210,
+      "duration_ms": 120,
       "contour_semitones_10pt": [
         2.87,
+        2.54,
         2.37,
-        2.21,
+        2.37,
         2.12,
+        2.12,
+        1.87,
         1.79,
-        1.37,
-        1.62,
-        1.87,
-        1.87,
-        1.87
+        1.46,
+        1.62
       ],
       "start_st": 2.87,
-      "end_st": 1.87,
+      "end_st": 1.62,
       "min_st": 1.37,
       "max_st": 2.87,
-      "min_position": 0.52,
+      "min_position": 0.92,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 38.26,
-      "mean_hnr_db": 23.51,
-      "syllable": "sân",
-      "align_confidence": 0.984
+      "mean_h1_h2_db": 30.02,
+      "mean_hnr_db": 20.74,
+      "syllable": "sân"
     },
     {
-      "start_s": 0.79,
-      "duration_ms": 370,
+      "start_s": 0.7,
+      "duration_ms": 460,
       "contour_semitones_10pt": [
-        1.87,
+        1.62,
+        1.65,
         1.87,
         2.12,
         1.87,
-        2.12,
         2.12,
         2.12,
         2.12,
         1.87,
         1.62
       ],
-      "start_st": 1.87,
+      "start_st": 1.62,
       "end_st": 1.62,
       "min_st": 1.62,
       "max_st": 2.12,
-      "min_position": 0.97,
+      "min_position": 0.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 29.17,
-      "mean_hnr_db": 24.13,
-      "syllable": "bay",
-      "align_confidence": 0.991
+      "mean_h1_h2_db": 32.82,
+      "mean_hnr_db": 24.63,
+      "syllable": "bay"
     }
   ]
 }

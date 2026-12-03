@@ -34,7 +34,15 @@ from scipy.signal import find_peaks
 SEGMENTER = os.getenv("SEGMENTER", "auto")
 PITCH_RESOLUTION = 0.25   # pYIN pitch grid in semitones: 0.25 is ~4x faster than the default 0.1 and
                           # changes contours by ~0.07 st on average (tolerance is 2 st)
-SEGMENT_METHOD = "align+snap"   # recorded in reference_align/ so a mismatched reference isn't used
+SEGMENT_METHOD = "align+snap+rhyme"   # recorded in reference_align/ so a mismatched reference isn't used
+# Tone is measured on the rhyme (vowel + ending), not the first consonant: a voiced consonant
+# (b, đ, l, m, n, ng, v...) has its own pitch, e.g. đ pulls the start down, which isn't the tone.
+# The aligner says where the vowel starts; the cut is placed a little before it (its letter
+# timings run late). Voiceless consonants (t, ch, s...) carry no pitch, so they are left alone.
+VOICED_ONSETS = {"b", "d", "đ", "g", "gh", "l", "m", "n", "ng", "ngh", "nh", "r", "v"}
+RHYME_MARGIN_S = 0.03     # start the tone this long before the aligner's vowel
+RHYME_MIN_S = 0.08        # keep at least this much of the syllable...
+RHYME_MAX_CUT = 0.5       # ...and never cut more than half of it (a bad vowel time)
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -71,6 +79,17 @@ def segmenter_in_use():
                 print("warning: phrase aligner not used (model missing or reference_align/ out of date) "
                       "- using energy dips", file=sys.stderr)
     return _ACTIVE
+
+
+def segmenter_for_reference(ref_dir):
+    """For the reference builders: the output folder decides the method, whatever SEGMENTER says.
+    reference_align/ is cut by the aligner, any other folder (reference/) by energy dips. Without
+    this, building reference/ with the aligner model present quietly used the aligner too."""
+    global _ACTIVE
+    _ACTIVE = "align" if "align" in os.path.basename(os.path.normpath(str(ref_dir))) else "energy"
+    return _ACTIVE
+
+
 ALIGN_MIN_CONFIDENCE = 0.3   # below this the aligner wasn't sure where the syllable is -> tone "unclear"
 SR = 16000
 HOP = 160            # 10 ms
@@ -345,22 +364,55 @@ def syllables_from_text(text):
     return [w for w in words if any(c.isalpha() for c in w)]
 
 
+def voiced_onset(word):
+    """True if the syllable starts with a voiced consonant: 'đắt' -> True, 'tá' -> False."""
+    import unicodedata
+    onset = ""
+    for ch in unicodedata.normalize("NFC", word.lower()):
+        if unicodedata.normalize("NFD", ch)[0] in "aăâeêioôơuưy":
+            break
+        onset += ch
+    return onset in VOICED_ONSETS
+
+
+def _rhyme_start(word, t0, t1, vowel_s):
+    """Where the tone is measured from (s): just before the vowel when the consonant is voiced and
+    the cut leaves a sensible rhyme; otherwise the syllable start t0."""
+    if vowel_s is None or not voiced_onset(word):
+        return t0
+    r = vowel_s - RHYME_MARGIN_S
+    if r <= t0 or t1 - r < RHYME_MIN_S or r - t0 > RHYME_MAX_CUT * (t1 - t0):
+        return t0
+    return r
+
+
 def extract(path, f0_avg, n_syll=1, words=None):
     """List of per-syllable feature dicts, in spoken order.
     Pass words (from syllables_from_text) to label each syllable and set n_syll."""
     if words:
         n_syll = len(words)
     y = load(path)
-    cuts_s, confidence = None, None
-    if words and len(words) > 1 and segmenter_in_use() == "align":
+    cuts_s, confidence, vowels = None, None, None
+    if words and segmenter_in_use() == "align":
         try:
             from align import align_words
             aligned = align_words(path, words)
-            cuts_s = snap_to_energy(y, [a["start_s"] for a in aligned[1:]])   # each later word starts a syllable
-            confidence = [a["confidence"] for a in aligned]
+            if len(words) > 1:                # each later word starts a syllable
+                cuts_s = snap_to_energy(y, [a["start_s"] for a in aligned[1:]])
+                confidence = [a["confidence"] for a in aligned]
+            vowels = [a["vowel_start_s"] if a["confidence"] >= ALIGN_MIN_CONFIDENCE else None
+                      for a in aligned]
         except Exception as exc:                              # model missing, odd audio, ...
             print(f"warning: alignment failed ({exc}) - using energy dips", file=sys.stderr)
-    out = [features(seg, t0, t1, f0_avg) for seg, t0, t1 in segment_syllables(y, n_syll, cuts_s)]
+    out = []
+    for i, (seg, t0, t1) in enumerate(segment_syllables(y, n_syll, cuts_s)):
+        r = _rhyme_start(words[i], t0, t1, vowels[i]) if vowels and i < len(vowels) else t0
+        f = features(seg[int(round((r - t0) * SR)):], r, t1, f0_avg)
+        # length and start stay those of the whole syllable (nặng is judged on length)
+        f["start_s"], f["duration_ms"] = round(t0, 3), round((t1 - t0) * 1000)
+        if r > t0:
+            f["rhyme_start_s"] = round(r, 3)
+        out.append(f)
     if words:
         for w, f in zip(words, out):
             f["syllable"] = w

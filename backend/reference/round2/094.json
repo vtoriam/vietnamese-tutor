@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.21,
       "mean_hnr_db": 8.29,
-      "syllable": "bạn",
-      "align_confidence": 0.998
+      "syllable": "bạn"
     },
     {
       "start_s": 0.79,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 4.46,
       "mean_hnr_db": 13.27,
-      "syllable": "đang",
-      "align_confidence": 0.956
+      "syllable": "đang"
     },
     {
       "start_s": 1.06,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 8.85,
       "mean_hnr_db": 12.59,
-      "syllable": "làm",
-      "align_confidence": 0.998
+      "syllable": "làm"
     },
     {
       "start_s": 1.38,
@@ -107,8 +104,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 2.92,
       "mean_hnr_db": 9.81,
-      "syllable": "gì",
-      "align_confidence": 0.995
+      "syllable": "gì"
     }
   ]
 }

@@ -6,26 +6,27 @@
       "start_s": 0.6,
       "duration_ms": 420,
       "contour_semitones_10pt": [
-        1.62,
-        1.54,
-        1.37,
-        1.62,
+        1.87,
+        1.87,
         1.87,
         1.87,
         1.62,
         1.62,
+        1.62,
+        1.62,
         1.37,
-        1.62
+        1.37
       ],
-      "start_st": 1.62,
-      "end_st": 1.62,
+      "start_st": 1.87,
+      "end_st": 1.37,
       "min_st": 1.37,
       "max_st": 1.87,
-      "min_position": 0.07,
+      "min_position": 0.85,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 26.9,
-      "mean_hnr_db": 24.94,
+      "mean_h1_h2_db": 30.67,
+      "mean_hnr_db": 27.26,
+      "rhyme_start_s": 0.757,
       "syllable": "vâng"
     }
   ]

@@ -26,62 +26,59 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 22.57,
       "mean_hnr_db": 16.95,
-      "syllable": "bạn",
-      "align_confidence": 0.974
+      "syllable": "bạn"
     },
     {
       "start_s": 0.77,
-      "duration_ms": 360,
+      "duration_ms": 160,
       "contour_semitones_10pt": [
         null,
-        1.87,
+        null,
+        2.21,
+        1.29,
+        0.84,
         0.62,
+        0.21,
         -0.13,
-        -0.63,
-        -0.88,
-        -1.13,
-        -1.38,
-        -1.38,
-        -1.13
+        -0.18,
+        -0.38
       ],
       "start_st": 2.62,
-      "end_st": -1.13,
-      "min_st": -1.38,
+      "end_st": -0.38,
+      "min_st": -0.38,
       "max_st": 2.62,
-      "min_position": 0.69,
-      "unvoiced_fraction": 0.08,
+      "min_position": 0.94,
+      "unvoiced_fraction": 0.18,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 2.96,
-      "mean_hnr_db": 16.04,
-      "syllable": "là",
-      "align_confidence": 0.998
+      "mean_h1_h2_db": 1.61,
+      "mean_hnr_db": 11.15,
+      "syllable": "là"
     },
     {
-      "start_s": 1.11,
-      "duration_ms": 260,
+      "start_s": 0.91,
+      "duration_ms": 460,
       "contour_semitones_10pt": [
+        -0.63,
         -0.88,
-        -0.88,
-        -1.32,
-        -1.79,
-        -2.27,
-        -2.38,
-        -2.22,
-        -2.43,
-        -2.66,
+        -1.18,
+        -1.38,
+        -1.13,
+        -1.27,
+        -2.04,
+        -2.18,
+        -2.48,
         -2.88
       ],
-      "start_st": -0.88,
+      "start_st": -0.63,
       "end_st": -2.88,
       "min_st": -2.88,
-      "max_st": -0.88,
-      "min_position": 0.92,
-      "unvoiced_fraction": 0.22,
-      "unvoiced_mid_syllable": true,
-      "mean_h1_h2_db": 1.28,
-      "mean_hnr_db": 15.17,
-      "syllable": "người",
-      "align_confidence": 0.989
+      "max_st": -0.63,
+      "min_position": 0.96,
+      "unvoiced_fraction": 0.13,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 1.52,
+      "mean_hnr_db": 17.12,
+      "syllable": "người"
     },
     {
       "start_s": 1.35,
@@ -107,8 +104,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": -0.65,
       "mean_hnr_db": 11.76,
-      "syllable": "ở",
-      "align_confidence": 0.996
+      "syllable": "ở"
     },
     {
       "start_s": 1.46,
@@ -134,8 +130,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 10.29,
       "mean_hnr_db": 19.27,
-      "syllable": "đâu",
-      "align_confidence": 0.998
+      "syllable": "đâu"
     }
   ]
 }

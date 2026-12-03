@@ -107,6 +107,7 @@ def main():
     ap.add_argument("--out", default=None, type=Path, help="default: <ref>/reference_final.json")
     a = ap.parse_args()
     out = a.out or a.ref / "reference_final.json"
+    tf.segmenter_for_reference(a.ref)      # label the reference with the method its folder was built with
 
     with open(a.phrases, encoding="utf-8") as f:
         phrases = [dict(num=int(r["num"]), text=r["text"]) for r in csv.DictReader(f)]

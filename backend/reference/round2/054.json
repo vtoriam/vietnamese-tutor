@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 19.81,
       "mean_hnr_db": 20.52,
-      "syllable": "hôm",
-      "align_confidence": 0.957
+      "syllable": "hôm"
     },
     {
       "start_s": 0.88,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.39,
       "mean_hnr_db": 14.42,
-      "syllable": "qua",
-      "align_confidence": 0.943
+      "syllable": "qua"
     }
   ]
 }

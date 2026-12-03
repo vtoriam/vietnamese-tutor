@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 4.04,
       "mean_hnr_db": 13.49,
-      "syllable": "rất",
-      "align_confidence": 0.999
+      "syllable": "rất"
     },
     {
       "start_s": 0.8,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 24.84,
       "mean_hnr_db": 21.31,
-      "syllable": "vui",
-      "align_confidence": 0.999
+      "syllable": "vui"
     },
     {
       "start_s": 1.07,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 10.01,
       "mean_hnr_db": 10.66,
-      "syllable": "được",
-      "align_confidence": 0.989
+      "syllable": "được"
     },
     {
       "start_s": 1.32,
@@ -107,8 +104,7 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": null,
       "mean_hnr_db": 2.17,
-      "syllable": "gặp",
-      "align_confidence": 0.918
+      "syllable": "gặp"
     },
     {
       "start_s": 1.53,
@@ -134,8 +130,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 12.2,
       "mean_hnr_db": 9.5,
-      "syllable": "bạn",
-      "align_confidence": 0.998
+      "syllable": "bạn"
     }
   ]
 }

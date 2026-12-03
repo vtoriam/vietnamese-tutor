@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 12.73,
       "mean_hnr_db": 20.37,
-      "syllable": "tôi",
-      "align_confidence": 0.998
+      "syllable": "tôi"
     },
     {
       "start_s": 0.82,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 28.25,
       "mean_hnr_db": 17.17,
-      "syllable": "bị",
-      "align_confidence": 0.997
+      "syllable": "bị"
     },
     {
       "start_s": 1.03,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 15.53,
       "mean_hnr_db": 19.51,
-      "syllable": "đau",
-      "align_confidence": 0.944
+      "syllable": "đau"
     },
     {
       "start_s": 1.25,
@@ -107,8 +104,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.71,
       "mean_hnr_db": 15.57,
-      "syllable": "bụng",
-      "align_confidence": 0.61
+      "syllable": "bụng"
     }
   ]
 }

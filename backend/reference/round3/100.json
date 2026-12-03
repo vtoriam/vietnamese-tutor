@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 4.58,
       "mean_hnr_db": 10.6,
-      "syllable": "mệt",
-      "align_confidence": 0.319
+      "syllable": "mệt"
     },
     {
       "start_s": 0.87,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.62,
       "mean_hnr_db": 5.89,
-      "syllable": "quá",
-      "align_confidence": 0.15
+      "syllable": "quá"
     }
   ]
 }

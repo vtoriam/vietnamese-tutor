@@ -715,7 +715,8 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         llm_done = time.perf_counter()
         with attempts_lock:
             attempts[attempt_id]["feedback_source"] = feedback_source       # for the study log
-        print(f"attempt {attempt_id}: transcribe {asr_done - started:.1f}s, pitch {pitch_done - asr_done:+.1f}s "
+        from transcribe import asr_device
+        print(f"attempt {attempt_id}: transcribe {asr_done - started:.1f}s ({asr_device()}), pitch {pitch_done - asr_done:+.1f}s "
               f"(parallel), feedback {llm_done - pitch_done:.1f}s [{feedback_source}], "
               f"total {llm_done - started:.1f}s", flush=True)
         acoustic_tone_indices = {
@@ -760,15 +761,10 @@ def warm_up():
     """Load PhoWhisper and run the pitch tracker once when the server starts, so the
     first recording doesn't wait for model loading (the frontend gives up at 45 s)."""
     import numpy as np
-    import torch
     import tone_features
-    from transcribe import DEFAULT_MODEL, SAMPLE_RATE, _load
+    from transcribe import SAMPLE_RATE, warm_up as warm_up_asr
 
-    processor, model, device = _load(DEFAULT_MODEL)
-    silence = np.zeros(SAMPLE_RATE, dtype=np.float32)              # 1 s
-    inputs = processor(silence, sampling_rate=SAMPLE_RATE, return_tensors="pt").to(device)
-    with torch.no_grad():
-        model.generate(inputs.input_features, language="vi", task="transcribe", max_new_tokens=5)
+    print(f"PhoWhisper ready on {warm_up_asr()}", flush=True)       # cuda / mps (Mac GPU) / cpu
 
     t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
     tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))

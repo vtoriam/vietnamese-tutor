@@ -26,8 +26,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.74,
       "mean_hnr_db": 22.55,
-      "syllable": "cho",
-      "align_confidence": 0.996
+      "syllable": "cho"
     },
     {
       "start_s": 0.9,
@@ -53,8 +52,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.68,
       "mean_hnr_db": 22.47,
-      "syllable": "tôi",
-      "align_confidence": 0.998
+      "syllable": "tôi"
     },
     {
       "start_s": 1.19,
@@ -80,8 +78,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 18.28,
       "mean_hnr_db": 20.34,
-      "syllable": "hai",
-      "align_confidence": 0.987
+      "syllable": "hai"
     },
     {
       "start_s": 1.41,
@@ -107,8 +104,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 8.37,
       "mean_hnr_db": 12.44,
-      "syllable": "cốc",
-      "align_confidence": 0.64
+      "syllable": "cốc"
     },
     {
       "start_s": 1.62,
@@ -134,8 +130,7 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 2.69,
       "mean_hnr_db": 6.87,
-      "syllable": "trà",
-      "align_confidence": 0.808
+      "syllable": "trà"
     },
     {
       "start_s": 1.86,
@@ -161,8 +156,7 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 6.28,
       "mean_hnr_db": 10.57,
-      "syllable": "đá",
-      "align_confidence": 0.996
+      "syllable": "đá"
     }
   ]
 }
