@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 4.13,
       "mean_hnr_db": 12.46,
-      "syllable": "trà"
+      "syllable": "trà",
+      "align_confidence": 0.58
     },
     {
       "start_s": 0.89,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.9,
       "mean_hnr_db": 9.34,
-      "syllable": "đá"
+      "syllable": "đá",
+      "align_confidence": 0.962
     }
   ]
 }

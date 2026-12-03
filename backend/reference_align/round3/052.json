@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 36.3,
       "mean_hnr_db": 23.71,
-      "syllable": "hôm"
+      "syllable": "hôm",
+      "align_confidence": 0.984
     },
     {
       "start_s": 0.84,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 26.56,
       "mean_hnr_db": 22.43,
-      "syllable": "nay"
+      "syllable": "nay",
+      "align_confidence": 0.998
     }
   ]
 }

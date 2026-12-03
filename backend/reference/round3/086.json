@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 11.06,
       "mean_hnr_db": 23.37,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.999
     },
     {
       "start_s": 0.84,
@@ -52,59 +53,62 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 30.87,
       "mean_hnr_db": 22.66,
-      "syllable": "bị"
+      "syllable": "bị",
+      "align_confidence": 0.989
     },
     {
       "start_s": 1.08,
-      "duration_ms": 310,
+      "duration_ms": 250,
       "contour_semitones_10pt": [
         2.87,
-        1.76,
+        1.87,
         1.62,
-        1.96,
+        1.62,
+        2.12,
         2.37,
-        2.57,
+        2.62,
         2.37,
-        1.09,
-        0.73,
-        -0.38
+        2.32,
+        0.12
       ],
       "start_st": 2.87,
-      "end_st": -0.38,
-      "min_st": -0.38,
+      "end_st": 0.12,
+      "min_st": 0.12,
       "max_st": 2.87,
       "min_position": 1.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 20.56,
-      "mean_hnr_db": 17.37,
-      "syllable": "đau"
+      "mean_h1_h2_db": 22.96,
+      "mean_hnr_db": 19.79,
+      "syllable": "đau",
+      "align_confidence": 0.995
     },
     {
-      "start_s": 1.37,
-      "duration_ms": 230,
+      "start_s": 1.31,
+      "duration_ms": 290,
       "contour_semitones_10pt": [
-        -0.88,
-        -1.13,
-        -1.63,
-        -2.04,
+        1.12,
+        0.87,
+        -0.35,
+        -1.29,
+        -1.85,
         -2.63,
         -2.88,
-        -3.21,
         -3.38,
-        -3.88,
+        -3.82,
         -3.88
       ],
-      "start_st": -0.88,
+      "start_st": 1.12,
       "end_st": -3.88,
       "min_st": -3.88,
-      "max_st": -0.88,
-      "min_position": 0.87,
+      "max_st": 1.12,
+      "min_position": 0.9,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 11.02,
-      "mean_hnr_db": 14.68,
-      "syllable": "đầu"
+      "mean_h1_h2_db": 11.2,
+      "mean_hnr_db": 13.3,
+      "syllable": "đầu",
+      "align_confidence": 0.998
     }
   ]
 }

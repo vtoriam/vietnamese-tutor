@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 0.77,
       "mean_hnr_db": 10.98,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.725
     },
     {
       "start_s": 0.85,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.06,
       "mean_hnr_db": 8.31,
-      "syllable": "ăn"
+      "syllable": "ăn",
+      "align_confidence": 0.945
     },
     {
       "start_s": 1.09,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": -2.3,
       "mean_hnr_db": 11.84,
-      "syllable": "chay"
+      "syllable": "chay",
+      "align_confidence": 0.741
     }
   ]
 }

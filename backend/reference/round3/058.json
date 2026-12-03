@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 15.46,
       "mean_hnr_db": 12.52,
-      "syllable": "bún"
+      "syllable": "bún",
+      "align_confidence": 0.685
     },
     {
       "start_s": 0.95,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.67,
       "mean_hnr_db": 11.18,
-      "syllable": "chả"
+      "syllable": "chả",
+      "align_confidence": 0.268
     }
   ]
 }

@@ -4,29 +4,57 @@
   "syllables": [
     {
       "start_s": 0.61,
-      "duration_ms": 370,
+      "duration_ms": 160,
       "contour_semitones_10pt": [
         3.37,
+        3.37,
+        3.23,
         3.12,
-        2.82,
+        2.87,
+        2.65,
         2.62,
-        2.73,
-        3.12,
-        3.12,
-        2.87,
-        2.87,
-        2.37
+        2.62,
+        2.62,
+        2.62
       ],
       "start_st": 3.37,
+      "end_st": 2.62,
+      "min_st": 2.62,
+      "max_st": 3.37,
+      "min_position": 0.56,
+      "unvoiced_fraction": 0.0,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 38.41,
+      "mean_hnr_db": 26.73,
+      "syllable": "hôm",
+      "align_confidence": 0.998
+    },
+    {
+      "start_s": 0.75,
+      "duration_ms": 230,
+      "contour_semitones_10pt": [
+        2.62,
+        2.76,
+        2.9,
+        3.12,
+        3.12,
+        3.12,
+        2.87,
+        2.87,
+        2.62,
+        2.37
+      ],
+      "start_st": 2.62,
       "end_st": 2.37,
       "min_st": 2.37,
-      "max_st": 3.37,
+      "max_st": 3.12,
       "min_position": 1.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 39.18,
-      "mean_hnr_db": 27.04,
-      "syllable": "hôm"
+      "mean_h1_h2_db": 37.48,
+      "mean_hnr_db": 27.25,
+      "syllable": "nay",
+      "align_confidence": 0.999
     },
     {
       "start_s": 1.08,
@@ -52,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 1.95,
       "mean_hnr_db": 7.66,
-      "syllable": "nay"
+      "syllable": "trời",
+      "align_confidence": 0.962
     },
     {
       "start_s": 1.23,
@@ -78,59 +107,35 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": -7.23,
       "mean_hnr_db": 5.93,
-      "syllable": "trời"
+      "syllable": "đẹp",
+      "align_confidence": 0.975
     },
     {
       "start_s": 1.51,
-      "duration_ms": 200,
+      "duration_ms": 340,
       "contour_semitones_10pt": [
         -3.38,
-        -4.18,
-        -4.85,
-        -5.54,
-        -5.85,
+        -4.57,
+        -5.63,
         -5.88,
         -6.13,
-        -6.13,
-        -6.13,
-        -5.88
-      ],
-      "start_st": -3.38,
-      "end_st": -5.88,
-      "min_st": -6.13,
-      "max_st": -3.38,
-      "min_position": 0.65,
-      "unvoiced_fraction": 0.0,
-      "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 0.45,
-      "mean_hnr_db": 9.6,
-      "syllable": "đẹp"
-    },
-    {
-      "start_s": 1.75,
-      "duration_ms": 100,
-      "contour_semitones_10pt": [
-        null,
-        null,
-        null,
-        null,
-        -0.04,
-        0.79,
-        1.29,
-        1.57,
-        1.84,
+        -5.91,
+        -5.29,
+        -2.52,
+        1.18,
         2.12
       ],
-      "start_st": -0.38,
+      "start_st": -3.38,
       "end_st": 2.12,
-      "min_st": -0.38,
+      "min_st": -6.13,
       "max_st": 2.12,
-      "min_position": 0.4,
-      "unvoiced_fraction": 0.36,
-      "unvoiced_mid_syllable": true,
-      "mean_h1_h2_db": 20.93,
-      "mean_hnr_db": 5.86,
-      "syllable": "quá"
+      "min_position": 0.38,
+      "unvoiced_fraction": 0.03,
+      "unvoiced_mid_syllable": false,
+      "mean_h1_h2_db": 5.21,
+      "mean_hnr_db": 7.97,
+      "syllable": "quá",
+      "align_confidence": 0.94
     }
   ]
 }

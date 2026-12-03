@@ -26,59 +26,62 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 5.77,
       "mean_hnr_db": 8.43,
-      "syllable": "bạn"
+      "syllable": "bạn",
+      "align_confidence": 0.985
     },
     {
       "start_s": 0.88,
-      "duration_ms": 280,
+      "duration_ms": 120,
       "contour_semitones_10pt": [
-        2.37,
-        2.34,
         2.37,
         2.37,
         2.37,
         2.12,
-        1.87,
-        1.18,
-        0.65,
-        -1.13
+        2.21,
+        2.37,
+        2.37,
+        2.37,
+        2.37,
+        2.37
       ],
       "start_st": 2.37,
-      "end_st": -1.13,
-      "min_st": -1.13,
+      "end_st": 2.37,
+      "min_st": 2.12,
       "max_st": 2.37,
-      "min_position": 1.0,
+      "min_position": 0.33,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 12.44,
-      "mean_hnr_db": 22.69,
-      "syllable": "tên"
+      "mean_h1_h2_db": 12.24,
+      "mean_hnr_db": 23.22,
+      "syllable": "tên",
+      "align_confidence": 0.998
     },
     {
-      "start_s": 1.14,
-      "duration_ms": 150,
+      "start_s": 0.98,
+      "duration_ms": 310,
       "contour_semitones_10pt": [
+        2.37,
+        2.37,
+        2.12,
+        1.54,
+        0.93,
         -1.13,
-        -1.38,
-        -1.46,
-        -1.88,
-        -2.29,
-        -2.46,
-        -2.63,
-        -3.04,
-        -3.21,
+        -1.79,
+        -2.41,
+        -3.02,
         -3.38
       ],
-      "start_st": -1.13,
+      "start_st": 2.37,
       "end_st": -3.38,
       "min_st": -3.38,
-      "max_st": -1.13,
-      "min_position": 0.93,
+      "max_st": 2.37,
+      "min_position": 0.97,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 4.63,
-      "mean_hnr_db": 15.3,
-      "syllable": "là"
+      "mean_h1_h2_db": 10.45,
+      "mean_hnr_db": 19.49,
+      "syllable": "là",
+      "align_confidence": 0.999
     },
     {
       "start_s": 1.36,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 5.91,
       "mean_hnr_db": 16.38,
-      "syllable": "gì"
+      "syllable": "gì",
+      "align_confidence": 0.987
     }
   ]
 }

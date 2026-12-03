@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 10.99,
       "mean_hnr_db": 14.97,
-      "syllable": "cứu"
+      "syllable": "cứu",
+      "align_confidence": 0.327
     },
     {
       "start_s": 0.85,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 16.43,
       "mean_hnr_db": 20.02,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.982
     },
     {
       "start_s": 1.1,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.35,
       "mean_hnr_db": 14.46,
-      "syllable": "với"
+      "syllable": "với",
+      "align_confidence": 0.641
     }
   ]
 }

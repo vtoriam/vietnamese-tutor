@@ -4,55 +4,57 @@
   "syllables": [
     {
       "start_s": 0.61,
-      "duration_ms": 150,
+      "duration_ms": 250,
       "contour_semitones_10pt": [
         3.12,
         2.62,
         2.62,
+        2.37,
+        2.37,
+        2.37,
+        2.54,
         2.62,
-        2.46,
-        2.37,
-        2.37,
-        2.37,
-        2.37,
-        2.37
+        2.87,
+        2.87
       ],
       "start_st": 3.12,
-      "end_st": 2.37,
+      "end_st": 2.87,
       "min_st": 2.37,
       "max_st": 3.12,
-      "min_position": 0.47,
+      "min_position": 0.28,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 20.57,
-      "mean_hnr_db": 21.52,
-      "syllable": "bao"
+      "mean_h1_h2_db": 21.02,
+      "mean_hnr_db": 23.56,
+      "syllable": "bao",
+      "align_confidence": 0.999
     },
     {
-      "start_s": 0.74,
-      "duration_ms": 400,
+      "start_s": 0.84,
+      "duration_ms": 300,
       "contour_semitones_10pt": [
-        2.37,
-        2.62,
-        2.84,
+        2.87,
         2.79,
         2.62,
         2.62,
+        2.62,
         2.87,
         2.87,
+        2.79,
         2.62,
         2.87
       ],
-      "start_st": 2.37,
+      "start_st": 2.87,
       "end_st": 2.87,
-      "min_st": 2.37,
+      "min_st": 2.62,
       "max_st": 2.87,
-      "min_position": 0.0,
+      "min_position": 0.13,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 24.2,
-      "mean_hnr_db": 27.82,
-      "syllable": "nhiêu"
+      "mean_h1_h2_db": 25.54,
+      "mean_hnr_db": 28.44,
+      "syllable": "nhiêu",
+      "align_confidence": 0.932
     },
     {
       "start_s": 1.2,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 7.72,
       "mean_hnr_db": 13.96,
-      "syllable": "tiền"
+      "syllable": "tiền",
+      "align_confidence": 0.999
     }
   ]
 }

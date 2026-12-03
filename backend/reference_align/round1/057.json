@@ -4,55 +4,57 @@
   "syllables": [
     {
       "start_s": 0.6,
-      "duration_ms": 150,
+      "duration_ms": 220,
       "contour_semitones_10pt": [
         -1.38,
-        -1.54,
+        -1.74,
         -1.88,
-        -1.88,
-        -2.13,
+        -2.21,
         -2.38,
-        -2.38,
-        -2.63,
-        -2.88,
-        -2.88
+        -2.68,
+        -2.46,
+        -2.1,
+        -1.63,
+        -1.38
       ],
       "start_st": -1.38,
-      "end_st": -2.88,
+      "end_st": -1.38,
       "min_st": -2.88,
       "max_st": -1.38,
-      "min_position": 0.87,
+      "min_position": 0.59,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 5.87,
-      "mean_hnr_db": 15.86,
-      "syllable": "bún"
+      "mean_h1_h2_db": 7.65,
+      "mean_hnr_db": 17.4,
+      "syllable": "bún",
+      "align_confidence": 0.63
     },
     {
-      "start_s": 0.73,
-      "duration_ms": 430,
+      "start_s": 0.8,
+      "duration_ms": 360,
       "contour_semitones_10pt": [
-        -2.63,
-        -1.93,
-        0.68,
+        -0.63,
+        1.62,
         2.12,
-        2.34,
-        0.68,
-        -1.29,
-        -2.13,
-        -3.24,
+        2.37,
+        1.12,
+        -0.63,
+        -1.63,
+        -2.38,
+        -3.63,
         -4.63
       ],
-      "start_st": -2.63,
+      "start_st": -0.63,
       "end_st": -4.63,
       "min_st": -4.63,
       "max_st": 2.37,
       "min_position": 1.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 12.02,
-      "mean_hnr_db": 17.56,
-      "syllable": "bò"
+      "mean_h1_h2_db": 11.53,
+      "mean_hnr_db": 16.95,
+      "syllable": "bò",
+      "align_confidence": 0.012
     },
     {
       "start_s": 1.14,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 5.32,
       "mean_hnr_db": 13.49,
-      "syllable": "huế"
+      "syllable": "huế",
+      "align_confidence": 0.889
     }
   ]
 }

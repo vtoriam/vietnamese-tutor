@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 2.74,
       "mean_hnr_db": 17.26,
-      "syllable": "nhà"
+      "syllable": "nhà",
+      "align_confidence": 0.994
     },
     {
       "start_s": 0.85,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 1.96,
       "mean_hnr_db": 8.39,
-      "syllable": "vệ"
+      "syllable": "vệ",
+      "align_confidence": 0.997
     },
     {
       "start_s": 1.13,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 16.37,
       "mean_hnr_db": 15.18,
-      "syllable": "sinh"
+      "syllable": "sinh",
+      "align_confidence": 0.998
     },
     {
       "start_s": 1.31,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": -5.4,
       "mean_hnr_db": 8.96,
-      "syllable": "ở"
+      "syllable": "ở",
+      "align_confidence": 0.998
     },
     {
       "start_s": 1.48,
@@ -130,7 +134,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 3.1,
       "mean_hnr_db": 16.42,
-      "syllable": "đâu"
+      "syllable": "đâu",
+      "align_confidence": 0.999
     }
   ]
 }

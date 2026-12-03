@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 0.85,
       "mean_hnr_db": 18.35,
-      "syllable": "ngày"
+      "syllable": "ngày",
+      "align_confidence": 0.988
     },
     {
       "start_s": 0.95,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 18.33,
       "mean_hnr_db": 23.43,
-      "syllable": "mai"
+      "syllable": "mai",
+      "align_confidence": 0.994
     }
   ]
 }

@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 19.27,
       "mean_hnr_db": 21.06,
-      "syllable": "xin"
+      "syllable": "xin",
+      "align_confidence": 0.986
     },
     {
       "start_s": 0.91,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 8.18,
       "mean_hnr_db": 12.56,
-      "syllable": "chào"
+      "syllable": "chào",
+      "align_confidence": 0.997
     }
   ]
 }

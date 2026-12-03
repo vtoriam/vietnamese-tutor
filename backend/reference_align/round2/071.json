@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.63,
       "mean_hnr_db": 14.79,
-      "syllable": "đắt"
+      "syllable": "đắt",
+      "align_confidence": 0.313
     },
     {
       "start_s": 0.89,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 11.81,
       "mean_hnr_db": 8.26,
-      "syllable": "quá"
+      "syllable": "quá",
+      "align_confidence": 0.041
     }
   ]
 }

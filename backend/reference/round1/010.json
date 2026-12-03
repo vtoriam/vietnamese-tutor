@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.53,
       "mean_hnr_db": 11.68,
-      "syllable": "bạn"
+      "syllable": "bạn",
+      "align_confidence": 0.998
     },
     {
       "start_s": 0.81,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 7.51,
       "mean_hnr_db": 10.47,
-      "syllable": "có"
+      "syllable": "có",
+      "align_confidence": 0.999
     },
     {
       "start_s": 1.12,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.02,
       "mean_hnr_db": 13.02,
-      "syllable": "rảnh"
+      "syllable": "rảnh",
+      "align_confidence": 0.741
     },
     {
       "start_s": 1.42,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.82,
       "mean_hnr_db": 17.85,
-      "syllable": "không"
+      "syllable": "không",
+      "align_confidence": 0.998
     }
   ]
 }

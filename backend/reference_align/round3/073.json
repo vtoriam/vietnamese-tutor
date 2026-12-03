@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 12.96,
       "mean_hnr_db": 12.1,
-      "syllable": "có"
+      "syllable": "có",
+      "align_confidence": 0.999
     },
     {
       "start_s": 0.87,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 15.66,
       "mean_hnr_db": 12.16,
-      "syllable": "trả"
+      "syllable": "trả",
+      "align_confidence": 0.91
     },
     {
       "start_s": 1.04,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 13.15,
       "mean_hnr_db": 11.79,
-      "syllable": "bằng"
+      "syllable": "bằng",
+      "align_confidence": 0.972
     },
     {
       "start_s": 1.31,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 12.86,
       "mean_hnr_db": 11.52,
-      "syllable": "thẻ"
+      "syllable": "thẻ",
+      "align_confidence": 0.972
     },
     {
       "start_s": 1.57,
@@ -130,7 +134,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.57,
       "mean_hnr_db": 5.24,
-      "syllable": "được"
+      "syllable": "được",
+      "align_confidence": 0.991
     },
     {
       "start_s": 1.79,
@@ -156,7 +161,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.29,
       "mean_hnr_db": 10.9,
-      "syllable": "không"
+      "syllable": "không",
+      "align_confidence": 0.969
     }
   ]
 }

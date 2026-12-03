@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 22.42,
       "mean_hnr_db": 25.95,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.984
     },
     {
       "start_s": 0.89,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 36.57,
       "mean_hnr_db": 24.49,
-      "syllable": "không"
+      "syllable": "không",
+      "align_confidence": 0.998
     },
     {
       "start_s": 1.15,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 16.49,
       "mean_hnr_db": 16.09,
-      "syllable": "thích"
+      "syllable": "thích",
+      "align_confidence": 0.978
     }
   ]
 }

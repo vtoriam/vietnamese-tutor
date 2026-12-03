@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 5.13,
       "mean_hnr_db": 16.49,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.991
     },
     {
       "start_s": 0.85,
@@ -52,59 +53,62 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 2.46,
       "mean_hnr_db": 14.64,
-      "syllable": "tên"
+      "syllable": "tên",
+      "align_confidence": 0.999
     },
     {
       "start_s": 1.01,
-      "duration_ms": 190,
+      "duration_ms": 260,
       "contour_semitones_10pt": [
         -0.13,
-        -0.41,
-        -0.88,
-        -1.21,
-        -1.85,
-        -2.52,
-        -2.88,
-        -3.32,
-        -3.63,
+        -0.6,
+        -1.07,
+        -1.96,
+        -2.77,
+        -3.24,
+        -3.96,
+        -4.63,
+        -4.38,
         -3.88
       ],
       "start_st": -0.13,
       "end_st": -3.88,
-      "min_st": -3.88,
+      "min_st": -4.63,
       "max_st": -0.13,
-      "min_position": 0.95,
+      "min_position": 0.77,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 0.34,
-      "mean_hnr_db": 13.96,
-      "syllable": "là"
+      "mean_h1_h2_db": 1.41,
+      "mean_hnr_db": 12.85,
+      "syllable": "là",
+      "align_confidence": 0.999
     },
     {
-      "start_s": 1.18,
-      "duration_ms": 380,
+      "start_s": 1.25,
+      "duration_ms": 310,
       "contour_semitones_10pt": [
-        -4.38,
-        -4.63,
-        -3.54,
-        -1.96,
-        -0.66,
-        -0.35,
+        -3.63,
+        -2.77,
+        -1.43,
+        -0.63,
+        -0.38,
+        0.18,
         0.37,
         0.37,
         0.37,
         0.62
       ],
-      "start_st": -4.38,
+      "start_st": -3.63,
       "end_st": 0.62,
-      "min_st": -4.63,
+      "min_st": -3.63,
       "max_st": 0.62,
-      "min_position": 0.03,
+      "min_position": 0.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 6.33,
-      "mean_hnr_db": 15.21,
-      "syllable": "minh"
+      "mean_h1_h2_db": 7.47,
+      "mean_hnr_db": 16.42,
+      "syllable": "minh",
+      "align_confidence": 0.995
     }
   ]
 }

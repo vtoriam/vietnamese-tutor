@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 20.21,
       "mean_hnr_db": 24.42,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.95
     },
     {
       "start_s": 0.78,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 27.7,
       "mean_hnr_db": 13.53,
-      "syllable": "bị"
+      "syllable": "bị",
+      "align_confidence": 0.998
     },
     {
       "start_s": 1.06,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.06,
       "mean_hnr_db": 16.67,
-      "syllable": "sốt"
+      "syllable": "sốt",
+      "align_confidence": 0.961
     }
   ]
 }

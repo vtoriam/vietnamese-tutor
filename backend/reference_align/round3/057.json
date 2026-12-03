@@ -4,55 +4,57 @@
   "syllables": [
     {
       "start_s": 0.6,
-      "duration_ms": 150,
+      "duration_ms": 250,
       "contour_semitones_10pt": [
         -1.38,
-        -2.04,
-        -2.38,
-        -2.63,
-        -2.88,
+        -2.32,
+        -2.77,
         -3.21,
-        -3.38,
-        -3.46,
-        -3.63,
-        -3.38
+        -3.6,
+        -3.41,
+        -2.79,
+        -2.27,
+        -1.32,
+        -0.38
       ],
       "start_st": -1.38,
-      "end_st": -3.38,
+      "end_st": -0.38,
       "min_st": -3.63,
-      "max_st": -1.38,
-      "min_position": 0.73,
+      "max_st": -0.38,
+      "min_position": 0.44,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 8.75,
-      "mean_hnr_db": 12.36,
-      "syllable": "bún"
+      "mean_h1_h2_db": 13.6,
+      "mean_hnr_db": 12.22,
+      "syllable": "bún",
+      "align_confidence": 0.659
     },
     {
-      "start_s": 0.73,
-      "duration_ms": 370,
+      "start_s": 0.83,
+      "duration_ms": 270,
       "contour_semitones_10pt": [
-        -3.38,
-        -2.6,
-        -1.57,
-        1.12,
-        1.26,
-        0.62,
-        -0.71,
+        -0.13,
+        1.62,
+        1.37,
+        0.87,
+        0.37,
+        -0.88,
         -1.63,
-        -2.6,
+        -2.13,
+        -2.63,
         -3.38
       ],
-      "start_st": -3.38,
+      "start_st": -0.13,
       "end_st": -3.38,
       "min_st": -3.38,
       "max_st": 1.62,
-      "min_position": 0.0,
+      "min_position": 1.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 11.94,
-      "mean_hnr_db": 12.93,
-      "syllable": "bò"
+      "mean_h1_h2_db": 9.02,
+      "mean_hnr_db": 13.29,
+      "syllable": "bò",
+      "align_confidence": 0.038
     },
     {
       "start_s": 1.17,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 11.05,
       "mean_hnr_db": 12.85,
-      "syllable": "huế"
+      "syllable": "huế",
+      "align_confidence": 0.777
     }
   ]
 }

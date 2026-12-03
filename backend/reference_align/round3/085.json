@@ -26,59 +26,62 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.15,
       "mean_hnr_db": 22.34,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.966
     },
     {
       "start_s": 0.86,
-      "duration_ms": 100,
+      "duration_ms": 360,
       "contour_semitones_10pt": [
         4.12,
-        4.09,
-        3.82,
         3.62,
-        3.51,
-        3.37,
-        3.21,
-        2.93,
-        2.65,
-        2.62
-      ],
-      "start_st": 4.12,
-      "end_st": 2.62,
-      "min_st": 2.62,
-      "max_st": 4.12,
-      "min_position": 0.9,
-      "unvoiced_fraction": 0.0,
-      "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 27.97,
-      "mean_hnr_db": 18.46,
-      "syllable": "bị"
-    },
-    {
-      "start_s": 1.06,
-      "duration_ms": 320,
-      "contour_semitones_10pt": [
+        2.87,
+        1.69,
+        -1.02,
         -2.38,
         -2.13,
         -2.63,
-        -3.13,
+        -3.38,
+        -3.88
+      ],
+      "start_st": 4.12,
+      "end_st": -3.88,
+      "min_st": -3.88,
+      "max_st": 4.12,
+      "min_position": 1.0,
+      "unvoiced_fraction": 0.16,
+      "unvoiced_mid_syllable": true,
+      "mean_h1_h2_db": 11.24,
+      "mean_hnr_db": 12.62,
+      "syllable": "bị",
+      "align_confidence": 0.926
+    },
+    {
+      "start_s": 1.2,
+      "duration_ms": 180,
+      "contour_semitones_10pt": [
         -3.63,
         -3.63,
-        -2.54,
-        1.15,
+        -3.63,
+        -2.88,
+        -2.38,
+        -0.63,
+        2.12,
         2.37,
+        2.62,
         3.37
       ],
-      "start_st": -2.38,
+      "start_st": -3.63,
       "end_st": 3.37,
       "min_st": -3.63,
       "max_st": 3.37,
-      "min_position": 0.41,
+      "min_position": 0.0,
       "unvoiced_fraction": 0.0,
       "unvoiced_mid_syllable": false,
-      "mean_h1_h2_db": 15.21,
-      "mean_hnr_db": 12.59,
-      "syllable": "ốm"
+      "mean_h1_h2_db": 25.38,
+      "mean_hnr_db": 13.45,
+      "syllable": "ốm",
+      "align_confidence": 0.295
     }
   ]
 }

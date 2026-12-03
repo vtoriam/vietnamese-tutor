@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 33.18,
       "mean_hnr_db": 24.38,
-      "syllable": "sân"
+      "syllable": "sân",
+      "align_confidence": 0.998
     },
     {
       "start_s": 0.75,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 28.47,
       "mean_hnr_db": 24.33,
-      "syllable": "bay"
+      "syllable": "bay",
+      "align_confidence": 0.997
     }
   ]
 }

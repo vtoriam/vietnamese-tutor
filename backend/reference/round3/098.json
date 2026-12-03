@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 16.58,
       "mean_hnr_db": 16.77,
-      "syllable": "không"
+      "syllable": "không",
+      "align_confidence": 0.992
     },
     {
       "start_s": 0.89,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 21.61,
       "mean_hnr_db": 21.67,
-      "syllable": "sao"
+      "syllable": "sao",
+      "align_confidence": 0.993
     }
   ]
 }

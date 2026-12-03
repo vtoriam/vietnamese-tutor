@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 14.23,
       "mean_hnr_db": 12.48,
-      "syllable": "bác"
+      "syllable": "bác",
+      "align_confidence": 0.999
     },
     {
       "start_s": 0.96,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 24.57,
       "mean_hnr_db": 13.08,
-      "syllable": "sĩ"
+      "syllable": "sĩ",
+      "align_confidence": 0.885
     }
   ]
 }

@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 23.79,
       "mean_hnr_db": 25.31,
-      "syllable": "ngon"
+      "syllable": "ngon",
+      "align_confidence": 0.548
     },
     {
       "start_s": 0.9,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.88,
       "mean_hnr_db": 10.57,
-      "syllable": "quá"
+      "syllable": "quá",
+      "align_confidence": 0.972
     }
   ]
 }

@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 7.98,
       "mean_hnr_db": 13.17,
-      "syllable": "bún"
+      "syllable": "bún",
+      "align_confidence": 0.63
     },
     {
       "start_s": 0.83,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 6.57,
       "mean_hnr_db": 12.06,
-      "syllable": "bò"
+      "syllable": "bò",
+      "align_confidence": 0.036
     },
     {
       "start_s": 1.15,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 12.74,
       "mean_hnr_db": 10.85,
-      "syllable": "huế"
+      "syllable": "huế",
+      "align_confidence": 0.935
     }
   ]
 }

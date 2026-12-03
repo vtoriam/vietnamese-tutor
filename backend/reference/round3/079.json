@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 16.79,
       "mean_hnr_db": 13.31,
-      "syllable": "dừng"
+      "syllable": "dừng",
+      "align_confidence": 0.898
     },
     {
       "start_s": 0.87,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.59,
       "mean_hnr_db": 6.23,
-      "syllable": "ở"
+      "syllable": "ở",
+      "align_confidence": 0.997
     },
     {
       "start_s": 1.07,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 11.31,
       "mean_hnr_db": 17.51,
-      "syllable": "đây"
+      "syllable": "đây",
+      "align_confidence": 0.999
     }
   ]
 }

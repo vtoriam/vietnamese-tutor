@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 29.12,
       "mean_hnr_db": 24.04,
-      "syllable": "không"
+      "syllable": "không",
+      "align_confidence": 0.895
     },
     {
       "start_s": 0.86,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 12.78,
       "mean_hnr_db": 8.1,
-      "syllable": "có"
+      "syllable": "có",
+      "align_confidence": 0.515
     },
     {
       "start_s": 1.13,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.97,
       "mean_hnr_db": 13.12,
-      "syllable": "gì"
+      "syllable": "gì",
+      "align_confidence": 0.508
     }
   ]
 }

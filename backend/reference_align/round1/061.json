@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 4.41,
       "mean_hnr_db": 14.32,
-      "syllable": "cà"
+      "syllable": "cà",
+      "align_confidence": 0.998
     },
     {
       "start_s": 0.95,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 8.16,
       "mean_hnr_db": 21.08,
-      "syllable": "phê"
+      "syllable": "phê",
+      "align_confidence": 0.939
     },
     {
       "start_s": 1.28,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 3.5,
       "mean_hnr_db": 10.38,
-      "syllable": "sữa"
+      "syllable": "sữa",
+      "align_confidence": 0.981
     },
     {
       "start_s": 1.43,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": true,
       "mean_h1_h2_db": 8.61,
       "mean_hnr_db": 9.22,
-      "syllable": "đá"
+      "syllable": "đá",
+      "align_confidence": 0.942
     }
   ]
 }

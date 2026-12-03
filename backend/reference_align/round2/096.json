@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": -5.29,
       "mean_hnr_db": 13.17,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.971
     },
     {
       "start_s": 0.86,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 16.33,
       "mean_hnr_db": 17.28,
-      "syllable": "thích"
+      "syllable": "thích",
+      "align_confidence": 0.983
     }
   ]
 }

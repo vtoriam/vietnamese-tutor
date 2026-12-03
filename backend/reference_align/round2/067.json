@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 7.82,
       "mean_hnr_db": 13.77,
-      "syllable": "món"
+      "syllable": "món",
+      "align_confidence": 0.66
     },
     {
       "start_s": 0.79,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 19.61,
       "mean_hnr_db": 19.18,
-      "syllable": "này"
+      "syllable": "này",
+      "align_confidence": 0.99
     },
     {
       "start_s": 1.02,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 3.48,
       "mean_hnr_db": 14.03,
-      "syllable": "là"
+      "syllable": "là",
+      "align_confidence": 0.996
     },
     {
       "start_s": 1.38,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 15.73,
       "mean_hnr_db": 15.98,
-      "syllable": "gì"
+      "syllable": "gì",
+      "align_confidence": 0.993
     }
   ]
 }

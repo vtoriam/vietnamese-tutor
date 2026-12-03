@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 35.09,
       "mean_hnr_db": 24.95,
-      "syllable": "đi"
+      "syllable": "đi",
+      "align_confidence": 0.53
     },
     {
       "start_s": 0.87,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 22.92,
       "mean_hnr_db": 13.4,
-      "syllable": "thẳng"
+      "syllable": "thẳng",
+      "align_confidence": 0.581
     }
   ]
 }

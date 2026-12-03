@@ -26,7 +26,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 21.72,
       "mean_hnr_db": 25.02,
-      "syllable": "tôi"
+      "syllable": "tôi",
+      "align_confidence": 0.994
     },
     {
       "start_s": 0.87,
@@ -52,7 +53,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 24.31,
       "mean_hnr_db": 24.33,
-      "syllable": "tên"
+      "syllable": "tên",
+      "align_confidence": 0.998
     },
     {
       "start_s": 1.11,
@@ -78,7 +80,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 10.29,
       "mean_hnr_db": 9.45,
-      "syllable": "là"
+      "syllable": "là",
+      "align_confidence": 0.997
     },
     {
       "start_s": 1.31,
@@ -104,7 +107,8 @@
       "unvoiced_mid_syllable": false,
       "mean_h1_h2_db": 9.08,
       "mean_hnr_db": 13.7,
-      "syllable": "minh"
+      "syllable": "minh",
+      "align_confidence": 0.369
     }
   ]
 }
