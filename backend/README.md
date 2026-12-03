@@ -80,6 +80,7 @@ Set these when starting the API, e.g. `LLM_MODEL=claude-haiku-5-5 uvicorn api:ap
 |---|---|---|
 | `LLM_MODEL` | `claude-sonnet-5-5` | Model that writes phrase feedback (`claude-haiku-5-5` is fastest). Single-word tone drills don't use the LLM. |
 | `SEGMENTER` | `auto` | How phrases are cut into syllables. `auto` uses the forced aligner only if its model is downloaded (`python3 download_aligner.py`) **and** `reference_align/` was built with the same method; otherwise energy dips. `align` forces it (for building), `energy` never uses it. |
+| `NATIVE_AUDIO_PLAYBACK` | off | Lets learners hear the native reference speaker's recordings. **Leave off** unless that speaker has agreed in writing: their consent covers analysis and listening by the research team only. The pitch check works without it. |
 | `SAVE_DEBUG_AUDIO` | off | Developer testing only: keeps a copy of each recording in `vietnam/debug-audio/`. Never on for participants. |
 
 **Speed.** The pitch check runs alongside PhoWhisper instead of after it; pitch tracking uses a 0.25-semitone grid

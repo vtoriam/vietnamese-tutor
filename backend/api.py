@@ -40,6 +40,10 @@ AUDIO_FILES = {
 # contour and tolerance per syllable over 2-3 takes; the clips (reference-clips/,
 # outside the repo - participant audio is never committed) are the model audio.
 # Practice-list prompt ids are "native_<phrase number>", e.g. native_013.
+# Playing the native reference speaker's recordings to learners is OFF unless NATIVE_AUDIO_PLAYBACK=1:
+# their consent form says only the research team will listen to them. Turn it on only with written
+# agreement from the speaker (and the supervisor's OK). The pitch check doesn't need playback.
+NATIVE_AUDIO_PLAYBACK = os.getenv("NATIVE_AUDIO_PLAYBACK") == "1"
 # Developer testing only: set SAVE_DEBUG_AUDIO=1 to keep a copy of each recording in vietnam/debug-audio
 # (outside the repo). Leave it unset for participants - their audio must not be kept.
 DEBUG_AUDIO_DIR = (Path(__file__).resolve().parent.parent.parent / "debug-audio") if os.getenv("SAVE_DEBUG_AUDIO") else None
@@ -851,6 +855,12 @@ def calibrate_session(session_id: str, audio: list[UploadFile] = File(...)):
 async def get_prompt_audio(prompt_id: str):
     match = NATIVE_PROMPT.match(prompt_id)
     if match:                                            # the native speaker's recording of that phrase
+        if not NATIVE_AUDIO_PLAYBACK:
+            # The reference speaker's consent covers analysing the recordings (pitch numbers) and
+            # listening by the research team only - not playing them to learners.
+            raise HTTPException(status_code=403, detail={
+                "code": "PLAYBACK_DISABLED",
+                "message": "Playback of the reference speaker's recordings is switched off (consent)."})
         audio_path = REFERENCE_CLIPS / MODEL_AUDIO_ROUND / f"{match.group(1)}.wav"
         if not audio_path.is_file():
             raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Audio file not found"})

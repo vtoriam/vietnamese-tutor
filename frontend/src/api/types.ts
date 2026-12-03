@@ -14,8 +14,11 @@ export interface paths {
         /**
          * Get the reference recording for a prompt
          * @description Prompt ids "native_<phrase number>" (List A, List B, Practice) return the
-         *     native reference speaker's recording (audio/wav). The original pilot ids
-         *     return their recording in backend/Audio (audio/mp4).
+         *     native reference speaker's recording (audio/wav) - but only when the server
+         *     runs with NATIVE_AUDIO_PLAYBACK=1; otherwise 403 PLAYBACK_DISABLED, because
+         *     that speaker's consent covers analysis and listening by the research team
+         *     only. The frontend hides the native player when the audio won't load.
+         *     The original pilot ids return their recording in backend/Audio (audio/mp4).
          */
         get: operations["getPromptAudio"];
         put?: never;
