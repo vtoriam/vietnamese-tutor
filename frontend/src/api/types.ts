@@ -206,6 +206,18 @@ export interface components {
              * @enum {string}
              */
             feedback_source?: "llm" | "local_no_issues" | "local_llm_failed";
+            pipeline?: components["schemas"]["PipelineVersion"];
+        };
+        /** @description Study log. What judged the attempt, so results from different versions aren't mixed up. */
+        PipelineVersion: {
+            /** @description Git commit of the backend; "+changes" if files were edited since */
+            code: string;
+            /** @description Native reference folder and build date, e.g. "reference_align (built 2026-12-03)" */
+            reference: string;
+            /** @enum {string} */
+            segmenter: "align" | "energy";
+            /** @description Main tone-check settings in words */
+            settings: string;
         };
         Feedback: {
             /**

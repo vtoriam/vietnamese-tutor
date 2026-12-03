@@ -371,6 +371,26 @@ components:
             Study log. "llm" = written by the LLM; "local_no_issues" = nothing to explain, so plain-code
             praise was used without calling the LLM; "local_llm_failed" = the LLM call failed and the
             same evidence was turned into feedback by plain code.
+        pipeline:
+          $ref: "#/components/schemas/PipelineVersion"
+
+    PipelineVersion:
+      type: object
+      description: Study log. What judged the attempt, so results from different versions aren't mixed up.
+      required: [code, reference, segmenter, settings]
+      properties:
+        code:
+          type: string
+          description: Git commit of the backend; "+changes" if files were edited since
+        reference:
+          type: string
+          description: Native reference folder and build date, e.g. "reference_align (built 2026-12-03)"
+        segmenter:
+          type: string
+          enum: [align, energy]
+        settings:
+          type: string
+          description: Main tone-check settings in words
 
     Feedback:
       type: object
