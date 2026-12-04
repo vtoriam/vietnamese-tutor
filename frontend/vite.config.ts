@@ -10,5 +10,15 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  server: { allowedHosts: [".trycloudflare.com"] },
+  server: {
+    allowedHosts: [".trycloudflare.com"],
+    // Set VITE_API_BASE_URL=/api to send API calls through Vite to the local backend,
+    // so a phone needs only the one frontend tunnel.
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        rewrite: (p) => p.replace(/^\/api/, ""),
+      },
+    },
+  },
 });
