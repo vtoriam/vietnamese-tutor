@@ -47,12 +47,13 @@ export const PRACTICE_LISTS: PracticeList[] = [
       : "Demo: 4 items, mixed difficulty. Do the voice check first.",
     devOnly: true,
   })),
-  // Final presentation (?list=final, also listed with ?dev): one tone drill to say right and then
-  // wrong, one phrase with AI feedback, one easy phrase, then the six-tone summary. See DEMO.md.
+  // Final presentation (?list=final, also listed with ?dev): a tone drill to say right and then wrong,
+  // a single word, short and longer phrases with AI feedback, and a sentence, covering five of the
+  // six tones and three topics, then the six-tone summary. See DEMO.md.
   {
     id: "final",
     name: "Final presentation demo",
-    description: "3 items: “tá” (say it right, then flat), “Cảm ơn” (one tone wrong) and “Xin chào”. Do the voice check first.",
+    description: "5 items: “tá” (say it right, then flat), “Phở”, “Cảm ơn”, “Cà phê sữa đá” and “Bây giờ là mấy giờ?”. Do the voice check first.",
     prompts: finalDemo as Prompt[],
     devOnly: true,
   },

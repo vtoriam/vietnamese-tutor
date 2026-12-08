@@ -1165,3 +1165,123 @@ button.progress-dot:focus-visible {
   color: var(--foreground);
   font-size: 0.9rem;
 }
+
+/* Research survey */
+.survey-card {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.survey-card h2 {
+  margin: 4px 0 8px;
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+
+.survey-intro,
+.survey-hint,
+.survey-missing,
+.survey-scale-labels {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.survey-group {
+  margin: 20px 0 4px;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.survey-question {
+  margin: 14px 0;
+  padding: 0;
+  border: 0;
+}
+
+.survey-question legend {
+  margin-bottom: 8px;
+  font-weight: 550;
+}
+
+.survey-optional {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.survey-hint {
+  margin: -4px 0 8px;
+}
+
+.survey-choices,
+.survey-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.survey-scale .survey-option {
+  flex: 1;
+  min-width: 44px;
+}
+
+.survey-option {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.survey-option:hover {
+  border-color: var(--accent);
+}
+
+.survey-option-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.survey-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.survey-question textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  resize: vertical;
+}
+
+.survey-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  border-radius: 14px;
+}
+
+.survey-missing {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.survey-error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--destructive);
+  border-radius: 12px;
+}
+
+.survey-error p {
+  margin-bottom: 8px;
+}

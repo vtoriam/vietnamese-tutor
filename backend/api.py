@@ -12,8 +12,10 @@ import wave
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from datetime import datetime, timezone
+import json
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
 import numpy as np
 
@@ -50,6 +52,10 @@ DEBUG_AUDIO_DIR = (Path(__file__).resolve().parent.parent.parent / "debug-audio"
 NATIVE_PROMPT = re.compile(r"^native_(\d{3})$")
 REFERENCE_CLIPS = Path(os.getenv(
     "REFERENCE_CLIPS_DIR", Path(__file__).resolve().parent.parent.parent / "reference-clips"))
+# Survey answers (one JSON line per answer, one file per session) are saved outside the repo:
+# the repo is public and participant data must never be committed.
+SURVEY_DIR = Path(os.getenv(
+    "SURVEY_DIR", Path(__file__).resolve().parent.parent.parent / "survey-responses"))
 MODEL_AUDIO_ROUND = "round1"         # round 1 is the cleanest recording (never excluded for noise)
 
 
@@ -61,6 +67,43 @@ def native_reference():
         return load_reference()
     except (OSError, ValueError):
         return {}
+
+
+_PIPELINE = None
+
+
+def pipeline_version():
+    """What judged an attempt, stamped on each one for the study log: the code version (git
+    commit, '+changes' if files were edited since), the reference used and its build date, how
+    phrases were cut, and the main settings. Worked out once per server start."""
+    global _PIPELINE
+    if _PIPELINE is None:
+        import json
+        import tone_features
+        from compare import REFERENCE, MIN_TOLERANCE_ST
+
+        def git(*args):
+            try:
+                out = subprocess.run(["git", *args], cwd=Path(__file__).parent,
+                                     capture_output=True, text=True, timeout=5)
+                return out.stdout.strip() if out.returncode == 0 else None
+            except (OSError, subprocess.SubprocessError):
+                return None
+        commit = git("rev-parse", "--short", "HEAD") or "unknown"
+        if git("status", "--porcelain", "--untracked-files=no", "--", "."):
+            commit += "+changes"
+        try:
+            ref = json.loads(Path(REFERENCE).read_text(encoding="utf-8"))
+            built = ref.get("built")
+        except (OSError, ValueError):
+            built = None
+        _PIPELINE = {
+            "code": commit,
+            "reference": f"{Path(REFERENCE).parent.name} (built {built})",
+            "segmenter": tone_features.segmenter_in_use(),
+            "settings": f"tolerance floor {MIN_TOLERANCE_ST} st, pitch grid {tone_features.PITCH_RESOLUTION} st",
+        }
+    return _PIPELINE
 
 
 # Single-word tone drills (ma/ta/la x 6 tones = phrases 34-51): pitch check only, no ASR or LLM.
@@ -560,6 +603,7 @@ app.add_middleware(
 sessions = {}
 attempts = {}
 attempts_lock = Lock()
+survey_lock = Lock()
 
 
 def utc_now():
@@ -622,6 +666,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
             return
         if duration > MAX_DURATION_SECONDS:
             error_attempt(attempt_id, "AUDIO_TOO_LONG", "The recording was longer than 5 seconds.")
+            return
+        from audio_quality import check as check_audio_quality
+        problem = check_audio_quality(wav_path)   # too quiet / distorted / noisy: ask for a new take
+        if problem:
+            error_attempt(attempt_id, problem["code"], problem["message"])
             return
 
         learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
@@ -765,6 +814,7 @@ def warm_up():
     from transcribe import SAMPLE_RATE, warm_up as warm_up_asr
 
     print(f"PhoWhisper ready on {warm_up_asr()}", flush=True)       # cuda / mps (Mac GPU) / cpu
+    print(f"Pipeline: {pipeline_version()}", flush=True)            # stamped on every attempt
 
     t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
     tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))
@@ -910,6 +960,7 @@ async def create_attempt(
         "transcript": None,
         "feedback": None,
         "error": None,
+        "pipeline": pipeline_version(),
     }
     with attempts_lock:
         attempts[attempt_id] = attempt
@@ -926,6 +977,50 @@ async def create_attempt(
         process_attempt, attempt_id, source_path, target_text, session_id, prompt_id
     )
     return {"attempt_id": attempt_id, "status": "uploading"}
+
+
+class SurveyAnswer(BaseModel):
+    session_id: str
+    part: Literal["background", "item", "final"]
+    answers: dict[str, str | int | None]
+    list_id: str | None = None
+    prompt_id: str | None = None      # item part: the word or phrase the answers are about
+    attempt_id: str | None = None     # item part: the attempt whose feedback the learner rated
+
+
+def _app_verdict(attempt_id):
+    """What the app told the learner on that attempt, saved beside their rating of it."""
+    with attempts_lock:
+        attempt = attempts.get(attempt_id) if attempt_id else None
+        if attempt is None:
+            return None
+        feedback = attempt.get("feedback") or {}
+        return {
+            "status": attempt.get("status"),
+            "transcript": attempt.get("transcript"),
+            "summary": feedback.get("summary"),
+            "tone_check": feedback.get("tone_check"),
+            "pipeline": attempt.get("pipeline"),
+        }
+
+
+@app.post("/survey", status_code=201)
+def save_survey(body: SurveyAnswer):
+    """Appends one survey answer to survey-responses/<session_id>.jsonl (outside the repo)."""
+    if body.session_id not in sessions:
+        raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Unknown session_id"})
+    if body.part == "item" and not body.prompt_id:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_REQUEST", "message": "prompt_id is required for item answers"})
+    record = {
+        "received_at": utc_now(),
+        **body.model_dump(),
+        "app_verdict": _app_verdict(body.attempt_id) if body.part == "item" else None,
+    }
+    with survey_lock:
+        SURVEY_DIR.mkdir(parents=True, exist_ok=True)
+        with open(SURVEY_DIR / f"{body.session_id}.jsonl", "a", encoding="utf-8") as file:
+            file.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return {"saved": True}
 
 
 @app.get("/attempts/{attempt_id}")

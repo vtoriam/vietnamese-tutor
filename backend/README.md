@@ -89,6 +89,12 @@ Set these when starting the API, e.g. `LLM_MODEL=claude-haiku-5-5 uvicorn api:ap
 LLM call fails, the same evidence is turned into feedback by plain code (`feedback_source` in each attempt records which).
 Each attempt prints its timings (transcribe / pitch / feedback / total) in the backend terminal.
 
+**Recording quality and versions.** Recordings that are too quiet, distorted (clipped) or noisy are
+rejected with a "record again" message before any analysis (`audio_quality.py`; all native clips pass).
+The browser records the raw microphone signal (no noise suppression or automatic volume). Every attempt
+carries a `pipeline` stamp (code commit, reference and build date, segmenter, settings), also printed at
+start-up, so study results from different versions can be told apart. Nothing is written to disk.
+
 **Rebuild the reference after changing how audio is cut or pitch-tracked** (both take a few minutes):
 
 ```bash

@@ -31,6 +31,7 @@ tags:
   - name: sessions
   - name: attempts
   - name: audio
+  - name: survey
 
 paths:
   /audio/{prompt_id}:
@@ -240,6 +241,48 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /survey:
+    post:
+      tags: [survey]
+      summary: Save one survey answer
+      description: |
+        Appends the answer to survey-responses/<session_id>.jsonl, outside the repo
+        (participant data is never committed). For an "item" answer the server also
+        saves what the app told the learner on that attempt, so ratings can be
+        matched to the app's verdict.
+      operationId: saveSurvey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyAnswer"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [saved]
+                properties:
+                  saved:
+                    type: boolean
+        "400":
+          description: An item answer without prompt_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Unknown session_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
 components:
   responses:
     ServerError:
@@ -371,6 +414,26 @@ components:
             Study log. "llm" = written by the LLM; "local_no_issues" = nothing to explain, so plain-code
             praise was used without calling the LLM; "local_llm_failed" = the LLM call failed and the
             same evidence was turned into feedback by plain code.
+        pipeline:
+          $ref: "#/components/schemas/PipelineVersion"
+
+    PipelineVersion:
+      type: object
+      description: Study log. What judged the attempt, so results from different versions aren't mixed up.
+      required: [code, reference, segmenter, settings]
+      properties:
+        code:
+          type: string
+          description: Git commit of the backend; "+changes" if files were edited since
+        reference:
+          type: string
+          description: Native reference folder and build date, e.g. "reference_align (built 2026-12-03)"
+        segmenter:
+          type: string
+          enum: [align, energy]
+        settings:
+          type: string
+          description: Main tone-check settings in words
 
     Feedback:
       type: object
@@ -505,6 +568,9 @@ components:
             - NO_SPEECH_DETECTED
             - AUDIO_TOO_SHORT
             - AUDIO_TOO_LONG
+            - AUDIO_TOO_QUIET
+            - AUDIO_CLIPPED
+            - AUDIO_TOO_NOISY
             - TRANSCRIPTION_FAILED
             - ANALYSIS_FAILED
             - INTERNAL_ERROR
@@ -550,3 +616,30 @@ components:
           type: string
         message:
           type: string
+
+    SurveyAnswer:
+      type: object
+      required: [session_id, part, answers]
+      properties:
+        session_id:
+          type: string
+        part:
+          type: string
+          enum: [background, item, final]
+          description: background = before practice, item = after each word or phrase, final = end of session
+        answers:
+          type: object
+          description: Question id to answer (a choice id, a 1-5 rating or free text; null if skipped)
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: integer
+              - type: "null"
+        list_id:
+          type: string
+        prompt_id:
+          type: string
+          description: Required for item answers
+        attempt_id:
+          type: string
+          description: The attempt whose feedback the learner rated (item answers)

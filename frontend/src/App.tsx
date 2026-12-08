@@ -1,7 +1,7 @@
 import "./App.css";
 
 import { useRef, useState } from "react";
-import { createSession, getPromptAudioUrl, type LlmModel } from "@/api/client";
+import { createSession, getPromptAudioUrl, saveSurvey, type LlmModel } from "@/api/client";
 import { CalibrationScreen } from "@/components/CalibrationScreen";
 import { EndScreen } from "@/components/EndScreen";
 import { ErrorState } from "@/components/ErrorState";
@@ -10,11 +10,13 @@ import { Recorder, type SubmissionStatus } from "@/components/Recorder";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
 import { ProgressDots } from "@/components/ProgressDots";
+import { SurveyForm } from "@/components/SurveyForm";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
+import { BACKGROUND_QUESTIONS, FINAL_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
 
 function App() {
-  const [step, setStep] = useState<"start" | "calibrate" | "practice" | "end">("start");
+  const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "final" | "end">("start");
   const [promptIndex, setPromptIndex] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -25,6 +27,8 @@ function App() {
   const [llmModel, setLlmModel] = useState<LlmModel | null>(null);
   const [recorderInstance, setRecorderInstance] = useState(0);
   const lastAudioRef = useRef<Blob | null>(null);
+  // After each word: the attempt whose feedback the learner is rating (Part B), until they submit.
+  const [ratingAttemptId, setRatingAttemptId] = useState<string | null>(null);
   const attempt = useAttempt();
   const selectedList = PRACTICE_LISTS.find((list) => list.id === listId) ?? PRACTICE_LISTS[0];
   // Without the voice check the single-word tone drills can't be checked, so they are skipped.
@@ -57,7 +61,9 @@ function App() {
 
   const handleRetry = () => {
     const errorCode = attempt.error?.code;
-    if (errorCode === "NO_SPEECH_DETECTED" || errorCode === "AUDIO_TOO_SHORT" || errorCode === "AUDIO_TOO_LONG") {
+    const recordAgain = ["NO_SPEECH_DETECTED", "AUDIO_TOO_SHORT", "AUDIO_TOO_LONG",
+      "AUDIO_TOO_QUIET", "AUDIO_CLIPPED", "AUDIO_TOO_NOISY"];
+    if (errorCode && recordAgain.includes(errorCode)) {
       lastAudioRef.current = null;
       attempt.reset();
       setRecorderInstance((current) => current + 1);
@@ -74,9 +80,18 @@ function App() {
   };
 
   const handleNextPrompt = () => {
+    if (SURVEY_ON && attempt.attempt?.status === "done") {
+      setRatingAttemptId(attempt.attempt.attempt_id);
+      return;
+    }
+    advancePrompt();
+  };
+
+  const advancePrompt = () => {
+    setRatingAttemptId(null);
     lastAudioRef.current = null;
     if (promptIndex === prompts.length - 1) {
-      setStep("end");
+      setStep(SURVEY_ON ? "final" : "end");
       attempt.reset();
       return;
     }
@@ -84,14 +99,16 @@ function App() {
     attempt.reset();
   };
 
+  const afterBackground = () =>
+    new URLSearchParams(window.location.search).has("skip_calibration") ? "practice" : "calibrate";
+
   const handleBegin = async () => {
     setIsStarting(true);
     setStartError(null);
     try {
       const session = await createSession(llmModel ?? undefined);
       setSessionId(session.session_id);
-      const skipCalibration = new URLSearchParams(window.location.search).has("skip_calibration");
-      setStep(skipCalibration ? "practice" : "calibrate");
+      setStep(SURVEY_ON ? "background" : afterBackground());
     } catch (error) {
       const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       setStartError(`Could not start the session. Check your connection and try again. (Details: ${detail})`);
@@ -119,6 +136,22 @@ function App() {
     );
   }
 
+  if (step === "background" && sessionId) {
+    return (
+      <main className="stage-one">
+        <SurveyForm
+          eyebrow="Before you start"
+          title="About you"
+          intro="A few quick questions for the research. Your answers are anonymous."
+          questions={BACKGROUND_QUESTIONS}
+          submitLabel="Continue"
+          onSubmit={(answers) => saveSurvey({ session_id: sessionId, part: "background", list_id: selectedList.id, answers })}
+          onDone={() => setStep(afterBackground())}
+        />
+      </main>
+    );
+  }
+
   if (step === "calibrate" && sessionId) {
     return (
       <CalibrationScreen
@@ -129,6 +162,22 @@ function App() {
           setStep("practice");
         }}
       />
+    );
+  }
+
+  if (step === "final" && sessionId) {
+    return (
+      <main className="stage-one">
+        <SurveyForm
+          eyebrow="Last step"
+          title="Your overall feedback"
+          intro="Rate each statement from 1 (strongly disagree) to 5 (strongly agree)."
+          questions={FINAL_QUESTIONS}
+          submitLabel="Submit and see my summary"
+          onSubmit={(answers) => saveSurvey({ session_id: sessionId, part: "final", list_id: selectedList.id, answers })}
+          onDone={() => setStep("end")}
+        />
+      </main>
     );
   }
 
@@ -171,12 +220,26 @@ function App() {
           attempts={attempt.attempts}
           currentIndex={promptIndex}
           onSelect={(index) => {
+            setRatingAttemptId(null);
             lastAudioRef.current = null;
             attempt.reset();
             setPromptIndex(index);
           }}
         />
-        {attempt.attempt?.status === "done" ? (
+        {ratingAttemptId && sessionId ? (
+          <SurveyForm
+            key={ratingAttemptId}
+            eyebrow={prompt.vietnamese}
+            title="About this feedback"
+            questions={ITEM_QUESTIONS}
+            submitLabel={promptIndex === prompts.length - 1 ? "Finish" : "Next"}
+            onSubmit={(answers) => saveSurvey({
+              session_id: sessionId, part: "item", list_id: selectedList.id,
+              prompt_id: prompt.id, attempt_id: ratingAttemptId, answers,
+            })}
+            onDone={advancePrompt}
+          />
+        ) : attempt.attempt?.status === "done" ? (
           <ResultsPanel
             attempt={attempt.attempt}
             targetText={prompt.vietnamese}

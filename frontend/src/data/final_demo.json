@@ -6,15 +6,27 @@
     "unit": "word"
   },
   {
+    "id": "native_056",
+    "vietnamese": "Phở",
+    "english": "Pho (noodle soup)",
+    "unit": "word"
+  },
+  {
     "id": "native_003",
     "vietnamese": "Cảm ơn",
     "english": "Thank you",
     "unit": "phrase"
   },
   {
-    "id": "native_001",
-    "vietnamese": "Xin chào",
-    "english": "Hello",
+    "id": "native_061",
+    "vietnamese": "Cà phê sữa đá",
+    "english": "Iced milk coffee",
     "unit": "phrase"
+  },
+  {
+    "id": "native_055",
+    "vietnamese": "Bây giờ là mấy giờ?",
+    "english": "What time is it now?",
+    "unit": "sentence"
   }
 ]

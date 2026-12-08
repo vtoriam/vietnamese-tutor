@@ -38,6 +38,14 @@ For a demo, open the app with `?dev` to show three short demo sets (see section 
 
 See [frontend/README.md](./frontend/README.md) for detailed setup and [contract/openapi.yaml](./contract/openapi.yaml) for the API.
 
+## Research survey
+
+The app asks a short survey: background questions after **Begin**, three questions plus an optional
+additional-information box after each word, and teacher-vs-app ratings at the end. Questions live in
+`frontend/src/data/survey.ts`. Answers are saved by the backend to `survey-responses/<session_id>.jsonl`
+**next to** the repo (set `SURVEY_DIR` to change it), never inside it. Add `?survey=off` to the address
+to turn the survey off for demos and testing.
+
 ## Team workflow
 
 Keep `main` working. Use short feature branches such as `feat/recorder`, then open a pull request into `main`. Any change to `contract/openapi.yaml` needs review from the other side of the frontend/backend boundary.
