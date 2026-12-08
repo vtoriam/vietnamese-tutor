@@ -13,17 +13,26 @@ Open **`http://localhost:5173/?list=final`** - the normal address with the demo 
       (her consent covers research listening only) and don't take audience volunteers.
 
 ## The run
-1. **"tá" (tone drill, pitch check only - no internet or AI needed)**
+Five items, chosen for variety: a tone drill, a single word, a short and a longer phrase, and a full
+sentence; five of the six tones (sắc, hỏi, huyền, ngang, ngã); greetings, food and everyday questions.
+Use *Next* to skip an item if time is short.
+
+1. **"tá" - tone drill (pitch check only, no internet or AI needed)**
    - Say it correctly: green tick.
    - Press *Try again* and say it flat, like "ta": red cross, and the pitch chart shows your line
      missing the shaded area.
    - Say: *"The pitch analysis measures the tone against a native speaker."*
-2. **"Cảm ơn" (phrase with AI feedback)**
+2. **"Phở" - a single word with the dipping hỏi tone.** Say it well: shows a word everyone in the
+   room knows passing.
+3. **"Cảm ơn" - phrase with AI feedback**
    - Say one tone wrong on purpose (e.g. "cảm" flat).
    - While it loads: *"The pitch analysis measures; the AI explains it in plain English."*
    - Read the tip aloud.
-3. **"Xin chào"** - say it well, so the audience sees a clean result.
-4. **End screen** - the six-tone summary and trends.
+4. **"Cà phê sữa đá" - four tones in one phrase.** Say it well: the four pitch charts side by side
+   show how much each syllable moves.
+5. **"Bây giờ là mấy giờ?" - a full sentence.** Shows it works on connected speech, not just
+   single words.
+6. **End screen** - the six-tone summary and trends.
 
 ## If something fails
 Switch to the backup video without fuss: *"Here's a recording of the same run."*
