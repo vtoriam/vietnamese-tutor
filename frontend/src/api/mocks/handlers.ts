@@ -70,12 +70,14 @@ function getFeedback(scenario: Scenario): components["schemas"]["Feedback"] {
   if (scenario === "success_no_issues") {
     return {
       summary: "Great work. We did not find any pronunciation issues.",
+      play_native_audio: false,
       items: [],
     };
   }
 
   return {
     summary: "Good effort. Watch the tone on “phở”.",
+    play_native_audio: true,
     items: [
       {
         word_index: 0,
