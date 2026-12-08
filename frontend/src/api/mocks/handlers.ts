@@ -234,4 +234,10 @@ export const handlers = [
 
     return HttpResponse.json(getAttemptState(mockAttempt));
   }),
+
+  // Mock mode: answers are only logged in the browser console, never saved.
+  http.post("*/survey", async ({ request }) => {
+    console.info("[mock] survey answer", await request.json());
+    return HttpResponse.json({ saved: true }, { status: 201 });
+  }),
 ];

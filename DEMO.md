@@ -1,7 +1,7 @@
 # Final presentation demo (2-3 minutes)
 
-Open **`http://localhost:5173/?list=final`** - the normal address with the demo list preselected
-(no `?dev`, so the developer options stay hidden).
+Open **`http://localhost:5173/?list=final&survey=off`** - the normal address with the demo list preselected
+and the research survey turned off (no `?dev`, so the developer options stay hidden).
 
 ## Before going on stage
 - [ ] Start the backend about 5 minutes early so the models are loaded (the first attempt is slow otherwise).
