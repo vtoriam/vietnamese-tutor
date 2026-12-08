@@ -92,4 +92,16 @@ export async function getAttempt(attemptId: string): Promise<Attempt> {
   return parseResponse<Attempt>(response);
 }
 
+export type SurveyAnswer = components["schemas"]["SurveyAnswer"];
+
+/** Saves one survey answer (background, after a word, or end of session). */
+export async function saveSurvey(answer: SurveyAnswer): Promise<void> {
+  const response = await fetch(`${apiBaseUrl}/survey`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(answer),
+  });
+  await parseResponse<{ saved: boolean }>(response);
+}
+
 export type { Attempt, AttemptRequest, Calibration, Session };
