@@ -13,10 +13,10 @@ import { ProgressDots } from "@/components/ProgressDots";
 import { SurveyForm } from "@/components/SurveyForm";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
-import { BACKGROUND_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
+import { BACKGROUND_QUESTIONS, FINAL_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
 
 function App() {
-  const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "end">("start");
+  const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "final" | "end">("start");
   const [promptIndex, setPromptIndex] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -91,7 +91,7 @@ function App() {
     setRatingAttemptId(null);
     lastAudioRef.current = null;
     if (promptIndex === prompts.length - 1) {
-      setStep("end");
+      setStep(SURVEY_ON ? "final" : "end");
       attempt.reset();
       return;
     }
@@ -162,6 +162,22 @@ function App() {
           setStep("practice");
         }}
       />
+    );
+  }
+
+  if (step === "final" && sessionId) {
+    return (
+      <main className="stage-one">
+        <SurveyForm
+          eyebrow="Last step"
+          title="Your overall feedback"
+          intro="Rate each statement from 1 (strongly disagree) to 5 (strongly agree)."
+          questions={FINAL_QUESTIONS}
+          submitLabel="Submit and see my summary"
+          onSubmit={(answers) => saveSurvey({ session_id: sessionId, part: "final", list_id: selectedList.id, answers })}
+          onDone={() => setStep("end")}
+        />
+      </main>
     );
   }
 
