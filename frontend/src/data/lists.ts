@@ -3,11 +3,12 @@ import listA from "@/data/list_a.json";
 import listB from "@/data/list_b.json";
 import practice from "@/data/practice.json";
 import demo from "@/data/demo.json";
+import finalDemo from "@/data/final_demo.json";
 
 // All items come from the native reference speaker's 100-phrase set; each id is
 // "native_<phrase number>", which the backend uses to find the reference data and audio.
 // The three lists do not share any items, and none uses the calibration words (ma, má, ...).
-export type ListId = "A" | "B" | "practice" | "demo1" | "demo2" | "demo3";
+export type ListId = "A" | "B" | "practice" | "demo1" | "demo2" | "demo3" | "final";
 
 export type PracticeList = {
   id: ListId;
@@ -46,6 +47,15 @@ export const PRACTICE_LISTS: PracticeList[] = [
       : "Demo: 4 items, mixed difficulty. Do the voice check first.",
     devOnly: true,
   })),
+  // Final presentation (?list=final, also listed with ?dev): one tone drill to say right and then
+  // wrong, one phrase with AI feedback, one easy phrase, then the six-tone summary. See DEMO.md.
+  {
+    id: "final",
+    name: "Final presentation demo",
+    description: "3 items: “tá” (say it right, then flat), “Cảm ơn” (one tone wrong) and “Xin chào”. Do the voice check first.",
+    prompts: finalDemo as Prompt[],
+    devOnly: true,
+  },
 ];
 
 /** Single-word tone drills (ma/ta/la, phrases 34-51) are checked by pitch only, so they need the voice check. */
@@ -54,12 +64,12 @@ export function isToneDrill(promptId: string): boolean {
   return n >= 34 && n <= 51;
 }
 
-/** ?list=A, ?list=B or ?list=practice in the address preselects a list (for study links). */
+/** ?list=A, ?list=B, ?list=practice or ?list=final in the address preselects a list (study links, demo). */
 export function listFromUrl(): ListId | null {
   const value = new URLSearchParams(window.location.search).get("list")?.toLowerCase();
   if (value === "a") return "A";
   if (value === "b") return "B";
   if (value === "practice") return "practice";
-  if (value === "demo1" || value === "demo2" || value === "demo3") return value;
+  if (value === "demo1" || value === "demo2" || value === "demo3" || value === "final") return value;
   return null;
 }
