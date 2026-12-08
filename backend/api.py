@@ -63,6 +63,43 @@ def native_reference():
         return {}
 
 
+_PIPELINE = None
+
+
+def pipeline_version():
+    """What judged an attempt, stamped on each one for the study log: the code version (git
+    commit, '+changes' if files were edited since), the reference used and its build date, how
+    phrases were cut, and the main settings. Worked out once per server start."""
+    global _PIPELINE
+    if _PIPELINE is None:
+        import json
+        import tone_features
+        from compare import REFERENCE, MIN_TOLERANCE_ST
+
+        def git(*args):
+            try:
+                out = subprocess.run(["git", *args], cwd=Path(__file__).parent,
+                                     capture_output=True, text=True, timeout=5)
+                return out.stdout.strip() if out.returncode == 0 else None
+            except (OSError, subprocess.SubprocessError):
+                return None
+        commit = git("rev-parse", "--short", "HEAD") or "unknown"
+        if git("status", "--porcelain", "--untracked-files=no", "--", "."):
+            commit += "+changes"
+        try:
+            ref = json.loads(Path(REFERENCE).read_text(encoding="utf-8"))
+            built = ref.get("built")
+        except (OSError, ValueError):
+            built = None
+        _PIPELINE = {
+            "code": commit,
+            "reference": f"{Path(REFERENCE).parent.name} (built {built})",
+            "segmenter": tone_features.segmenter_in_use(),
+            "settings": f"tolerance floor {MIN_TOLERANCE_ST} st, pitch grid {tone_features.PITCH_RESOLUTION} st",
+        }
+    return _PIPELINE
+
+
 # Single-word tone drills (ma/ta/la x 6 tones = phrases 34-51): pitch check only, no ASR or LLM.
 TONE_DRILL = re.compile(r"^native_0(3[4-9]|4\d|5[01])$")
 TONE_NAMES = {          # tone -> short plain-English name
@@ -623,6 +660,11 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
         if duration > MAX_DURATION_SECONDS:
             error_attempt(attempt_id, "AUDIO_TOO_LONG", "The recording was longer than 5 seconds.")
             return
+        from audio_quality import check as check_audio_quality
+        problem = check_audio_quality(wav_path)   # too quiet / distorted / noisy: ask for a new take
+        if problem:
+            error_attempt(attempt_id, problem["code"], problem["message"])
+            return
 
         learner_f0_avg = sessions.get(session_id, {}).get("f0_avg_hz")
         range_scale = sessions.get(session_id, {}).get("range_scale", 1.0)
@@ -765,6 +807,7 @@ def warm_up():
     from transcribe import SAMPLE_RATE, warm_up as warm_up_asr
 
     print(f"PhoWhisper ready on {warm_up_asr()}", flush=True)       # cuda / mps (Mac GPU) / cpu
+    print(f"Pipeline: {pipeline_version()}", flush=True)            # stamped on every attempt
 
     t = np.arange(SAMPLE_RATE // 2) / SAMPLE_RATE                  # 0.5 s, 200 Hz tone
     tone_features.pitch(0.1 * np.sin(2 * np.pi * 200 * t).astype(np.float32))
@@ -910,6 +953,7 @@ async def create_attempt(
         "transcript": None,
         "feedback": None,
         "error": None,
+        "pipeline": pipeline_version(),
     }
     with attempts_lock:
         attempts[attempt_id] = attempt

@@ -57,7 +57,9 @@ function App() {
 
   const handleRetry = () => {
     const errorCode = attempt.error?.code;
-    if (errorCode === "NO_SPEECH_DETECTED" || errorCode === "AUDIO_TOO_SHORT" || errorCode === "AUDIO_TOO_LONG") {
+    const recordAgain = ["NO_SPEECH_DETECTED", "AUDIO_TOO_SHORT", "AUDIO_TOO_LONG",
+      "AUDIO_TOO_QUIET", "AUDIO_CLIPPED", "AUDIO_TOO_NOISY"];
+    if (errorCode && recordAgain.includes(errorCode)) {
       lastAudioRef.current = null;
       attempt.reset();
       setRecorderInstance((current) => current + 1);
