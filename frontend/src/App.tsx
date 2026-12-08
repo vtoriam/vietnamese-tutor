@@ -1,7 +1,7 @@
 import "./App.css";
 
 import { useRef, useState } from "react";
-import { createSession, getPromptAudioUrl, type LlmModel } from "@/api/client";
+import { createSession, getPromptAudioUrl, saveSurvey, type LlmModel } from "@/api/client";
 import { CalibrationScreen } from "@/components/CalibrationScreen";
 import { EndScreen } from "@/components/EndScreen";
 import { ErrorState } from "@/components/ErrorState";
@@ -10,11 +10,13 @@ import { Recorder, type SubmissionStatus } from "@/components/Recorder";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
 import { ProgressDots } from "@/components/ProgressDots";
+import { SurveyForm } from "@/components/SurveyForm";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
+import { BACKGROUND_QUESTIONS, SURVEY_ON } from "@/data/survey";
 
 function App() {
-  const [step, setStep] = useState<"start" | "calibrate" | "practice" | "end">("start");
+  const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "end">("start");
   const [promptIndex, setPromptIndex] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -86,14 +88,16 @@ function App() {
     attempt.reset();
   };
 
+  const afterBackground = () =>
+    new URLSearchParams(window.location.search).has("skip_calibration") ? "practice" : "calibrate";
+
   const handleBegin = async () => {
     setIsStarting(true);
     setStartError(null);
     try {
       const session = await createSession(llmModel ?? undefined);
       setSessionId(session.session_id);
-      const skipCalibration = new URLSearchParams(window.location.search).has("skip_calibration");
-      setStep(skipCalibration ? "practice" : "calibrate");
+      setStep(SURVEY_ON ? "background" : afterBackground());
     } catch (error) {
       const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       setStartError(`Could not start the session. Check your connection and try again. (Details: ${detail})`);
@@ -118,6 +122,22 @@ function App() {
           setPromptIndex(0);
         }}
       />
+    );
+  }
+
+  if (step === "background" && sessionId) {
+    return (
+      <main className="stage-one">
+        <SurveyForm
+          eyebrow="Before you start"
+          title="About you"
+          intro="A few quick questions for the research. Your answers are anonymous."
+          questions={BACKGROUND_QUESTIONS}
+          submitLabel="Continue"
+          onSubmit={(answers) => saveSurvey({ session_id: sessionId, part: "background", list_id: selectedList.id, answers })}
+          onDone={() => setStep(afterBackground())}
+        />
+      </main>
     );
   }
 
