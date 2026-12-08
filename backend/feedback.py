@@ -66,6 +66,10 @@ Sounds:
 - A difference may include sound_hints with likely_cause and how_to_fix for each part that differed.
   These come from known patterns for English speakers and are reliable: base the explanation on likely_cause
   and the tip on how_to_fix (you may reword slightly, keep the concrete instruction). Do not invent other causes.
+Native audio:
+- play_native_audio: true if listening to the native speaker would help the learner fix something
+  (a tone, vowel or consonant to copy, or a word the app couldn't hear clearly). false if nothing needs
+  fixing. Only tell the learner to listen to the native audio when play_native_audio is true.
 - If a difference has heard_certainty "unsure", the app was not sure what it heard. Say it "might" have
   sounded like that, keep it gentle, and suggest listening to the native audio.
 - If the transcript matched the target and there are no differences, say clearly what went well.
@@ -79,6 +83,7 @@ FEEDBACK_SCHEMA = {
     "type": "object",
     "properties": {
         "summary": {"type": "string"},
+        "play_native_audio": {"type": "boolean"},
         "items": {
             "type": "array",
             "items": {
@@ -96,7 +101,7 @@ FEEDBACK_SCHEMA = {
             },
         },
     },
-    "required": ["summary", "items"],
+    "required": ["summary", "play_native_audio", "items"],
     "additionalProperties": False,
 }
 
@@ -404,7 +409,7 @@ def local_feedback(target, differences):
         summary = f"Good effort! One thing to work on: '{items[0]['expected']}'."
     else:
         summary = f"Good effort! A few things to work on: {', '.join(repr(i['expected']) for i in items)}."
-    return {"summary": summary, "items": items}
+    return {"summary": summary, "play_native_audio": bool(items), "items": items}
 
 
 def validate(feedback, n_words):

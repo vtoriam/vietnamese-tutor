@@ -688,7 +688,9 @@ def process_attempt(attempt_id, source_path, target_text, session_id, prompt_id)
                 attempts[attempt_id]["reference_source"] = f"native_reference_phrase_{result['reference_phrase']}"
                 attempts[attempt_id]["status"] = "done"
                 result = _tone_gate(result)
-                attempts[attempt_id]["feedback"] = {**tone_drill_feedback(result), "tone_check": tone_check(result)}
+                drill = tone_drill_feedback(result)
+                attempts[attempt_id]["feedback"] = {**drill, "play_native_audio": bool(drill["items"]),
+                                                    "tone_check": tone_check(result)}
             return
 
         if learner_f0_avg is not None:        # start the pitch check now, alongside transcription
@@ -999,6 +1001,7 @@ def _app_verdict(attempt_id):
             "status": attempt.get("status"),
             "transcript": attempt.get("transcript"),
             "summary": feedback.get("summary"),
+            "play_native_audio": feedback.get("play_native_audio"),
             "tone_check": feedback.get("tone_check"),
             "pipeline": attempt.get("pipeline"),
         }
