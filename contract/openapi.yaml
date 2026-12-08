@@ -31,6 +31,7 @@ tags:
   - name: sessions
   - name: attempts
   - name: audio
+  - name: survey
 
 paths:
   /audio/{prompt_id}:
@@ -233,6 +234,48 @@ paths:
                 $ref: "#/components/schemas/Attempt"
         "404":
           description: Unknown attempt_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /survey:
+    post:
+      tags: [survey]
+      summary: Save one survey answer
+      description: |
+        Appends the answer to survey-responses/<session_id>.jsonl, outside the repo
+        (participant data is never committed). For an "item" answer the server also
+        saves what the app told the learner on that attempt, so ratings can be
+        matched to the app's verdict.
+      operationId: saveSurvey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyAnswer"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [saved]
+                properties:
+                  saved:
+                    type: boolean
+        "400":
+          description: An item answer without prompt_id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Unknown session_id
           content:
             application/json:
               schema:
@@ -573,3 +616,30 @@ components:
           type: string
         message:
           type: string
+
+    SurveyAnswer:
+      type: object
+      required: [session_id, part, answers]
+      properties:
+        session_id:
+          type: string
+        part:
+          type: string
+          enum: [background, item, final]
+          description: background = before practice, item = after each word or phrase, final = end of session
+        answers:
+          type: object
+          description: Question id to answer (a choice id, a 1-5 rating or free text; null if skipped)
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: integer
+              - type: "null"
+        list_id:
+          type: string
+        prompt_id:
+          type: string
+          description: Required for item answers
+        attempt_id:
+          type: string
+          description: The attempt whose feedback the learner rated (item answers)

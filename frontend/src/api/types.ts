@@ -110,6 +110,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/survey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save one survey answer
+         * @description Appends the answer to survey-responses/<session_id>.jsonl, outside the repo
+         *     (participant data is never committed). For an "item" answer the server also
+         *     saves what the app told the learner on that attempt, so ratings can be
+         *     matched to the app's verdict.
+         */
+        post: operations["saveSurvey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -325,6 +348,23 @@ export interface components {
         Error: {
             code: string;
             message: string;
+        };
+        SurveyAnswer: {
+            session_id: string;
+            /**
+             * @description background = before practice, item = after each word or phrase, final = end of session
+             * @enum {string}
+             */
+            part: "background" | "item" | "final";
+            /** @description Question id to answer (a choice id, a 1-5 rating or free text; null if skipped) */
+            answers: {
+                [key: string]: string | number | null;
+            };
+            list_id?: string;
+            /** @description Required for item answers */
+            prompt_id?: string;
+            /** @description The attempt whose feedback the learner rated (item answers) */
+            attempt_id?: string;
         };
     };
     responses: {
@@ -559,6 +599,51 @@ export interface operations {
                 };
             };
             /** @description Unknown attempt_id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["ServerError"];
+        };
+    };
+    saveSurvey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyAnswer"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        saved: boolean;
+                    };
+                };
+            };
+            /** @description An item answer without prompt_id */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown session_id */
             404: {
                 headers: {
                     [name: string]: unknown;
