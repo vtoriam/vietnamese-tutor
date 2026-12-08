@@ -444,6 +444,12 @@ components:
           description: Short plain-English summary for the learner. No score.
           examples:
             ["Good effort. Watch the tone on 'phở' and the start of 'muốn'."]
+        play_native_audio:
+          type: boolean
+          description: |
+            Whether to show the native speaker's recording. Chosen by the LLM (true when copying
+            the native speaker would help fix something); plain-code feedback sets it when there
+            is anything to fix. Playback also needs NATIVE_AUDIO_PLAYBACK=1 on the server.
         items:
           type: array
           description: Word-level points. Empty array means no problems were found.

@@ -84,6 +84,7 @@ class LocalFeedbackTests(unittest.TestCase):
         fb = local_feedback("Xin chào", [])
         self.assertEqual(fb["items"], [])
         self.assertIn("Nice", fb["summary"])
+        self.assertFalse(fb["play_native_audio"])     # nothing to fix: no native audio
 
     def test_uses_hints_and_evidence(self):
         from feedback import local_feedback
@@ -97,6 +98,7 @@ class LocalFeedbackTests(unittest.TestCase):
         fb = local_feedback("tá", [{"word_index": 0, "expected": "tá", "category": "tone", "acoustic_evidence": ev}])
         self.assertIn("goes up at the end", fb["items"][0]["explanation"])
         self.assertEqual(fb["items"][0]["tip"], "Start low. Slide up.")
+        self.assertTrue(fb["play_native_audio"])      # something to fix: offer the native audio
 
 
 if __name__ == "__main__":

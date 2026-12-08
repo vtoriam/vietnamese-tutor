@@ -248,6 +248,12 @@ export interface components {
              * @example Good effort. Watch the tone on 'phở' and the start of 'muốn'.
              */
             summary: string;
+            /**
+             * @description Whether to show the native speaker's recording. Chosen by the LLM (true when copying
+             *     the native speaker would help fix something); plain-code feedback sets it when there
+             *     is anything to fix. Playback also needs NATIVE_AUDIO_PLAYBACK=1 on the server.
+             */
+            play_native_audio?: boolean;
             /** @description Word-level points. Empty array means no problems were found. */
             items: components["schemas"]["FeedbackItem"][];
             /** @description Reserved for a later version. Front end hides it when null. */

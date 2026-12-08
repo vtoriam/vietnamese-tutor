@@ -326,8 +326,10 @@ export function ResultsPanel({
   const targetWords = targetText.split(/\s+/).filter(Boolean);
   const heardWords = (attempt.transcript ?? "").split(/\s+/).filter(Boolean);
   const myAudioUrl = useObjectUrl(myRecording);
-  // Native audio may be switched off on the server (speaker consent): hide the player if it won't load.
-  const [nativeAvailable, setNativeAvailable] = useState(true);
+  // Native audio is offered only when the feedback says listening would help (the LLM decides),
+  // and it may be switched off on the server (speaker consent): hide the player if it won't load.
+  const [nativeLoads, setNativeLoads] = useState(true);
+  const nativeAvailable = feedback.play_native_audio === true && nativeLoads;
   const nativeRef = useRef<HTMLAudioElement>(null);
   const mineRef = useRef<HTMLAudioElement>(null);
 
@@ -377,7 +379,7 @@ export function ResultsPanel({
                 preload="auto"
                 src={audioUrl}
                 aria-label={`Native audio for ${targetText}`}
-                onError={() => setNativeAvailable(false)}
+                onError={() => setNativeLoads(false)}
               />
             </div>
           ) : null}
