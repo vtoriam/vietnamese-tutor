@@ -13,7 +13,7 @@ import { ProgressDots } from "@/components/ProgressDots";
 import { SurveyForm } from "@/components/SurveyForm";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
-import { BACKGROUND_QUESTIONS, SURVEY_ON } from "@/data/survey";
+import { BACKGROUND_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
 
 function App() {
   const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "end">("start");
@@ -27,6 +27,8 @@ function App() {
   const [llmModel, setLlmModel] = useState<LlmModel | null>(null);
   const [recorderInstance, setRecorderInstance] = useState(0);
   const lastAudioRef = useRef<Blob | null>(null);
+  // After each word: the attempt whose feedback the learner is rating (Part B), until they submit.
+  const [ratingAttemptId, setRatingAttemptId] = useState<string | null>(null);
   const attempt = useAttempt();
   const selectedList = PRACTICE_LISTS.find((list) => list.id === listId) ?? PRACTICE_LISTS[0];
   // Without the voice check the single-word tone drills can't be checked, so they are skipped.
@@ -78,6 +80,15 @@ function App() {
   };
 
   const handleNextPrompt = () => {
+    if (SURVEY_ON && attempt.attempt?.status === "done") {
+      setRatingAttemptId(attempt.attempt.attempt_id);
+      return;
+    }
+    advancePrompt();
+  };
+
+  const advancePrompt = () => {
+    setRatingAttemptId(null);
     lastAudioRef.current = null;
     if (promptIndex === prompts.length - 1) {
       setStep("end");
@@ -193,12 +204,26 @@ function App() {
           attempts={attempt.attempts}
           currentIndex={promptIndex}
           onSelect={(index) => {
+            setRatingAttemptId(null);
             lastAudioRef.current = null;
             attempt.reset();
             setPromptIndex(index);
           }}
         />
-        {attempt.attempt?.status === "done" ? (
+        {ratingAttemptId && sessionId ? (
+          <SurveyForm
+            key={ratingAttemptId}
+            eyebrow={prompt.vietnamese}
+            title="About this feedback"
+            questions={ITEM_QUESTIONS}
+            submitLabel={promptIndex === prompts.length - 1 ? "Finish" : "Next"}
+            onSubmit={(answers) => saveSurvey({
+              session_id: sessionId, part: "item", list_id: selectedList.id,
+              prompt_id: prompt.id, attempt_id: ratingAttemptId, answers,
+            })}
+            onDone={advancePrompt}
+          />
+        ) : attempt.attempt?.status === "done" ? (
           <ResultsPanel
             attempt={attempt.attempt}
             targetText={prompt.vietnamese}
