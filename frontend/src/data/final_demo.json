@@ -1,0 +1,20 @@
+[
+  {
+    "id": "native_041",
+    "vietnamese": "tá",
+    "english": "Dozen",
+    "unit": "word"
+  },
+  {
+    "id": "native_003",
+    "vietnamese": "Cảm ơn",
+    "english": "Thank you",
+    "unit": "phrase"
+  },
+  {
+    "id": "native_001",
+    "vietnamese": "Xin chào",
+    "english": "Hello",
+    "unit": "phrase"
+  }
+]
