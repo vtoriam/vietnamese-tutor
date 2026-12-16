@@ -1,3 +1,8 @@
+> **Original design document (written before the pitch analysis was built).** It is kept as a record of
+> the early design decisions. Several "deferred" items were later added: pitch (DSP) analysis against a
+> native reference, the pitch contour chart, the voice check, the research survey and the end-of-session
+> summary. See the main [README](../README.md) for the app as it was used in the study.
+
 Vietnamese Pronunciation Tutor: Front End Design Summary
 
 1. Purpose
