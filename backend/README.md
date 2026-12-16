@@ -1,6 +1,7 @@
 # Backend setup
 
-The backend uses PhoWhisper to transcribe Vietnamese audio.
+The backend transcribes Vietnamese audio with PhoWhisper, checks tones with pitch analysis (DSP) against a
+native reference, and uses an LLM to explain the result. See the main README for an overview.
 
 ## Install Python requirements
 
@@ -59,18 +60,30 @@ Set-Location backend
 uvicorn api:app --reload --host 0.0.0.0 --port 8000
 ```
 
-The API exposes `POST /sessions`, `POST /attempts`, `GET /attempts/{attempt_id}`,
-and `GET /audio/{prompt_id}` for the matching reference recording in `Audio/`.
-It accepts browser WebM/MP4 or WAV uploads, converts them to 16 kHz mono WAV with
-FFmpeg, transcribes with PhoWhisper, compares measurable tone contours against
-the matching prompt recording in `Audio/`, and asks the configured Anthropic
-model to explain the combined transcript and acoustic evidence.
+Set `ANTHROPIC_API_KEY` in `backend/.env` (or in the backend process environment) first. Optionally
+run `python3 download_aligner.py` once to download the forced-aligner model; without it, phrases are
+cut into syllables by dips in loudness instead.
 
-Set `ANTHROPIC_API_KEY` in `backend/.env` (or in the backend process environment)
-before running attempts. For acoustic tone comparison, the backend selects the
-native clip from `Audio/` using the submitted `prompt_id` and converts it to WAV
-before extracting contours. Syllables without enough voiced pitch data are not
-scored acoustically; other detected differences remain transcript-based.
+**Endpoints:** `POST /sessions`, `POST /sessions/{session_id}/calibration` (the voice check),
+`POST /attempts`, `GET /attempts/{attempt_id}`, `GET /audio/{prompt_id}` (native recordings, off by
+default, see `NATIVE_AUDIO_PLAYBACK` below) and `POST /survey`. The full contract is in
+`../contract/openapi.yaml`.
+
+**What happens to a recording:** the upload (browser WebM/MP4 or WAV) is converted to 16 kHz mono WAV
+with FFmpeg and checked for quality (too quiet, clipped or noisy recordings are rejected). Then two
+phases run in parallel:
+
+- **Transcription:** PhoWhisper transcribes the recording, and `feedback.py` aligns it with the target
+  word by word and classifies each difference (tone, vowel, initial or final consonant). Skipped for
+  single-syllable tone drills.
+- **Pitch (DSP):** `tone_features.py` cuts the recording into syllables (forced aligner or energy dips)
+  and tracks pitch with pYIN; `compare.py` compares each syllable's contour with the native reference
+  in `reference_align/` (or `reference/`) for `native_*` prompts, or with the matching recording in
+  `Audio/` for the team's `pilot_*` prompts. Each syllable is labelled right, wrong or unclear.
+
+Both results go to the configured Anthropic model, which explains them in plain English; it does not
+decide what is wrong. If nothing is wrong, or the LLM call fails, plain code writes the feedback.
+Recordings are deleted after analysis.
 
 ## Settings, speed and rebuilding the reference
 
