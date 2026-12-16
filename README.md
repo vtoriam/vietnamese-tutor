@@ -1,65 +1,288 @@
 # Vietnamese Tutor
 
-Vietnamese Tutor is a web app where a learner records a Vietnamese word and gets short English pronunciation feedback. The backend uses PhoWhisper for transcription and an LLM for analysis. It is part of a university study on LLMs as Vietnamese tutors.
+**Investigating the Usefulness of Large Language Models in Giving Tonal Feedback for Foreign Speakers Learning Vietnamese as a Second Language**
 
-## Current scope
+A web app where learners of Vietnamese record a word or phrase and get plain-English feedback on their
+tones and pronunciation. Code measures the errors; a large language model (LLM) explains them. The app was
+built as the research instrument for a University of Western Australia (UWA) study-tour project, and this
+README summarises both the software and the study.
 
-- Scripted words for current testing; Northern dialect only.
-- Phonetics only: tones, initial consonants, and final consonants.
-- English feedback; no numeric score.
-- Deferred: pitch contour chart, free speech mode, data logging, and ethics/consent text.
+**Team:** Lucas Koh, Victoria Mok, Tahli Hodgson. **Supervisors:** Jin Hong and Prof Thanh Nguyen Ha.
 
-## Repository layout
+---
+
+## Contents
+
+1. [Background and research question](#1-background-and-research-question)
+2. [What the app does](#2-what-the-app-does)
+3. [How the pipeline works](#3-how-the-pipeline-works)
+4. [The study](#4-the-study)
+5. [Results](#5-results)
+6. [Discussion and limitations](#6-discussion-and-limitations)
+7. [Future work](#7-future-work)
+8. [Repository layout](#8-repository-layout)
+9. [Running the app](#9-running-the-app)
+10. [Data, privacy and licensing](#10-data-privacy-and-licensing)
+11. [Testing and evaluation tools](#11-testing-and-evaluation-tools)
+12. [References](#12-references)
+
+---
+
+## 1. Background and research question
+
+Vietnam's economic growth since the 1986 Đổi Mới reforms has brought rising foreign investment [1, 2] and
+more foreign workers [3, 4], with growth expected to continue [5], and with them growing demand for Vietnamese as a second language (VSL) [6].
+Research on VSL learning is still limited, but tones stand out as the hardest part: in a study of 60
+foreign learners, 36 reported tones as a difficulty [6], and tones are especially hard for speakers of
+non-tonal languages such as English [7].
+
+Existing tools such as StudyIntonation overlay a learner's pitch contour on a native speaker's, but pitch
+curves and similarity scores alone may not help learners fix their errors [8]. In English, learners who
+received GPT-generated feedback alongside visual feedback improved their prosody and intelligibility [9].
+
+**Research question:** *Can LLMs give useful tonal feedback to learners of Vietnamese?*
+
+## 2. What the app does
+
+The app targets the **Northern (Hà Nội) dialect**. A session runs like this:
+
+1. **Background survey** (research mode): first language, tonal-language experience, time spent learning Vietnamese.
+2. **Voice check:** the learner records the six tones of *ma* (ma, má, mà, mả, mã, mạ). This gives their
+   average pitch, pitch range and level-tone length, so their voice can be compared fairly with a native speaker's.
+3. **Practice:** for each of the 16 items in a list (tones on one syllable, then words and phrases from easy
+   to hard), the learner records themselves and gets:
+   - a short summary and per-word feedback in plain English, with a practice tip;
+   - a chart of their pitch against the native speaker's, with a "close enough" band;
+   - vocal tract diagrams (tongue and lip positions) for the hardest vowels and consonants;
+   - the native speaker's recording, when the feedback suggests listening to it (see [section 10](#10-data-privacy-and-licensing) on consent);
+   - a short survey on the feedback (research mode).
+4. **End of session:** a summary of how many of the six tones were said correctly and which errors and
+   tone trends came up most, plus the final survey.
+
+Recordings that are too quiet, distorted or noisy are rejected with a "record again" message before any
+analysis.
+
+## 3. How the pipeline works
 
 ```text
-contract/  OpenAPI source of truth
-frontend/  React, Vite, TypeScript app and mock API
-backend/   Backend project
-docs/      Design documentation
+                      ┌─ Transcription phase ─────────────────────────────┐
+                      │ PhoWhisper ASR → word-by-word comparison with the │
+ learner's recording ─┤ target text → JSON of differences                 ├─→ LLM (Claude) → plain-English
+  (+ voice check)     │                                                   │    feedback, shown with the
+                      ├─ DSP phase ───────────────────────────────────────┤    pitch chart and diagrams
+                      │ forced alignment → pYIN pitch → compare with the  │
+                      │ native reference → right / wrong / unclear (JSON) │
+                      └───────────────────────────────────────────────────┘
 ```
 
-## Ownership
+The two phases run **in parallel**, then their outputs go to the LLM.
 
-| Area     | Owner |
-| -------- | ----- |
-| Frontend | TODO  |
-| Backend  | TODO  |
-| Contract | TODO  |
+**Transcription phase** (`backend/transcribe.py`, `backend/feedback.py`)
+- PhoWhisper [10] transcribes the recording, with a confidence score per word.
+- The transcript is aligned to the target text word by word (edit distance, so one missed word doesn't
+  shift the rest), and each difference is classified as tone, vowel, initial consonant or final consonant.
+- Northern-dialect spellings that sound the same (d / gi / r, for example) are not errors, and low-confidence
+  or commonly confused sounds are reported as "unclear" rather than wrong.
+- This phase is **skipped for single-syllable tone drills**, where ASR is unreliable.
 
-## Quick start
+**DSP phase** (`backend/tone_features.py`, `align.py`, `compare.py`)
+- The audio is resampled to 16 kHz and normalised, then split into syllables by a **forced aligner**
+  (wav2vec2 CTC, refined to nearby dips in loudness).
+- Pitch is tracked with **pYIN** [11] and converted to semitones relative to the learner's average pitch
+  from the voice check. Each syllable becomes a 10-point contour, measured from the vowel when the syllable
+  starts with a voiced consonant.
+- Each contour is compared with the native reference for that syllable, point by point, inside a tolerance
+  band. Small timing shifts, consonant onsets and a final sag are forgiven; a tone going the wrong way is not.
+- Each syllable is labelled **right**, **wrong** or **unclear** (pitch could not be measured reliably). A
+  closest-of-six-tones check then separates easily confused "sister" tones.
+- The reference is one native Northern speaker saying 100 phrases three times. Contours are averaged across
+  takes, and noisy takes are left out automatically (`backend/reference_align/`).
 
-```powershell
-Set-Location frontend
+**LLM phase** (`backend/feedback.py`)
+- The LLM (Claude Sonnet 5.5 [12], through the Anthropic API) receives the target, the transcript and the
+  detected differences. The pitch evidence is converted to plain English first; no raw numbers are sent.
+- **The LLM does not detect errors.** It only explains what the code found, in encouraging plain English,
+  and decides whether to suggest listening to the native speaker. This keeps feedback grounded in
+  measurements rather than the model's own judgement.
+- If nothing is wrong, or the LLM call fails, feedback is written by plain code instead (`feedback_source`
+  records which).
+
+## 4. The study
+
+- **Participants:** 5 UWA students. Four spoke English as their first language and one spoke Cantonese (a
+  tonal language). Four had been learning Vietnamese for under six months, one for 1–2 years.
+- **Procedure:** a background survey, the voice check, then the 16 words and phrases of **list A**. After
+  each item, participants rated how helpful the feedback was, whether they understood it, and whether the app
+  judged them correctly. A final survey rated clarity, trust, likelihood of using the app and the most useful
+  feature.
+- **Ratings** were on a 1–5 scale, recorded under an anonymous session ID.
+
+## 5. Results
+
+Five participants completed the final survey; four also rated individual items (63 item ratings).
+
+**Overall ratings (1–5):**
+
+| Measure | n | Mean | Range |
+|---|---|---|---|
+| Feedback was clear | 5 | 4.4 | 4–5 |
+| Feedback helped improve tones | 5 | 4.0 | 3–5 |
+| Trusted the feedback was correct | 5 | 3.8 | 2–5 |
+| Would use the app | 4 | 3.75 | 3–5 |
+
+- Four of five participants chose **the native audio** as the most useful feature; one chose the written feedback.
+- **Per item:** mean helpfulness 4.29 / 5. Participants understood the feedback for 75% of items (partly 17%,
+  not 8%) and thought the app judged them correctly for 78% (incorrectly 13%, unsure 10%).
+- **Unclear tone checks:** 38 of 135 syllables (28%) were unclear. Items with an unclear syllable were rated
+  lower (3.88 vs 4.54), and 6 of the 8 "judged incorrectly" responses were on such items. Unclear labels were
+  most common for sắc (12 of 28) and nặng (8 of 22); ngang was most reliable (24 of 31 right, 6 unclear).
+- **Comments:** correct tones sometimes marked wrong and vowels confused ("u" for "ô"); short, glottalised
+  tones (especially nặng) and duration handled poorly; feedback on long phrases too wordy; and confusion when
+  a tone could not be assessed.
+
+## 6. Discussion and limitations
+
+Participants found the feedback **clear and helpful but were less sure it was correct**. This matches earlier
+work: LLM feedback alongside visual feedback helps [9], while pitch curves alone are not enough [8]. Because
+the LLM only explains what the code detects, **feedback can only be as good as the detection**, and the main
+weakness was the high share of unclear results, possibly due to short and glottalised tones and syllable
+segmentation (not tested).
+
+**Limitations**
+- Small sample (5 learners, one session), a single dialect, and mostly beginners, who may not yet be able to
+  judge whether the app assessed them correctly.
+- **One female reference speaker.** "Correct" means sounding like one person. Northern speakers vary,
+  especially in hỏi (a full dip vs a slight rise at the end [13]), so natural variants can be marked wrong.
+  In informal testing, other native speakers were sometimes marked wrong, and some felt the reference
+  "did not sound natural".
+- Pitch tracking is less reliable for the creaky tones; hỏi was often heard as huyền, and ngã as nặng or sắc.
+
+## 7. Future work
+
+- **More reference speakers**, a larger reference set and more participants.
+- **A longitudinal study:** after 25 hours of learning, a native teacher rates all learners; half then use
+  the app for 25 more hours; the same teacher, blind to group, rates everyone again.
+- **The Southern dialect** (where hỏi and ngã merge, giving five tones), which needs its own reference set.
+- **Comparing LLMs** (other Claude models and models from other companies) for feedback quality.
+- **Learners with other first languages**, including tonal languages such as Mandarin, Thai or Cantonese.
+- Better handling of short and glottalised tones, and comparison against a native teacher's judgement.
+
+## 8. Repository layout
+
+```text
+backend/            FastAPI server and the analysis pipeline (Python)
+  api.py              sessions, attempts, voice check, survey; runs the two phases in parallel
+  transcribe.py       PhoWhisper transcription with per-word confidence
+  feedback.py         word alignment, difference classification, leniency rules, LLM call, fallback feedback
+  sound_hints.py      common English-speaker errors and how to fix them
+  tone_features.py    loading, segmentation, pYIN pitch, contours
+  align.py            forced aligner (wav2vec2 CTC with Viterbi alignment)
+  compare.py          contour comparison and right / wrong / unclear verdicts
+  calibration.py      voice check: average pitch, range, level-tone length
+  audio_quality.py    rejects quiet, clipped or noisy recordings
+  build_reference.py, compile_reference.py   build the native reference from the clips
+  reference/, reference_align/                compiled native reference (energy-dip and aligned versions)
+  loo_eval.py         native false-flag rate (leave-one-out)
+  test_*.py           unit and pipeline tests
+frontend/           React + Vite + TypeScript app (recorder, results, pitch charts, survey, summary)
+  src/data/           practice lists (A, B, practice, demo sets) and survey questions
+contract/           openapi.yaml, the API contract between frontend and backend
+docs/               design notes
+DEMO.md             run sheet for the final presentation demo
+```
+
+## 9. Running the app
+
+You need Python 3.11, Node.js, ffmpeg and an Anthropic API key. Full details are in
+[backend/README.md](./backend/README.md) and [frontend/README.md](./frontend/README.md).
+
+**Backend**
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python3 download_aligner.py                 # forced aligner model (optional; falls back to energy dips)
+echo "ANTHROPIC_API_KEY=sk-..." > .env
+uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+**Frontend**
+```bash
+cd frontend
 npm install
-$env:VITE_USE_MOCKS="true"; npm run dev
+npm run dev                                 # http://localhost:5173
+```
+Set `VITE_USE_MOCKS=true` to try the interface without the backend.
+
+**Useful addresses**
+
+| Address | What it opens |
+|---|---|
+| `localhost:5173` | the study app (lists A, B and Practice) |
+| `?list=A`, `?list=B`, `?list=practice` | preselects a list (for study links) |
+| `?list=final` | the 5-item presentation demo (see [DEMO.md](./DEMO.md)) |
+| `?dev` | developer mode: demo sets and the feedback-model picker |
+| `?survey=off` | turns the research survey off for demos and testing |
+
+**Main backend settings** (environment variables; the full table is in [backend/README.md](./backend/README.md))
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `LLM_MODEL` | `claude-sonnet-5-5` | model that writes the feedback |
+| `SEGMENTER` | `auto` | use the forced aligner when its model and matching reference are present |
+| `ASR_DEVICE` | `auto` | run PhoWhisper on an NVIDIA or Apple GPU if available, else CPU |
+| `NATIVE_AUDIO_PLAYBACK` | off | let learners hear the native reference recordings (consent required) |
+| `SURVEY_DIR` | `../../survey-responses` | where survey answers are saved, outside the repository |
+
+## 10. Data, privacy and licensing
+
+- **No participant audio is stored or committed.** Recordings are deleted after analysis.
+  `SAVE_DEBUG_AUDIO` is for developer testing only.
+- **Survey answers** are saved by anonymous session ID to `survey-responses/` *next to* the repository,
+  never inside it.
+- **The native reference speaker is anonymous.** Their recordings were made for research analysis, so
+  playback to learners is **off by default** (`NATIVE_AUDIO_PLAYBACK=1` only with the speaker's written agreement).
+- Never commit audio recordings, `.env` files or model weights.
+- **Licences:** the code is MIT-licensed (see [LICENSE](./LICENSE)). The forced-aligner model
+  (`nguyenvulebinh/wav2vec2-base-vietnamese-250h`) is **CC BY-NC 4.0, research use only**, so any commercial
+  use would need a different aligner. Check the licences of PhoWhisper and other dependencies before reuse.
+
+## 11. Testing and evaluation tools
+
+```bash
+cd backend
+python3 -m unittest discover -p "test_*.py"     # unit and pipeline tests
+python3 loo_eval.py reference_align              # leave-one-out check on the native speaker's own takes
 ```
 
-For a demo, open the app with `?dev` to show three short demo sets (see section 15 of the frontend README).
+On the native speaker's own recordings (each take checked against the other two), the aligned pipeline wrongly
+fails **1.7% of syllables** (3.9% of phrases), compared with 5.2% (10.0%) when cutting syllables by energy
+dips alone. These figures use one speaker; they measure consistency, not accuracy for learners.
 
-See [frontend/README.md](./frontend/README.md) for detailed setup and [contract/openapi.yaml](./contract/openapi.yaml) for the API.
+## 12. References
 
-## Research survey
+[1] OECD, "FDI Qualities Review of Viet Nam: Powering the Next Growth Phase," OECD Publishing, Paris, 2026. https://doi.org/10.1787/a3c78dac-en
 
-The app asks a short survey: background questions after **Begin**, three questions plus an optional
-additional-information box after each word, and teacher-vs-app ratings at the end. Questions live in
-`frontend/src/data/survey.ts`. Answers are saved by the backend to `survey-responses/<session_id>.jsonl`
-**next to** the repo (set `SURVEY_DIR` to change it), never inside it. Add `?survey=off` to the address
-to turn the survey off for demos and testing.
+[2] World Bank Group, "Foreign direct investment, net inflows (BoP, current US$) - Viet Nam." https://data.worldbank.org/indicator/BX.KLT.DINV.CD.WD?end=2024&locations=VN&start=1987
 
-## Team workflow
+[3] H. M. Kim, "Foreign direct investment and urban growth in Vietnam: spatial, economic, and demographic perspectives," *Asian Geographer*, vol. 41, no. 2, pp. 167–184, 2024. doi: 10.1080/10225706.2023.2244946
 
-Keep `main` working. Use short feature branches such as `feat/recorder`, then open a pull request into `main`. Any change to `contract/openapi.yaml` needs review from the other side of the frontend/backend boundary.
+[4] T. Dung, "Viet Nam becomes more attractive to foreign workers." https://en.baochinhphu.vn/viet-nam-becomes-more-attractive-to-foreign-workers-111240502154651576.htm
 
-## Privacy
+[5] International Monetary Fund, "Real GDP growth." https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/OEMDC/ADVEC/WEOWORLD
 
-Never commit audio recordings, `.env` files, or model weights. Audio is not stored until ethics approval settles the data policy.
+[6] T. N. A. Nguyen and T. K. T. Nguyen, "A study on common language problems encountered by foreign learners in learning Vietnamese at The University of Danang - University of Foreign Language Studies," *Tạp chí Khoa học và Công nghệ*, vol. 23, no. 6B, 2025. doi: 10.31130/ud-jst.2025.23(6B).193
 
-## Script bank
+[7] H. T. Nguyen and M. A. Macken, "Factors Affecting the Production of Vietnamese Tones: A Study of American Learners," *Studies in Second Language Acquisition*, vol. 30, no. 1, pp. 49–77, 2008. doi: 10.1017/S0272263108080030
 
-Each prompt has `id`, `vietnamese`, `english`, and `unit` fields. The `unit` can be `word`, `phrase`, or `sentence`; switching between units is a data change in `frontend/src/data/prompts.json`.
+[8] L. Vu Duc, H. Cao Van, L. Nguyen Phuoc, and Q. Nguyen Viet, "Analysis of Vietnamese tones to optimize database in speech synthesis using unit selection method," in *Proc. IEEE ISSPIT*, 2012, pp. 43–48. doi: 10.1109/ISSPIT.2012.6621258
 
-The current word bank starts with the six tones on one syllable: `ma` (ghost), `má` (cheek), `mà` (but), `mả` (tomb), `mã` (horse), and `mạ` (rice seedling). It also includes `phở` (pho noodle soup), `cơm` (cooked rice), `giá` (price), and `chào` (hello). A Vietnamese speaker must check the words and meanings before the study.
+[9] K. Hirschi, O. Kang, M. Yang, J. H. L. Hansen, and K. Beloin, "Artificial Intelligence-Generated Feedback for Second Language Intelligibility: An Exploratory Intervention Study on Effects and Perceptions," *Language Learning*, vol. 75, no. S1, pp. 204–241, 2025. doi: 10.1111/lang.12719
 
-## Known limitations
+[10] T.-T. Le, L. T. Nguyen, and D. Q. Nguyen, "PhoWhisper: Automatic speech recognition for Vietnamese," arXiv:2406.02555, 2024.
 
-Single-word clips may give poor or invented transcripts.
+[11] M. Mauch and S. Dixon, "pYIN: A fundamental frequency estimator using probabilistic threshold distributions," in *Proc. IEEE ICASSP*, 2014, pp. 659–663. doi: 10.1109/ICASSP.2014.6853678
+
+[12] Anthropic, "System Card: Sonnet 5.5," September 2026.
+
+[13] V. L. Nguyen and J. A. Edmondson, "Tones and voice quality in modern northern Vietnamese: Instrumental case studies," *Mon-Khmer Studies*, vol. 28, pp. 1–18, 1998. http://purl.org/sealang/nguy1998tones.pdf
