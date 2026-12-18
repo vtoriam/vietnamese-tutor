@@ -1,8 +1,9 @@
 # Vietnamese Tutor
 
-> **You are on the `v2` development branch.** The version used for the study and the summary report is
-> **version 1.0**: the `main` branch and the [`v1.0` tag](../../tree/v1.0). Everything below describes
-> version 1.0 unless the [Version 2](#version-2-in-progress) section says otherwise.
+> **You are on the `v2` development branch.** Version 1.0 was built and studied during the UWA x VinUni
+> New Colombo Plan (NCP) Mobility Program and is kept unchanged on `main` and the [`v1.0` tag](../../tree/v1.0).
+> Version 2 continues the project beyond the program. Everything below describes version 1.0 unless the
+> [Version 2](#version-2-in-progress) section says otherwise.
 
 **Investigating the Usefulness of Large Language Models in Giving Tonal Feedback for Foreign Speakers Learning Vietnamese as a Second Language**
 
@@ -296,8 +297,38 @@ dips alone. These figures use one speaker; they measure consistency, not accurac
 
 ## Version 2 (in progress)
 
-Version 2 builds on version 1.0 without changing what the study used. Work happens on the `v2` branch;
-`main` stays at version 1.0 until version 2 is ready to release.
+### Beyond the NCP program
+
+Version 1.0 was the research instrument for our project in the **UWA x VinUni New Colombo Plan (NCP)
+Mobility Program**: we built the app, ran the study with five learners and wrote the summary report within
+the program. The study showed that learners found the feedback clear and helpful but trusted it less,
+mainly because of unclear tone checks and comparison with a single reference speaker.
+
+The team is continuing the project **beyond the NCP program** to address those limitations. Version 2 is
+that continuation: it is not part of the submitted program work, and it builds on version 1.0 without
+changing what the study used. Version 1.0 stays on `main` and the `v1.0` tag as the record of the
+submitted work; version 2 is developed on the `v2` branch until it is ready to release.
+
+### Getting version 2
+
+New copy of the project:
+```bash
+git clone https://github.com/vtoriam/vietnamese-tutor.git
+cd vietnamese-tutor
+git switch v2
+```
+
+Existing copy:
+```bash
+cd vietnamese-tutor
+git fetch origin
+git switch v2          # first time: sets up the local v2 branch from origin/v2
+git pull
+```
+
+Check which version you are on with `git branch --show-current` (`v2`) or `git describe --tags`
+(`v1.0` means you are exactly on the submitted version). Then set up and run the app as in
+[section 9](#9-running-the-app).
 
 ### Workflow
 
