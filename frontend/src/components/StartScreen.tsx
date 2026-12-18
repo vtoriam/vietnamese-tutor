@@ -20,6 +20,8 @@ type StartScreenProps = {
   /** Developer/demo only: switch the research survey off for this session. */
   surveyOn?: boolean;
   onToggleSurvey?: (on: boolean) => void;
+  /** Developer only: where the reference-speaker recording page is (shown as a link under the pickers). */
+  referenceRecordingHref?: string;
 };
 
 const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
@@ -29,7 +31,7 @@ const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
   { value: "claude-opus-5-5", label: "Opus 5.5 (strongest, slowest)" },
 ];
 
-export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel, surveyOn = true, onToggleSurvey }: StartScreenProps) {
+export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel, surveyOn = true, onToggleSurvey, referenceRecordingHref }: StartScreenProps) {
   const [micStatus, setMicStatus] = useState<"Not tested" | "Mic works">("Not tested");
   const [micTesting, setMicTesting] = useState(false);
 
@@ -111,6 +113,11 @@ export function StartScreen({ onBegin, isStarting, startError, unit, lists, sele
               {surveyOn ? "On: questions after Begin, after each item and at the end" : "Off: no survey questions this session (for demos)"}
             </span>
           </label>
+        ) : null}
+        {referenceRecordingHref ? (
+          <p className="dev-model-picker">
+            <a href={referenceRecordingHref}>Record a reference speaker (developer only)</a>
+          </p>
         ) : null}
         {startError ? <p className="start-error" role="alert">{startError}</p> : null}
         <Button type="button" className="begin-button" onClick={() => void onBegin()} disabled={isStarting || !selectedListId}>

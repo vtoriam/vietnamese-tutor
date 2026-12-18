@@ -134,6 +134,7 @@ function App() {
         onSelectModel={devMode ? setLlmModel : undefined}
         surveyOn={surveyOn}
         onToggleSurvey={devMode ? setSurveyOn : undefined}
+        referenceRecordingHref={devMode ? "?dev&record_reference" : undefined}
         onBegin={handleBegin}
         isStarting={isStarting}
         startError={startError}
