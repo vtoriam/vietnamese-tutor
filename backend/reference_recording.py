@@ -15,6 +15,8 @@ so build_reference.py works unchanged:
 
   python3 build_reference.py --clips ../../reference-recordings/<speaker> --out <folder>
 """
+import base64
+import binascii
 import csv
 import json
 import os
@@ -22,10 +24,13 @@ import re
 import shutil
 import subprocess
 import tempfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
+
+import speaker_options
 
 ENABLED = os.getenv("ENABLE_REFERENCE_RECORDING") == "1"
 _ROOT = Path(__file__).resolve().parent.parent.parent
@@ -43,12 +48,7 @@ def _error(status, code, message):
 
 
 def _check(speaker, round_id):
-    if not ENABLED:
-        raise _error(403, "RECORDING_DISABLED",
-                     "Reference recording is off. Start the API with ENABLE_REFERENCE_RECORDING=1.")
-    if not SPEAKER_ID.match(speaker):
-        raise _error(400, "INVALID_REQUEST",
-                     "Speaker id: lowercase letters, digits, - or _ (up to 32, no spaces).")
+    _check_speaker(speaker)
     if not ROUND_ID.match(round_id):
         raise _error(400, "INVALID_REQUEST", "Round must look like round1 (round1 to round9).")
 
@@ -61,6 +61,110 @@ def _phrases():
 
 def _clip_path(speaker, round_id, num):
     return RECORDINGS_DIR / speaker / round_id / f"{num:03d}.wav"
+
+
+class Registration(BaseModel):
+    """The form a reference speaker fills in and signs before recording."""
+    name_vi: str                       # full name, as written in Vietnamese
+    date_of_birth: date
+    gender: str
+    country: str                       # a code from speaker_options.COUNTRIES
+    country_other: str | None = None   # in words, when country == "other"
+    home_city: str
+    home_province: str                 # from speaker_options (or "outside Vietnam")
+    dialect: str
+    consent_version: str               # must match the consent text the form showed
+    consent_agreed: bool
+    signature_png: str                 # data:image/png;base64,... drawn with the mouse or finger
+
+
+def _check_speaker(speaker):
+    if not ENABLED:
+        raise _error(403, "RECORDING_DISABLED",
+                     "Reference recording is off. Start the API with ENABLE_REFERENCE_RECORDING=1.")
+    if not SPEAKER_ID.match(speaker):
+        raise _error(400, "INVALID_REQUEST",
+                     "Speaker id: lowercase letters, digits, - or _ (up to 32, no spaces).")
+
+
+def _registration_problem(r: Registration, today: date):
+    """The first thing wrong with the form, in words, or None."""
+    if not r.consent_agreed:
+        return "The speaker must agree to the consent text."
+    if r.consent_version != speaker_options.CONSENT_VERSION:
+        return "The consent text has changed. Reload the page and ask the speaker to read it again."
+    if not (1 <= len(r.name_vi.strip()) <= 100) or not any(c.isalpha() for c in r.name_vi):
+        return "Enter the speaker's full name (up to 100 letters)."
+    if not (1 <= len(r.home_city.strip()) <= 100):
+        return "Enter the home city (up to 100 letters)."
+    born = r.date_of_birth
+    age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    if born.year < 1900 or age < 0:
+        return "Check the date of birth."
+    if age < 18:
+        return "Speakers must be 18 or older."
+    if r.gender not in {g["value"] for g in speaker_options.GENDERS}:
+        return "Choose a gender from the list."
+    if r.country not in {c["value"] for c in speaker_options.COUNTRIES}:
+        return "Choose a country from the list."
+    if r.country == "other" and not (r.country_other or "").strip():
+        return "Write the country of residence."
+    if r.home_province not in speaker_options.ALL_PROVINCES:
+        return "Choose a home province from the list."
+    if r.dialect not in {d["value"] for d in speaker_options.DIALECTS}:
+        return "Choose a dialect from the list."
+    return None
+
+
+def _decode_signature(data_url):
+    """The PNG bytes of the signature, or None if it isn't a reasonable PNG."""
+    prefix = "data:image/png;base64,"
+    if not data_url.startswith(prefix):
+        return None
+    try:
+        png = base64.b64decode(data_url[len(prefix):], validate=True)
+    except (binascii.Error, ValueError):
+        return None
+    return png if png.startswith(b"\x89PNG\r\n\x1a\n") and len(png) <= 500_000 else None
+
+
+@router.get("/options")
+def form_options():
+    """The choices and consent text for the registration form."""
+    if not ENABLED:
+        raise _error(403, "RECORDING_DISABLED",
+                     "Reference recording is off. Start the API with ENABLE_REFERENCE_RECORDING=1.")
+    return speaker_options.as_json()
+
+
+@router.get("/{speaker}")
+def registration_status(speaker: str):
+    """Has this speaker already signed the form?"""
+    _check_speaker(speaker)
+    return {"registered": (RECORDINGS_DIR / speaker / "registration.json").is_file()}
+
+
+@router.post("/{speaker}/registration", status_code=201)
+def register(speaker: str, registration: Registration):
+    """Save the signed form. A signed form is never overwritten."""
+    _check_speaker(speaker)
+    problem = _registration_problem(registration, date.today())
+    if problem:
+        raise _error(400, "INVALID_REQUEST", problem)
+    png = _decode_signature(registration.signature_png)
+    if png is None:
+        raise _error(400, "INVALID_REQUEST", "Draw the signature in the box.")
+    folder = RECORDINGS_DIR / speaker
+    if (folder / "registration.json").is_file():
+        raise _error(409, "ALREADY_REGISTERED", f"Speaker '{speaker}' has already signed. Use a new speaker id.")
+
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "signature.png").write_bytes(png)
+    record = registration.model_dump(mode="json", exclude={"signature_png"})
+    record.update(speaker=speaker, signature_file="signature.png",
+                  signed_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    (folder / "registration.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"registered": True}
 
 
 @router.get("/{speaker}/{round_id}")
