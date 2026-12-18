@@ -1173,6 +1173,31 @@ button.progress-dot:focus-visible {
   color: var(--foreground);
 }
 
+/* Bilingual notice before the native-speaker demo */
+.demo-notice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.demo-notice h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.demo-notice p {
+  margin: 0 0 6px;
+}
+
 /* Research survey */
 .survey-card {
   width: min(100%, 640px);
