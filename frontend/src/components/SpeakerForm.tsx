@@ -9,9 +9,55 @@ type SpeakerFormProps = {
   onDone: () => void;
 };
 
+// Every word on the form, in both languages. Vietnamese is the default: formal but plain.
+const TEXT = {
+  vi: {
+    title: "Thông tin người đọc mẫu",
+    intro: "Xin vui lòng điền đầy đủ các thông tin dưới đây và ký tên trước khi bắt đầu ghi âm.",
+    name: "Họ và tên (viết bằng tiếng Việt)",
+    dob: "Ngày sinh",
+    gender: "Giới tính",
+    country: "Quốc gia nơi bạn đang sinh sống",
+    countryOther: "Tên quốc gia",
+    city: "Thành phố quê quán",
+    province: "Tỉnh quê quán",
+    dialect: "Giọng nói của bạn",
+    choose: "Chọn...",
+    consent: "Đồng ý tham gia",
+    agree: "Tôi đã đọc và đồng ý với nội dung trên",
+    signature: "Chữ ký (dùng chuột hoặc ngón tay)",
+    clear: "Xóa chữ ký",
+    submit: "Ký tên và tiếp tục",
+    saving: "Đang lưu...",
+    missing: "Xin điền đầy đủ các mục, đồng ý với nội dung trên và ký tên để tiếp tục.",
+    loading: "Đang tải biểu mẫu...",
+  },
+  en: {
+    title: "Reference speaker details",
+    intro: "Please fill in every field below and sign before the recording starts.",
+    name: "Full name (written in Vietnamese)",
+    dob: "Date of birth",
+    gender: "Gender",
+    country: "Country where you live",
+    countryOther: "Country name",
+    city: "Home city",
+    province: "Home province",
+    dialect: "Your dialect",
+    choose: "Choose...",
+    consent: "Consent",
+    agree: "I have read and agree to the statements above",
+    signature: "Signature (use your mouse or finger)",
+    clear: "Clear signature",
+    submit: "Sign and continue",
+    saving: "Saving...",
+    missing: "Please fill in every field, agree to the statements above and sign to continue.",
+    loading: "Loading the form...",
+  },
+} as const;
+
 /**
  * The form a native reference speaker fills in and signs before recording (developer-only page).
- * Labels are Vietnamese first with English beside them; the consent text has a language toggle.
+ * Vietnamese by default, with a toggle to English for every label and for the consent text.
  * The choices and the consent text come from the API, which also checks every answer.
  */
 export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
@@ -36,10 +82,12 @@ export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
       .catch((exc) => setError(exc instanceof Error ? exc.message : String(exc)));
   }, []);
 
+  const t = TEXT[lang];
+
   if (!options) {
     return (
       <main className="stage-one">
-        <p role={error ? "alert" : undefined}>{error ?? "Loading the form..."}</p>
+        <p role={error ? "alert" : undefined}>{error ?? t.loading}</p>
       </main>
     );
   }
@@ -86,22 +134,23 @@ export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
           <button type="button" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
           <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
         </div>
-        <h2 id="speaker-form-heading">{lang === "vi" ? "Thông tin người đọc mẫu" : "Reference speaker details"}</h2>
+        <h2 id="speaker-form-heading">{t.title}</h2>
+        <p className="survey-intro">{t.intro}</p>
 
         <label className="survey-question">
-          <span className="field-label">Họ và tên (tiếng Việt) / Full name in Vietnamese</span>
+          <span className="field-label">{t.name}</span>
           <input type="text" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} />
         </label>
 
         <label className="survey-question">
-          <span className="field-label">Ngày sinh / Date of birth</span>
+          <span className="field-label">{t.dob}</span>
           <input type="date" value={dob} max={today} onChange={(event) => setDob(event.target.value)} />
         </label>
 
         <label className="survey-question">
-          <span className="field-label">Giới tính / Gender</span>
+          <span className="field-label">{t.gender}</span>
           <select value={gender} onChange={(event) => setGender(event.target.value)}>
-            <option value="">—</option>
+            <option value="">{t.choose}</option>
             {options.genders.map((item) => (
               <option key={item.value} value={item.value}>{choiceLabel(item)}</option>
             ))}
@@ -109,9 +158,9 @@ export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
         </label>
 
         <label className="survey-question">
-          <span className="field-label">Quốc gia đang sống / Country of residence</span>
+          <span className="field-label">{t.country}</span>
           <select value={country} onChange={(event) => setCountry(event.target.value)}>
-            <option value="">—</option>
+            <option value="">{t.choose}</option>
             {options.countries.map((item) => (
               <option key={item.value} value={item.value}>{item.label}</option>
             ))}
@@ -119,20 +168,20 @@ export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
         </label>
         {country === "other" ? (
           <label className="survey-question">
-            <span className="field-label">Tên quốc gia / Country name</span>
+            <span className="field-label">{t.countryOther}</span>
             <input type="text" value={countryOther} maxLength={100} onChange={(event) => setCountryOther(event.target.value)} />
           </label>
         ) : null}
 
         <label className="survey-question">
-          <span className="field-label">Thành phố quê quán / Home city</span>
+          <span className="field-label">{t.city}</span>
           <input type="text" value={city} maxLength={100} onChange={(event) => setCity(event.target.value)} />
         </label>
 
         <label className="survey-question">
-          <span className="field-label">Tỉnh quê quán / Home province</span>
+          <span className="field-label">{t.province}</span>
           <select value={province} onChange={(event) => setProvince(event.target.value)}>
-            <option value="">—</option>
+            <option value="">{t.choose}</option>
             {options.provinces.map((group) => (
               <optgroup key={group.group} label={group.group}>
                 {group.names.map((provinceName) => (
@@ -145,16 +194,16 @@ export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
         </label>
 
         <label className="survey-question">
-          <span className="field-label">Giọng đang nói / Dialect spoken</span>
+          <span className="field-label">{t.dialect}</span>
           <select value={dialect} onChange={(event) => setDialect(event.target.value)}>
-            <option value="">—</option>
+            <option value="">{t.choose}</option>
             {options.dialects.map((item) => (
               <option key={item.value} value={item.value}>{choiceLabel(item)}</option>
             ))}
           </select>
         </label>
 
-        <h3 className="survey-group">{lang === "vi" ? "Đồng ý tham gia" : "Consent"}</h3>
+        <h3 className="survey-group">{t.consent}</h3>
         <ul className="consent-text">
           {options.consent[lang].map((line) => (
             <li key={line}>{line}</li>
@@ -162,20 +211,20 @@ export function SpeakerForm({ speaker, onDone }: SpeakerFormProps) {
         </ul>
         <label className="consent-agree">
           <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
-          <span>Tôi đã đọc và đồng ý / I have read and agree</span>
+          <span>{t.agree}</span>
         </label>
 
         <fieldset className="survey-question">
-          <legend>Chữ ký / Signature</legend>
-          <SignaturePad onChange={setSignature} clearLabel="Xóa / Clear" />
+          <legend>{t.signature}</legend>
+          <SignaturePad onChange={setSignature} clearLabel={t.clear} />
         </fieldset>
 
         {error ? <p className="survey-error" role="alert">{error}</p> : null}
         <Button type="button" className="survey-submit" onClick={() => void submit()} disabled={!complete || saving}>
-          {saving ? "Saving..." : lang === "vi" ? "Ký và tiếp tục" : "Sign and continue"}
+          {saving ? t.saving : t.submit}
         </Button>
         {!complete ? (
-          <p className="survey-missing">Điền đủ các mục, đồng ý và ký tên / Fill in every field, agree and sign.</p>
+          <p className="survey-missing">{t.missing}</p>
         ) : null}
       </section>
     </main>
