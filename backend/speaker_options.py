@@ -8,9 +8,10 @@ that way.
 """
 
 # Recorded with every signature. Change it whenever the consent text changes.
-# "draft-2": wording written by the developers, NOT yet checked by a supervisor or ethics. Still to add
-# once known: who to contact with questions or to withdraw, and how long the recordings are kept.
-CONSENT_VERSION = "draft-2"
+# "draft-3": wording written by the developers, NOT yet checked by a supervisor or ethics. Still to add
+# once known: how long the recordings are kept, and who owns the data if the project changes institution.
+CONSENT_VERSION = "draft-3"
+CONTACT_EMAIL = "lucasfkoh@gmail.com"
 
 CONSENT_TEXT = {
     "vi": [
@@ -29,6 +30,8 @@ CONSENT_TEXT = {
         "Dữ liệu chỉ được dùng cho dự án này và các phiên bản sau của ứng dụng.",
         "Việc tham gia hoàn toàn tự nguyện. Tôi có thể dừng bất cứ lúc nào và đề nghị nhóm nghiên cứu xóa bản "
         "ghi âm và thông tin cá nhân của tôi. Các số liệu đã được công bố ẩn danh có thể không thu hồi được.",
+        "Tôi hiểu rằng nếu có câu hỏi hoặc muốn rút lại sự tham gia, tôi có thể liên hệ với nhóm nghiên cứu "
+        "qua địa chỉ " + CONTACT_EMAIL + ".",
         "Tôi xác nhận rằng tôi đã đủ 18 tuổi.",
     ],
     "en": [
@@ -49,6 +52,8 @@ CONSENT_TEXT = {
         "Taking part is entirely voluntary. I can stop at any time and ask the research team to delete my "
         "recordings and personal details. Measurements already published anonymously may not be possible to "
         "take back.",
+        "I understand that if I have questions, or want to withdraw, I can contact the research team at "
+        + CONTACT_EMAIL + ".",
         "I confirm that I am 18 years of age or older.",
     ],
 }
