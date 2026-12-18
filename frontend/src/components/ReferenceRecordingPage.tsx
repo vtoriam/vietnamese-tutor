@@ -103,7 +103,7 @@ export function ReferenceRecordingPage() {
         </p>
         <label>
           Speaker id (lowercase letters, digits, - or _)
-          <input value={speaker} onChange={(event) => setSpeaker(event.target.value.trim())} placeholder="e.g. duong" />
+          <input value={speaker} onChange={(event) => setSpeaker(event.target.value.trim())} placeholder="e.g. speaker1" />
         </label>
         <label>
           Round
