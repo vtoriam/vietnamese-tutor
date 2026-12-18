@@ -587,7 +587,8 @@ def tone_drill_feedback(result):
 
 @asynccontextmanager
 async def lifespan(_app):
-    warm_up()          # defined below; runs once when the server starts
+    if os.getenv("SKIP_WARM_UP") != "1":      # SKIP_WARM_UP=1: no models loaded (just recording reference speakers)
+        warm_up()          # defined below; runs once when the server starts
     yield
 
 

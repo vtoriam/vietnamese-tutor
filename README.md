@@ -238,6 +238,8 @@ Set `VITE_USE_MOCKS=true` to try the interface without the backend.
 | `SEGMENTER` | `auto` | use the forced aligner when its model and matching reference are present |
 | `ASR_DEVICE` | `auto` | run PhoWhisper on an NVIDIA or Apple GPU if available, else CPU |
 | `NATIVE_AUDIO_PLAYBACK` | off | let learners hear the native reference recordings (consent required) |
+| `SKIP_WARM_UP` | off | `1` starts the API without loading PhoWhisper (no Hugging Face login needed); learner feedback won't work, but the reference-speaker recording page does |
+| `ENABLE_REFERENCE_RECORDING` | off | `1` turns on the developer-only reference-speaker recording endpoints |
 | `SURVEY_DIR` | `../../survey-responses` | where survey answers are saved, outside the repository |
 
 ## 10. Data, privacy and licensing
