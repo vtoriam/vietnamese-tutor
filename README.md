@@ -357,8 +357,9 @@ git push -u origin feat/<name>            # then open a pull request into v2 (no
   `registration.json` and `signature.png` (a signed form is never overwritten) and the clips in the
   `split_100.m` layout (`round<N>/001.wav ...`), so
   `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. The consent
-  wording (`backend/speaker_options.py`, `CONSENT_VERSION`) is a draft until the supervisors and ethics
-  have checked it, and the recordings must stay on this machine or UWA storage.
+  wording (`backend/speaker_options.py`, `CONSENT_VERSION`, now `draft-2`) is a draft until it has been
+  checked, and the recordings must stay on this machine or other storage the team controls. It names only
+  the Vietnamese Tutor team, not a university, because the project may continue outside UWA.
 
 ### Planned
 
@@ -367,7 +368,7 @@ Taken from the study's limitations and future work:
 1. **More native reference speakers.** Accept a tone if it matches any of several Northern speakers, so
    natural variation (for example hỏi with or without a final rise) isn't marked wrong.
 2. ~~A page for recording reference speakers~~ (done, see above). Still to do: use the new speakers'
-   clips in the reference set (item 1) and keep their audio on UWA storage.
+   clips in the reference set (item 1) and keep their audio on storage the team controls.
 3. **Fewer "unclear" results**, especially for short and glottalised tones (sắc, nặng), and a "too flat"
    rule, tuned on labelled learner recordings (see the known limitation in `test_compare_audio_reference.py`).
 4. **Teacher comparison:** learner recordings labelled by native teachers, to measure how often the app agrees.
