@@ -96,78 +96,88 @@ export function ReferenceRecordingPage() {
   if (!phrases || !phrase) {
     return (
       <main className="stage-one">
-        <h1>Record a reference speaker</h1>
-        <p>
-          Developer only. A new speaker fills in and signs a form first. Recordings and the form are saved
-          outside the repo, in the reference-recordings folder.
-        </p>
-        <label>
-          Speaker id (lowercase letters, digits, - or _)
-          <input value={speaker} onChange={(event) => setSpeaker(event.target.value.trim())} placeholder="e.g. speaker1" />
-        </label>
-        <label>
-          Round
-          <select value={round} onChange={(event) => setRound(event.target.value)}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={`round${n}`}>{`round${n}`}</option>
-            ))}
-          </select>
-        </label>
-        <Button type="button" onClick={handleStart} disabled={!speakerValid}>
-          Start
-        </Button>
-        {message ? <p role="alert">{message}</p> : null}
+        <section className="survey-card" aria-labelledby="reference-heading">
+          <h2 id="reference-heading">Record a reference speaker</h2>
+          <p className="survey-intro">
+            Developer only. A new speaker fills in and signs a form first. Recordings and the form are saved
+            outside the repo, in the reference-recordings folder.
+          </p>
+          <label className="survey-question">
+            <span className="field-label">Speaker id (lowercase letters, digits, - or _)</span>
+            <input
+              type="text"
+              value={speaker}
+              maxLength={32}
+              onChange={(event) => setSpeaker(event.target.value.trim())}
+              placeholder="e.g. speaker1"
+            />
+          </label>
+          <label className="survey-question">
+            <span className="field-label">Round</span>
+            <select value={round} onChange={(event) => setRound(event.target.value)}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={`round${n}`}>{`round${n}`}</option>
+              ))}
+            </select>
+          </label>
+          {message ? <p className="survey-error" role="alert">{message}</p> : null}
+          <Button type="button" className="survey-submit" onClick={handleStart} disabled={!speakerValid}>
+            Start
+          </Button>
+        </section>
       </main>
     );
   }
 
   return (
     <main className="stage-one">
-      <p>
-        {speaker} · {round} · {doneCount} of {phrases.length} recorded
-      </p>
-      <h1>
-        {phrase.num}. {phrase.text}
-      </h1>
-      <p>{phrase.recorded ? "Already recorded: saving again replaces it." : "Not recorded yet."}</p>
+      <section className="survey-card">
+        <p className="survey-intro">
+          {speaker} · {round} · {doneCount} of {phrases.length} recorded
+        </p>
+        <h2>
+          {phrase.num}. {phrase.text}
+        </h2>
+        <p>{phrase.recorded ? "Already recorded: saving again replaces it." : "Not recorded yet."}</p>
 
-      <section className="recorder-card" aria-label="Reference recorder">
-        <Button
-          type="button"
-          className={`record-button ${isRecording ? "record-button-stop" : ""}`}
-          onClick={isRecording ? recorder.stop : recorder.start}
-          aria-label={isRecording ? "Stop recording" : "Start recording"}
-          disabled={saving}
-        >
-          {isRecording ? <Square /> : <Mic />}
-        </Button>
-        <p className="record-label">{isRecording ? "Tap to stop" : "Tap to record"}</p>
-        {recorder.error ? <p role="alert">Recording failed ({recorder.error}). Try again.</p> : null}
-        {isRecorded && recorder.audioUrl ? (
-          <div className="recorded-controls">
-            <audio controls src={recorder.audioUrl} aria-label="Playback" />
-            <div className="recorder-actions">
-              <Button type="button" variant="outline" onClick={recorder.reset} disabled={saving}>
-                Redo
-              </Button>
-              <Button type="button" onClick={handleSave} disabled={saving}>
-                {saving ? "Saving..." : "Save and next"}
-              </Button>
+        <section className="recorder-card" aria-label="Reference recorder">
+          <Button
+            type="button"
+            className={`record-button ${isRecording ? "record-button-stop" : ""}`}
+            onClick={isRecording ? recorder.stop : recorder.start}
+            aria-label={isRecording ? "Stop recording" : "Start recording"}
+            disabled={saving}
+          >
+            {isRecording ? <Square /> : <Mic />}
+          </Button>
+          <p className="record-label">{isRecording ? "Tap to stop" : "Tap to record"}</p>
+          {recorder.error ? <p role="alert">Recording failed ({recorder.error}). Try again.</p> : null}
+          {isRecorded && recorder.audioUrl ? (
+            <div className="recorded-controls">
+              <audio controls src={recorder.audioUrl} aria-label="Playback" />
+              <div className="recorder-actions">
+                <Button type="button" variant="outline" onClick={recorder.reset} disabled={saving}>
+                  Redo
+                </Button>
+                <Button type="button" onClick={handleSave} disabled={saving}>
+                  {saving ? "Saving..." : "Save and next"}
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </section>
+
+        {message ? <p role="alert">{message}</p> : null}
+
+        <div className="recorder-actions">
+          <Button type="button" variant="outline" onClick={() => goTo(index - 1)} disabled={index === 0 || isRecording}>
+            Back
+          </Button>
+          <Button type="button" variant="outline" onClick={() => goTo(index + 1)} disabled={index === phrases.length - 1 || isRecording}>
+            Skip
+          </Button>
+        </div>
       </section>
-
-      {message ? <p role="alert">{message}</p> : null}
-
-      <div className="recorder-actions">
-        <Button type="button" variant="outline" onClick={() => goTo(index - 1)} disabled={index === 0 || isRecording}>
-          Back
-        </Button>
-        <Button type="button" variant="outline" onClick={() => goTo(index + 1)} disabled={index === phrases.length - 1 || isRecording}>
-          Skip
-        </Button>
-      </div>
     </main>
   );
 }
