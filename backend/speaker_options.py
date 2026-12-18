@@ -8,32 +8,48 @@ that way.
 """
 
 # Recorded with every signature. Change it whenever the consent text changes.
-# "draft-1": wording written by the developers, NOT yet checked by the supervisors or ethics.
-CONSENT_VERSION = "draft-1"
+# "draft-2": wording written by the developers, NOT yet checked by a supervisor or ethics. Still to add
+# once known: who to contact with questions or to withdraw, and how long the recordings are kept.
+CONSENT_VERSION = "draft-2"
 
 CONSENT_TEXT = {
     "vi": [
-        "Tôi hiểu rằng dự án nghiên cứu của Đại học Tây Úc (UWA) ghi âm giọng nói của tôi để ứng dụng "
-        "học thanh điệu tiếng Việt có một giọng người bản ngữ miền Bắc làm mẫu so sánh cho người học.",
-        "Bản ghi âm của tôi sẽ được máy tính phân tích (cao độ và độ dài của từng tiếng) và chỉ nhóm nghiên "
-        "cứu được nghe. Bản ghi âm sẽ không được phát cho người học hay công bố.",
-        "Bản ghi âm và thông tin trong biểu mẫu này được lưu trên máy tính của nhóm hoặc hệ thống lưu trữ của "
-        "UWA, không bao giờ đưa lên kho mã nguồn công khai. Tên của tôi sẽ không xuất hiện trong ứng dụng "
-        "hay kết quả nghiên cứu.",
-        "Việc tham gia là tự nguyện. Tôi có thể dừng bất cứ lúc nào và yêu cầu nhóm nghiên cứu xóa bản ghi âm "
-        "và thông tin của tôi.",
-        "Tôi xác nhận rằng tôi từ 18 tuổi trở lên.",
+        "Tôi hiểu rằng nhóm nghiên cứu dự án Vietnamese Tutor sẽ ghi âm giọng nói của tôi. Các bản ghi âm "
+        "được dùng làm giọng mẫu của người bản ngữ, để ứng dụng học thanh điệu tiếng Việt so sánh với cách "
+        "phát âm của người học.",
+        "Nhóm nghiên cứu sẽ thu thập hai loại thông tin: bản ghi âm giọng nói của tôi, và các thông tin tôi "
+        "điền trong biểu mẫu này (họ tên, ngày sinh, giới tính, nơi cư trú, quê quán, giọng nói và chữ ký).",
+        "Bản ghi âm sẽ được máy tính phân tích (cao độ và độ dài của từng âm tiết). Chỉ thành viên nhóm "
+        "nghiên cứu được nghe bản ghi âm. Bản ghi âm sẽ không được phát cho người học và không được công bố.",
+        "Bản ghi âm và thông tin trong biểu mẫu được lưu trữ an toàn trên máy tính hoặc nơi lưu trữ do nhóm "
+        "quản lý, và không được đưa lên kho mã nguồn công khai. Họ tên của tôi sẽ không xuất hiện trong ứng "
+        "dụng hay trong kết quả nghiên cứu.",
+        "Các số liệu đo được từ giọng nói của tôi (ví dụ đường cong cao độ), không kèm họ tên hay thông tin cá "
+        "nhân, có thể được đưa vào mã nguồn công khai của ứng dụng và các báo cáo nghiên cứu.",
+        "Dữ liệu chỉ được dùng cho dự án này và các phiên bản sau của ứng dụng.",
+        "Việc tham gia hoàn toàn tự nguyện. Tôi có thể dừng bất cứ lúc nào và đề nghị nhóm nghiên cứu xóa bản "
+        "ghi âm và thông tin cá nhân của tôi. Các số liệu đã được công bố ẩn danh có thể không thu hồi được.",
+        "Tôi xác nhận rằng tôi đã đủ 18 tuổi.",
     ],
     "en": [
-        "I understand that this University of Western Australia (UWA) research project is recording my voice so "
-        "that a Vietnamese tone-learning app has a native Northern Vietnamese example to compare learners with.",
-        "My recordings will be analysed by computer (the pitch and length of each syllable) and listened to by "
-        "the research team only. They will not be played to learners or published.",
-        "My recordings and the details on this form are stored on the team's computer or UWA storage, never in "
-        "the public code repository. My name will not appear in the app or in the study results.",
-        "Taking part is voluntary. I can stop at any time and ask the research team to delete my recordings "
-        "and details.",
-        "I confirm that I am 18 or older.",
+        "I understand that the Vietnamese Tutor research team will record my voice. The recordings will be used "
+        "as a native-speaker model, so that a Vietnamese tone-learning app can compare learners' pronunciation "
+        "with it.",
+        "The team will collect two kinds of information: recordings of my voice, and the details I enter on "
+        "this form (name, date of birth, gender, country of residence, home city and province, dialect, and "
+        "signature).",
+        "The recordings will be analysed by computer (the pitch and length of each syllable). Only members of "
+        "the research team will listen to them. They will not be played to learners or published.",
+        "The recordings and the details on this form are stored securely on the team's computer or on storage "
+        "the team manages, and are never put in the public code repository. My name will not appear in the "
+        "app or in the research results.",
+        "Measurements taken from my voice (for example pitch curves), without my name or personal details, may "
+        "be included in the app's public source code and in research reports.",
+        "The data will be used only for this project and later versions of the app.",
+        "Taking part is entirely voluntary. I can stop at any time and ask the research team to delete my "
+        "recordings and personal details. Measurements already published anonymously may not be possible to "
+        "take back.",
+        "I confirm that I am 18 years of age or older.",
     ],
 }
 
