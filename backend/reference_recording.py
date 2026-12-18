@@ -3,13 +3,15 @@ Developer-only: record native reference speakers in the browser.
 
 This is the first feature that SAVES audio, so it is off unless you start the API with
 ENABLE_REFERENCE_RECORDING=1, and the front-end page is only reachable with ?dev&record_reference.
-Only record a speaker who has signed the consent form (the page asks you to confirm this).
+A speaker must first fill in and sign the registration form on the page (name, date of birth, gender,
+country, home city and province, dialect, consent and a drawn signature); clips are refused until then.
 
 Clips are saved OUTSIDE the repo (participant audio is never committed), in the same layout that
 split_100.m produces, one folder per speaker:
 
   <REFERENCE_RECORDINGS_DIR>/<speaker>/round<N>/001..100.wav     (default: vietnam/reference-recordings)
-  <REFERENCE_RECORDINGS_DIR>/<speaker>/meta.json                 who/when and that consent was confirmed
+  <REFERENCE_RECORDINGS_DIR>/<speaker>/registration.json         the signed form (never overwritten)
+  <REFERENCE_RECORDINGS_DIR>/<speaker>/signature.png             the drawn signature
 
 so build_reference.py works unchanged:
 
@@ -27,7 +29,7 @@ import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 import speaker_options
@@ -176,12 +178,11 @@ def list_phrases(speaker: str, round_id: str):
 
 
 @router.post("/{speaker}/{round_id}/{num}", status_code=201)
-def save_clip(speaker: str, round_id: str, num: int,
-              consent_confirmed: bool = Form(...), audio: UploadFile = File(...)):
-    """Save one phrase (a redo overwrites the earlier take)."""
+def save_clip(speaker: str, round_id: str, num: int, audio: UploadFile = File(...)):
+    """Save one phrase (a redo overwrites the earlier take). The speaker must have signed the form."""
     _check(speaker, round_id)
-    if not consent_confirmed:
-        raise _error(400, "CONSENT_REQUIRED", "Confirm that the speaker has signed the consent form.")
+    if not (RECORDINGS_DIR / speaker / "registration.json").is_file():
+        raise _error(403, "NOT_REGISTERED", "This speaker hasn't filled in and signed the registration form yet.")
     if num not in {p["num"] for p in _phrases()}:
         raise _error(404, "NOT_FOUND", f"No phrase {num} in phrases.csv")
 
@@ -199,9 +200,4 @@ def save_clip(speaker: str, round_id: str, num: int,
             raise _error(400, "UNREADABLE_AUDIO", "FFmpeg could not read that recording.")
         shutil.move(str(converted), target)
 
-    meta = RECORDINGS_DIR / speaker / "meta.json"
-    if not meta.is_file():
-        meta.write_text(json.dumps({
-            "speaker": speaker, "consent_confirmed": True,
-            "first_saved": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2))
     return {"num": num, "round": round_id, "saved": True}
