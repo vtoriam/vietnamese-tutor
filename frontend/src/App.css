@@ -1335,3 +1335,50 @@ button.progress-dot:focus-visible {
 .survey-error p {
   margin-bottom: 8px;
 }
+
+/* Reference-speaker registration form (developer-only page) */
+.survey-question input[type="text"],
+.survey-question input[type="date"],
+.survey-question select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+}
+
+.consent-text {
+  margin: 12px 0;
+  padding-left: 20px;
+  font-size: 0.95rem;
+}
+
+.consent-agree {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 12px 0;
+  font-weight: 550;
+}
+
+.signature-pad canvas {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: #fff;
+  touch-action: none; /* so drawing with a finger doesn't scroll the page */
+}
+
+label.survey-question {
+  display: block;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 550;
+}

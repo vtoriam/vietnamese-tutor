@@ -127,3 +127,45 @@ export async function saveReferenceClip(
   });
   await parseResponse<unknown>(response);
 }
+
+export type Choice = { value: string; vi: string; en: string };
+export type FormOptions = {
+  genders: Choice[];
+  dialects: Choice[];
+  countries: { value: string; label: string }[];
+  provinces: { group: string; names: string[] }[];
+  outside_vietnam: string;
+  consent: { version: string; vi: string[]; en: string[] };
+};
+
+export type SpeakerRegistration = {
+  name_vi: string;
+  date_of_birth: string; // YYYY-MM-DD
+  gender: string;
+  country: string;
+  country_other: string | null;
+  home_city: string;
+  home_province: string;
+  dialect: string;
+  consent_version: string;
+  consent_agreed: boolean;
+  signature_png: string; // data URL of the drawn signature
+};
+
+export async function getReferenceFormOptions(): Promise<FormOptions> {
+  return parseResponse<FormOptions>(await fetch(`${apiBaseUrl}/reference-recording/options`));
+}
+
+export async function isSpeakerRegistered(speaker: string): Promise<boolean> {
+  const response = await fetch(`${apiBaseUrl}/reference-recording/${encodeURIComponent(speaker)}`);
+  return (await parseResponse<{ registered: boolean }>(response)).registered;
+}
+
+export async function registerSpeaker(speaker: string, registration: SpeakerRegistration): Promise<void> {
+  const response = await fetch(`${apiBaseUrl}/reference-recording/${encodeURIComponent(speaker)}/registration`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(registration),
+  });
+  await parseResponse<unknown>(response);
+}
