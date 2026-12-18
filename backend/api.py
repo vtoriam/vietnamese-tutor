@@ -25,6 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from calibration import CALIB_WORDS, CalibrationError, calibrate
+import reference_recording
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
 MIN_DURATION_SECONDS = 0.5
@@ -591,6 +592,7 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Vietnamese Pronunciation Tutor API", lifespan=lifespan)
+app.include_router(reference_recording.router)   # developer-only, off unless ENABLE_REFERENCE_RECORDING=1
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

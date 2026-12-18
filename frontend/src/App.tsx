@@ -12,6 +12,7 @@ import { StartScreen } from "@/components/StartScreen";
 import { ProgressDots } from "@/components/ProgressDots";
 import { SurveyForm } from "@/components/SurveyForm";
 import { NativeDemoNotice } from "@/components/NativeDemoNotice";
+import { ReferenceRecordingPage } from "@/components/ReferenceRecordingPage";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
 import { BACKGROUND_QUESTIONS, FINAL_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
@@ -120,6 +121,11 @@ function App() {
       setIsStarting(false);
     }
   };
+
+  // Developer-only page for recording native reference speakers: ?dev&record_reference
+  if (devMode && new URLSearchParams(window.location.search).has("record_reference")) {
+    return <ReferenceRecordingPage />;
+  }
 
   if (step === "start") {
     return (

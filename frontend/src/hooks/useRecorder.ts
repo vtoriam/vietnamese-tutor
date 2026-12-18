@@ -36,7 +36,7 @@ function chooseMimeType(): string | undefined {
   return candidates.find((mimeType) => MediaRecorder.isTypeSupported(mimeType));
 }
 
-export function useRecorder(): UseRecorderResult {
+export function useRecorder(maxDurationMs: number = MAX_RECORDING_DURATION_MS): UseRecorderResult {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [error, setError] = useState<RecorderError | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -72,7 +72,7 @@ export function useRecorder(): UseRecorderResult {
   const finishRecording = useCallback(() => {
     const startedAt = startedAtRef.current;
     const duration = startedAt === null ? 0 : Date.now() - startedAt;
-    setElapsedMs(Math.min(duration, MAX_RECORDING_DURATION_MS));
+    setElapsedMs(Math.min(duration, maxDurationMs));
     clearTimer();
     releaseStream();
 
@@ -90,7 +90,7 @@ export function useRecorder(): UseRecorderResult {
     setAudioBlob(blob);
     setAudioUrl(nextUrl);
     setStatus("recorded");
-  }, [clearTimer, releaseStream]);
+  }, [clearTimer, maxDurationMs, releaseStream]);
 
   const stop = useCallback(() => {
     if (recorderRef.current?.state === "recording") {
@@ -133,8 +133,8 @@ export function useRecorder(): UseRecorderResult {
       timerRef.current = window.setInterval(() => {
         const startedAt = startedAtRef.current ?? Date.now();
         const nextElapsed = Date.now() - startedAt;
-        setElapsedMs(Math.min(nextElapsed, MAX_RECORDING_DURATION_MS));
-        if (nextElapsed >= MAX_RECORDING_DURATION_MS) {
+        setElapsedMs(Math.min(nextElapsed, maxDurationMs));
+        if (nextElapsed >= maxDurationMs) {
           stop();
         }
       }, 100);
@@ -143,7 +143,7 @@ export function useRecorder(): UseRecorderResult {
       setError("mic_blocked");
       setStatus("error");
     }
-  }, [finishRecording, releaseStream, revokeAudioUrl, status, stop]);
+  }, [finishRecording, maxDurationMs, releaseStream, revokeAudioUrl, status, stop]);
 
   const reset = useCallback(() => {
     if (recorderRef.current?.state === "recording") {

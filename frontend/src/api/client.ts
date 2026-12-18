@@ -105,3 +105,25 @@ export async function saveSurvey(answer: SurveyAnswer): Promise<void> {
 }
 
 export type { Attempt, AttemptRequest, Calibration, Session };
+
+// ---- Developer-only: record native reference speakers (needs ENABLE_REFERENCE_RECORDING=1 on the API) ----
+
+export type ReferencePhrase = { num: number; text: string; syllables: number; recorded: boolean };
+
+export async function listReferencePhrases(speaker: string, round: string): Promise<ReferencePhrase[]> {
+  const response = await fetch(`${apiBaseUrl}/reference-recording/${encodeURIComponent(speaker)}/${round}`);
+  return (await parseResponse<{ phrases: ReferencePhrase[] }>(response)).phrases;
+}
+
+export async function saveReferenceClip(
+  speaker: string, round: string, num: number, audio: Blob,
+): Promise<void> {
+  const formData = new FormData();
+  formData.append("consent_confirmed", "true");
+  formData.append("audio", audio, "clip.webm");
+  const response = await fetch(`${apiBaseUrl}/reference-recording/${encodeURIComponent(speaker)}/${round}/${num}`, {
+    method: "POST",
+    body: formData,
+  });
+  await parseResponse<unknown>(response);
+}

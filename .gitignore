@@ -9,6 +9,7 @@ backend/.venv/
 *.wav
 *.mp3
 *.flac
+reference-recordings/
 female_north_vietnamese_speaker_unfiltered_uncut/
 clean_clips/
 clips/

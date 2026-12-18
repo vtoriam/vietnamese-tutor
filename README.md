@@ -349,6 +349,12 @@ git push -u origin feat/<name>            # then open a pull request into v2 (no
   project in plain Vietnamese (with an English toggle) before the voice check.
 - **Developer survey switch:** with `?dev`, a checkbox on the start screen turns the research survey off
   for that session.
+- **Reference-speaker recording page** (developer only): record the 100 phrases one at a time with redo and
+  playback. Start the API with `ENABLE_REFERENCE_RECORDING=1` and open the app with `?dev&record_reference`.
+  Clips are saved outside the repo in `reference-recordings/<speaker>/round<N>/001.wav ...` (the
+  `split_100.m` layout, plus a `meta.json` recording that consent was confirmed), so
+  `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. A signed consent
+  form is still needed for each speaker, and the recordings must stay on this machine or UWA storage.
 
 ### Planned
 
@@ -356,9 +362,8 @@ Taken from the study's limitations and future work:
 
 1. **More native reference speakers.** Accept a tone if it matches any of several Northern speakers, so
    natural variation (for example hỏi with or without a final rise) isn't marked wrong.
-2. **A page for recording reference speakers** (developer only): one phrase at a time, with redo and
-   playback, saved in the `reference-clips` layout so `build_reference.py` works unchanged. Needs a signed
-   consent form for each speaker and storage on UWA systems (it would be the first feature that saves audio).
+2. ~~A page for recording reference speakers~~ (done, see above). Still to do: use the new speakers'
+   clips in the reference set (item 1) and keep their audio on UWA storage.
 3. **Fewer "unclear" results**, especially for short and glottalised tones (sắc, nặng), and a "too flat"
    rule, tuned on labelled learner recordings (see the known limitation in `test_compare_audio_reference.py`).
 4. **Teacher comparison:** learner recordings labelled by native teachers, to measure how often the app agrees.
