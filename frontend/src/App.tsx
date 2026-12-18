@@ -25,6 +25,8 @@ function App() {
   const [calibrated, setCalibrated] = useState(false);
   const devMode = new URLSearchParams(window.location.search).has("dev");
   const [llmModel, setLlmModel] = useState<LlmModel | null>(null);
+  // Research survey: on unless ?survey=off; in developer mode it can also be switched off on the start screen.
+  const [surveyOn, setSurveyOn] = useState(SURVEY_ON);
   const [recorderInstance, setRecorderInstance] = useState(0);
   const lastAudioRef = useRef<Blob | null>(null);
   // After each word: the attempt whose feedback the learner is rating (Part B), until they submit.
@@ -80,7 +82,7 @@ function App() {
   };
 
   const handleNextPrompt = () => {
-    if (SURVEY_ON && attempt.attempt?.status === "done") {
+    if (surveyOn && attempt.attempt?.status === "done") {
       setRatingAttemptId(attempt.attempt.attempt_id);
       return;
     }
@@ -91,7 +93,7 @@ function App() {
     setRatingAttemptId(null);
     lastAudioRef.current = null;
     if (promptIndex === prompts.length - 1) {
-      setStep(SURVEY_ON ? "final" : "end");
+      setStep(surveyOn ? "final" : "end");
       attempt.reset();
       return;
     }
@@ -108,7 +110,7 @@ function App() {
     try {
       const session = await createSession(llmModel ?? undefined);
       setSessionId(session.session_id);
-      setStep(SURVEY_ON ? "background" : afterBackground());
+      setStep(surveyOn ? "background" : afterBackground());
     } catch (error) {
       const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       setStartError(`Could not start the session. Check your connection and try again. (Details: ${detail})`);
@@ -122,6 +124,8 @@ function App() {
       <StartScreen
         llmModel={llmModel}
         onSelectModel={devMode ? setLlmModel : undefined}
+        surveyOn={surveyOn}
+        onToggleSurvey={devMode ? setSurveyOn : undefined}
         onBegin={handleBegin}
         isStarting={isStarting}
         startError={startError}

@@ -1166,6 +1166,13 @@ button.progress-dot:focus-visible {
   font-size: 0.9rem;
 }
 
+.dev-survey-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+}
+
 /* Research survey */
 .survey-card {
   width: min(100%, 640px);
