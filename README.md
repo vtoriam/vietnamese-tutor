@@ -1,5 +1,9 @@
 # Vietnamese Tutor
 
+> **You are on the `v2` development branch.** The version used for the study and the summary report is
+> **version 1.0**: the `main` branch and the [`v1.0` tag](../../tree/v1.0). Everything below describes
+> version 1.0 unless the [Version 2](#version-2-in-progress) section says otherwise.
+
 **Investigating the Usefulness of Large Language Models in Giving Tonal Feedback for Foreign Speakers Learning Vietnamese as a Second Language**
 
 A web app where learners of Vietnamese record a word or phrase and get plain-English feedback on their
@@ -25,6 +29,7 @@ README summarises both the software and the study.
 10. [Data, privacy and licensing](#10-data-privacy-and-licensing)
 11. [Testing and evaluation tools](#11-testing-and-evaluation-tools)
 12. [References](#12-references)
+13. [Version 2 (in progress)](#version-2-in-progress)
 
 ---
 
@@ -286,3 +291,52 @@ dips alone. These figures use one speaker; they measure consistency, not accurac
 [12] Anthropic, "System Card: Sonnet 5.5," September 2026.
 
 [13] V. L. Nguyen and J. A. Edmondson, "Tones and voice quality in modern northern Vietnamese: Instrumental case studies," *Mon-Khmer Studies*, vol. 28, pp. 1–18, 1998. http://purl.org/sealang/nguy1998tones.pdf
+
+---
+
+## Version 2 (in progress)
+
+Version 2 builds on version 1.0 without changing what the study used. Work happens on the `v2` branch;
+`main` stays at version 1.0 until version 2 is ready to release.
+
+### Workflow
+
+```bash
+git switch v2 && git pull                 # start from the latest version 2
+git switch -c feat/<name>                 # one branch per change
+# ...commit...
+git push -u origin feat/<name>            # then open a pull request into v2 (not main)
+```
+
+- Pull requests go into **`v2`**. Merge `v2` into `main` only when releasing version 2, then tag it (`v2.0`).
+- To look at or run version 1.0: `git switch --detach v1.0` (and `git switch v2` to come back).
+- The setup and run commands in [section 9](#9-running-the-app) are the same for version 2.
+
+### Done so far
+
+- **Native-speaker demo notice:** after **Begin** on "Demo 1: Native speaker", a screen explains the
+  project in plain Vietnamese (with an English toggle) before the voice check.
+- **Developer survey switch:** with `?dev`, a checkbox on the start screen turns the research survey off
+  for that session.
+
+### Planned
+
+Taken from the study's limitations and future work:
+
+1. **More native reference speakers.** Accept a tone if it matches any of several Northern speakers, so
+   natural variation (for example hỏi with or without a final rise) isn't marked wrong.
+2. **A page for recording reference speakers** (developer only): one phrase at a time, with redo and
+   playback, saved in the `reference-clips` layout so `build_reference.py` works unchanged. Needs a signed
+   consent form for each speaker and storage on UWA systems (it would be the first feature that saves audio).
+3. **Fewer "unclear" results**, especially for short and glottalised tones (sắc, nặng), and a "too flat"
+   rule, tuned on labelled learner recordings (see the known limitation in `test_compare_audio_reference.py`).
+4. **Teacher comparison:** learner recordings labelled by native teachers, to measure how often the app agrees.
+5. **Shorter feedback on long phrases,** which participants found too wordy.
+6. **More phrases** beyond the current 100, and later the **Southern dialect** (needs its own reference set).
+7. **Comparing LLMs** for feedback quality (the model picker in `?dev` already allows this).
+
+### Before anything is made public or commercial
+
+- The forced-aligner model is **CC BY-NC 4.0 (research use only)**; a commercial version needs another aligner.
+- Recordings in `backend/Audio/` and the native reference must stay within what each speaker consented to.
+
