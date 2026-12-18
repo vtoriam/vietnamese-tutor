@@ -359,9 +359,13 @@ git push -u origin feat/<name>            # then open a pull request into v2 (no
   `registration.json` and `signature.png` (a signed form is never overwritten) and the clips in the
   `split_100.m` layout (`round<N>/001.wav ...`), so
   `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. The consent
-  wording (`backend/speaker_options.py`, `CONSENT_VERSION`, now `draft-2`) is a draft until it has been
+  wording (`backend/speaker_options.py`, `CONSENT_VERSION`) is a draft until it has been
   checked, and the recordings must stay on this machine or other storage the team controls. It names only
   the Vietnamese Tutor team, not a university, because the project may continue outside UWA.
+  Speakers who sign this form agree that their recordings may be played to learners in the app. The
+  original reference speaker's consent covers research listening only, and `NATIVE_AUDIO_PLAYBACK` stays
+  off by default and applies to the whole app, so keep it off unless every speaker whose clips can play
+  has agreed.
 
 ### Planned
 

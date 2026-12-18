@@ -8,9 +8,9 @@ that way.
 """
 
 # Recorded with every signature. Change it whenever the consent text changes.
-# "draft-3": wording written by the developers, NOT yet checked by a supervisor or ethics. Still to add
+# "draft-4": wording written by the developers, NOT yet checked by a supervisor or ethics. Still to add
 # once known: how long the recordings are kept, and who owns the data if the project changes institution.
-CONSENT_VERSION = "draft-3"
+CONSENT_VERSION = "draft-4"
 CONTACT_EMAIL = "lucasfkoh@gmail.com"
 
 CONSENT_TEXT = {
@@ -20,8 +20,9 @@ CONSENT_TEXT = {
         "phát âm của người học.",
         "Nhóm nghiên cứu sẽ thu thập hai loại thông tin: bản ghi âm giọng nói của tôi, và các thông tin tôi "
         "điền trong biểu mẫu này (họ tên, ngày sinh, giới tính, nơi cư trú, quê quán, giọng nói và chữ ký).",
-        "Bản ghi âm sẽ được máy tính phân tích (cao độ và độ dài của từng âm tiết). Chỉ thành viên nhóm "
-        "nghiên cứu được nghe bản ghi âm. Bản ghi âm sẽ không được phát cho người học và không được công bố.",
+        "Bản ghi âm sẽ được máy tính phân tích (cao độ và độ dài của từng âm tiết). Bản ghi âm có thể được "
+        "phát cho người học trong ứng dụng, làm ví dụ về cách đọc từng từ hoặc câu. Ngoài ứng dụng, bản ghi "
+        "âm sẽ không được công bố hay chuyển cho người ngoài nhóm nghiên cứu.",
         "Bản ghi âm và thông tin trong biểu mẫu được lưu trữ an toàn trên máy tính hoặc nơi lưu trữ do nhóm "
         "quản lý, và không được đưa lên kho mã nguồn công khai. Họ tên của tôi sẽ không xuất hiện trong ứng "
         "dụng hay trong kết quả nghiên cứu.",
@@ -41,8 +42,9 @@ CONSENT_TEXT = {
         "The team will collect two kinds of information: recordings of my voice, and the details I enter on "
         "this form (name, date of birth, gender, country of residence, home city and province, dialect, and "
         "signature).",
-        "The recordings will be analysed by computer (the pitch and length of each syllable). Only members of "
-        "the research team will listen to them. They will not be played to learners or published.",
+        "The recordings will be analysed by computer (the pitch and length of each syllable). They may be "
+        "played to learners inside the app, as an example of how to say each word or phrase. Outside the app, "
+        "they will not be published or given to anyone outside the research team.",
         "The recordings and the details on this form are stored securely on the team's computer or on storage "
         "the team manages, and are never put in the public code repository. My name will not appear in the "
         "app or in the research results.",
