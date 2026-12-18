@@ -1173,29 +1173,47 @@ button.progress-dot:focus-visible {
   color: var(--foreground);
 }
 
-/* Bilingual notice before the native-speaker demo */
+/* Notice before the native-speaker demo (Vietnamese, with an English toggle) */
 .demo-notice {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  margin: 12px 0;
-  padding: 14px 16px;
+  line-height: 1.55;
+}
+
+.demo-notice-toggle {
+  display: inline-flex;
+  margin-bottom: 14px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
-  border-radius: 10px;
-  background: var(--card);
-  font-size: 0.92rem;
-  line-height: 1.5;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.demo-notice-toggle button {
+  padding: 5px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.demo-notice-toggle button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .demo-notice h2 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.demo-notice h3 {
+  margin: 16px 0 4px;
   font-size: 1rem;
   font-weight: 600;
 }
 
 .demo-notice p {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 /* Research survey */

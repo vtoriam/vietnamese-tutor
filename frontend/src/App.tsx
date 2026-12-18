@@ -11,12 +11,13 @@ import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
 import { ProgressDots } from "@/components/ProgressDots";
 import { SurveyForm } from "@/components/SurveyForm";
+import { NativeDemoNotice } from "@/components/NativeDemoNotice";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
 import { BACKGROUND_QUESTIONS, FINAL_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
 
 function App() {
-  const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "final" | "end">("start");
+  const [step, setStep] = useState<"start" | "notice" | "background" | "calibrate" | "practice" | "final" | "end">("start");
   const [promptIndex, setPromptIndex] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -110,7 +111,8 @@ function App() {
     try {
       const session = await createSession(llmModel ?? undefined);
       setSessionId(session.session_id);
-      setStep(surveyOn ? "background" : afterBackground());
+      // The native-speaker demo first explains the project to the speaker (in Vietnamese, with an English toggle).
+      setStep(selectedList.id === "demo1" ? "notice" : surveyOn ? "background" : afterBackground());
     } catch (error) {
       const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       setStartError(`Could not start the session. Check your connection and try again. (Details: ${detail})`);
@@ -138,6 +140,10 @@ function App() {
         }}
       />
     );
+  }
+
+  if (step === "notice") {
+    return <NativeDemoNotice onContinue={() => setStep(surveyOn ? "background" : afterBackground())} />;
   }
 
   if (step === "background" && sessionId) {

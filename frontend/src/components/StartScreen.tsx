@@ -5,7 +5,6 @@ import type { LlmModel } from "@/api/client";
 import type { ListId, PracticeList } from "@/data/lists";
 import { unitPluralLabel, type Unit } from "@/lib/unitLabel";
 import { RAW_AUDIO } from "@/hooks/useRecorder";
-import { NativeDemoNotice } from "@/components/NativeDemoNotice";
 
 type StartScreenProps = {
   onBegin: () => Promise<void>;
@@ -87,7 +86,6 @@ export function StartScreen({ onBegin, isStarting, startError, unit, lists, sele
             </label>
           ))}
         </fieldset>
-        {selectedListId === "demo1" ? <NativeDemoNotice /> : null}
         {onSelectModel ? (
           <label className="dev-model-picker">
             <span>Feedback model (developer only)</span>
