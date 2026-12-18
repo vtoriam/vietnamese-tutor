@@ -119,7 +119,6 @@ export async function saveReferenceClip(
   speaker: string, round: string, num: number, audio: Blob,
 ): Promise<void> {
   const formData = new FormData();
-  formData.append("consent_confirmed", "true");
   formData.append("audio", audio, "clip.webm");
   const response = await fetch(`${apiBaseUrl}/reference-recording/${encodeURIComponent(speaker)}/${round}/${num}`, {
     method: "POST",

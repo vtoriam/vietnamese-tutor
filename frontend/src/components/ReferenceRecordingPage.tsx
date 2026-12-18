@@ -1,12 +1,14 @@
 import { Mic, Square } from "lucide-react";
 import { useState } from "react";
-import { listReferencePhrases, saveReferenceClip, type ReferencePhrase } from "@/api/client";
+import { isSpeakerRegistered, listReferencePhrases, saveReferenceClip, type ReferencePhrase } from "@/api/client";
+import { SpeakerForm } from "@/components/SpeakerForm";
 import { Button } from "@/components/ui/button";
 import { useRecorder } from "@/hooks/useRecorder";
 
 // Developer-only page (?dev&record_reference) for recording native reference speakers.
-// Needs the API started with ENABLE_REFERENCE_RECORDING=1. Clips are saved outside the repo,
-// in the layout build_reference.py reads (<speaker>/round<N>/001.wav ...).
+// Needs the API started with ENABLE_REFERENCE_RECORDING=1. A new speaker first fills in and signs the
+// registration form; clips are then saved outside the repo, in the layout build_reference.py reads
+// (<speaker>/round<N>/001.wav ...).
 
 const MAX_PHRASE_MS = 8_000; // a little longer than the learner limit: reference speakers read slowly and clearly
 
@@ -14,7 +16,7 @@ export function ReferenceRecordingPage() {
   const recorder = useRecorder(MAX_PHRASE_MS);
   const [speaker, setSpeaker] = useState("");
   const [round, setRound] = useState("round1");
-  const [consent, setConsent] = useState(false);
+  const [needsForm, setNeedsForm] = useState(false);
   const [phrases, setPhrases] = useState<ReferencePhrase[] | null>(null);
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -30,6 +32,19 @@ export function ReferenceRecordingPage() {
     recorder.reset();
     setMessage(null);
     setIndex(next);
+  };
+
+  const handleStart = async () => {
+    setMessage(null);
+    try {
+      if (await isSpeakerRegistered(speaker)) {
+        await handleLoad();
+      } else {
+        setNeedsForm(true);
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
   };
 
   const handleLoad = async () => {
@@ -66,13 +81,25 @@ export function ReferenceRecordingPage() {
     }
   };
 
+  if (needsForm && !phrases) {
+    return (
+      <SpeakerForm
+        speaker={speaker}
+        onDone={() => {
+          setNeedsForm(false);
+          void handleLoad();
+        }}
+      />
+    );
+  }
+
   if (!phrases || !phrase) {
     return (
       <main className="stage-one">
         <h1>Record a reference speaker</h1>
         <p>
-          Developer only. Recordings are saved outside the repo, in the reference-recordings folder. Only
-          record a speaker who has signed the consent form.
+          Developer only. A new speaker fills in and signs a form first. Recordings and the form are saved
+          outside the repo, in the reference-recordings folder.
         </p>
         <label>
           Speaker id (lowercase letters, digits, - or _)
@@ -86,11 +113,7 @@ export function ReferenceRecordingPage() {
             ))}
           </select>
         </label>
-        <label>
-          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-          This speaker has signed the consent form
-        </label>
-        <Button type="button" onClick={handleLoad} disabled={!speakerValid || !consent}>
+        <Button type="button" onClick={handleStart} disabled={!speakerValid}>
           Start
         </Button>
         {message ? <p role="alert">{message}</p> : null}

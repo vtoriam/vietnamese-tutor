@@ -349,12 +349,16 @@ git push -u origin feat/<name>            # then open a pull request into v2 (no
   project in plain Vietnamese (with an English toggle) before the voice check.
 - **Developer survey switch:** with `?dev`, a checkbox on the start screen turns the research survey off
   for that session.
-- **Reference-speaker recording page** (developer only): record the 100 phrases one at a time with redo and
-  playback. Start the API with `ENABLE_REFERENCE_RECORDING=1` and open the app with `?dev&record_reference`.
-  Clips are saved outside the repo in `reference-recordings/<speaker>/round<N>/001.wav ...` (the
-  `split_100.m` layout, plus a `meta.json` recording that consent was confirmed), so
-  `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. A signed consent
-  form is still needed for each speaker, and the recordings must stay on this machine or UWA storage.
+- **Reference-speaker recording page** (developer only): start the API with `ENABLE_REFERENCE_RECORDING=1`
+  and use the link on the `?dev` start screen (or open `?dev&record_reference`). A new speaker first fills
+  in and signs a form (name in Vietnamese, date of birth, gender, country of residence, home city, home
+  province, dialect spoken, consent and a drawn signature); then they record the 100 phrases one at a time
+  with playback and redo. Everything is saved outside the repo in `reference-recordings/<speaker>/`:
+  `registration.json` and `signature.png` (a signed form is never overwritten) and the clips in the
+  `split_100.m` layout (`round<N>/001.wav ...`), so
+  `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. The consent
+  wording (`backend/speaker_options.py`, `CONSENT_VERSION`) is a draft until the supervisors and ethics
+  have checked it, and the recordings must stay on this machine or UWA storage.
 
 ### Planned
 
