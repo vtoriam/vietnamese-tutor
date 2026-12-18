@@ -1,6 +1,6 @@
 import { Mic, Square } from "lucide-react";
 import { useState } from "react";
-import { isSpeakerRegistered, listReferencePhrases, saveReferenceClip, type ReferencePhrase } from "@/api/client";
+import { ApiError, isSpeakerRegistered, listReferencePhrases, saveReferenceClip, type ReferencePhrase } from "@/api/client";
 import { SpeakerForm } from "@/components/SpeakerForm";
 import { Button } from "@/components/ui/button";
 import { useRecorder } from "@/hooks/useRecorder";
@@ -43,7 +43,12 @@ export function ReferenceRecordingPage() {
         setNeedsForm(true);
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : String(error));
+      // A 404 here means the API that answered is an older copy without the registration routes.
+      setMessage(
+        error instanceof ApiError && error.status === 404
+          ? "The API doesn't have the registration routes. Stop it and start it again from this branch with ENABLE_REFERENCE_RECORDING=1."
+          : error instanceof Error ? error.message : String(error),
+      );
     }
   };
 
