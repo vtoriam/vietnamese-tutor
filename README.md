@@ -238,6 +238,8 @@ Set `VITE_USE_MOCKS=true` to try the interface without the backend.
 | `SEGMENTER` | `auto` | use the forced aligner when its model and matching reference are present |
 | `ASR_DEVICE` | `auto` | run PhoWhisper on an NVIDIA or Apple GPU if available, else CPU |
 | `NATIVE_AUDIO_PLAYBACK` | off | let learners hear the native reference recordings (consent required) |
+| `SKIP_WARM_UP` | off | `1` starts the API without loading PhoWhisper (no Hugging Face login needed); learner feedback won't work, but the reference-speaker recording page does |
+| `ENABLE_REFERENCE_RECORDING` | off | `1` turns on the developer-only reference-speaker recording endpoints |
 | `SURVEY_DIR` | `../../survey-responses` | where survey answers are saved, outside the repository |
 
 ## 10. Data, privacy and licensing
@@ -349,12 +351,21 @@ git push -u origin feat/<name>            # then open a pull request into v2 (no
   project in plain Vietnamese (with an English toggle) before the voice check.
 - **Developer survey switch:** with `?dev`, a checkbox on the start screen turns the research survey off
   for that session.
-- **Reference-speaker recording page** (developer only): record the 100 phrases one at a time with redo and
-  playback. Start the API with `ENABLE_REFERENCE_RECORDING=1` and open the app with `?dev&record_reference`.
-  Clips are saved outside the repo in `reference-recordings/<speaker>/round<N>/001.wav ...` (the
-  `split_100.m` layout, plus a `meta.json` recording that consent was confirmed), so
-  `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. A signed consent
-  form is still needed for each speaker, and the recordings must stay on this machine or UWA storage.
+- **Reference-speaker recording page** (developer only): start the API with `ENABLE_REFERENCE_RECORDING=1`
+  and use the link on the `?dev` start screen (or open `?dev&record_reference`). A new speaker first fills
+  in and signs a form (name in Vietnamese, date of birth, gender, country of residence, home city, home
+  province, dialect spoken, consent and a drawn signature); then they record the 100 phrases one at a time
+  with playback and redo. Everything is saved outside the repo in `reference-recordings/<speaker>/`:
+  `registration.json` and `signature.png` (a signed form is never overwritten) and the clips in the
+  `split_100.m` layout (`round<N>/001.wav ...`), so
+  `python3 build_reference.py --clips ../../reference-recordings/<speaker>` works unchanged. The consent
+  wording (`backend/speaker_options.py`, `CONSENT_VERSION`) is a draft until it has been
+  checked, and the recordings must stay on this machine or other storage the team controls. It names only
+  the Vietnamese Tutor team, not a university, because the project may continue outside UWA.
+  Speakers who sign this form agree that their recordings may be played to learners in the app. The
+  original reference speaker's consent covers research listening only, and `NATIVE_AUDIO_PLAYBACK` stays
+  off by default and applies to the whole app, so keep it off unless every speaker whose clips can play
+  has agreed.
 
 ### Planned
 
@@ -363,7 +374,7 @@ Taken from the study's limitations and future work:
 1. **More native reference speakers.** Accept a tone if it matches any of several Northern speakers, so
    natural variation (for example hỏi with or without a final rise) isn't marked wrong.
 2. ~~A page for recording reference speakers~~ (done, see above). Still to do: use the new speakers'
-   clips in the reference set (item 1) and keep their audio on UWA storage.
+   clips in the reference set (item 1) and keep their audio on storage the team controls.
 3. **Fewer "unclear" results**, especially for short and glottalised tones (sắc, nặng), and a "too flat"
    rule, tuned on labelled learner recordings (see the known limitation in `test_compare_audio_reference.py`).
 4. **Teacher comparison:** learner recordings labelled by native teachers, to measure how often the app agrees.
