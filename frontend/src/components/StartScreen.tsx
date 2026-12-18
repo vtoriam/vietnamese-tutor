@@ -17,6 +17,9 @@ type StartScreenProps = {
   /** Developer/demo only (shown with ?dev in the address): which model writes the feedback. */
   llmModel?: LlmModel | null;
   onSelectModel?: (model: LlmModel | null) => void;
+  /** Developer/demo only: switch the research survey off for this session. */
+  surveyOn?: boolean;
+  onToggleSurvey?: (on: boolean) => void;
 };
 
 const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
@@ -26,7 +29,7 @@ const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
   { value: "claude-opus-5-5", label: "Opus 5.5 (strongest, slowest)" },
 ];
 
-export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel }: StartScreenProps) {
+export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel, surveyOn = true, onToggleSurvey }: StartScreenProps) {
   const [micStatus, setMicStatus] = useState<"Not tested" | "Mic works">("Not tested");
   const [micTesting, setMicTesting] = useState(false);
 
@@ -94,6 +97,19 @@ export function StartScreen({ onBegin, isStarting, startError, unit, lists, sele
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
+          </label>
+        ) : null}
+        {onToggleSurvey ? (
+          <label className="dev-model-picker dev-survey-toggle">
+            <span>Research survey (developer only)</span>
+            <span className="dev-survey-row">
+              <input
+                type="checkbox"
+                checked={surveyOn}
+                onChange={(event) => onToggleSurvey(event.target.checked)}
+              />
+              {surveyOn ? "On: questions after Begin, after each item and at the end" : "Off: no survey questions this session (for demos)"}
+            </span>
           </label>
         ) : null}
         {startError ? <p className="start-error" role="alert">{startError}</p> : null}

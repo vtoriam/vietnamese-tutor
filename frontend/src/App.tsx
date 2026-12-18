@@ -11,12 +11,13 @@ import { ResultsPanel } from "@/components/ResultsPanel";
 import { StartScreen } from "@/components/StartScreen";
 import { ProgressDots } from "@/components/ProgressDots";
 import { SurveyForm } from "@/components/SurveyForm";
+import { NativeDemoNotice } from "@/components/NativeDemoNotice";
 import { useAttempt } from "@/hooks/useAttempt";
 import { isToneDrill, listFromUrl, PRACTICE_LISTS, type ListId } from "@/data/lists";
 import { BACKGROUND_QUESTIONS, FINAL_QUESTIONS, ITEM_QUESTIONS, SURVEY_ON } from "@/data/survey";
 
 function App() {
-  const [step, setStep] = useState<"start" | "background" | "calibrate" | "practice" | "final" | "end">("start");
+  const [step, setStep] = useState<"start" | "notice" | "background" | "calibrate" | "practice" | "final" | "end">("start");
   const [promptIndex, setPromptIndex] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -25,6 +26,8 @@ function App() {
   const [calibrated, setCalibrated] = useState(false);
   const devMode = new URLSearchParams(window.location.search).has("dev");
   const [llmModel, setLlmModel] = useState<LlmModel | null>(null);
+  // Research survey: on unless ?survey=off; in developer mode it can also be switched off on the start screen.
+  const [surveyOn, setSurveyOn] = useState(SURVEY_ON);
   const [recorderInstance, setRecorderInstance] = useState(0);
   const lastAudioRef = useRef<Blob | null>(null);
   // After each word: the attempt whose feedback the learner is rating (Part B), until they submit.
@@ -80,7 +83,7 @@ function App() {
   };
 
   const handleNextPrompt = () => {
-    if (SURVEY_ON && attempt.attempt?.status === "done") {
+    if (surveyOn && attempt.attempt?.status === "done") {
       setRatingAttemptId(attempt.attempt.attempt_id);
       return;
     }
@@ -91,7 +94,7 @@ function App() {
     setRatingAttemptId(null);
     lastAudioRef.current = null;
     if (promptIndex === prompts.length - 1) {
-      setStep(SURVEY_ON ? "final" : "end");
+      setStep(surveyOn ? "final" : "end");
       attempt.reset();
       return;
     }
@@ -108,7 +111,8 @@ function App() {
     try {
       const session = await createSession(llmModel ?? undefined);
       setSessionId(session.session_id);
-      setStep(SURVEY_ON ? "background" : afterBackground());
+      // The native-speaker demo first explains the project to the speaker (in Vietnamese, with an English toggle).
+      setStep(selectedList.id === "demo1" ? "notice" : surveyOn ? "background" : afterBackground());
     } catch (error) {
       const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       setStartError(`Could not start the session. Check your connection and try again. (Details: ${detail})`);
@@ -122,6 +126,8 @@ function App() {
       <StartScreen
         llmModel={llmModel}
         onSelectModel={devMode ? setLlmModel : undefined}
+        surveyOn={surveyOn}
+        onToggleSurvey={devMode ? setSurveyOn : undefined}
         onBegin={handleBegin}
         isStarting={isStarting}
         startError={startError}
@@ -134,6 +140,10 @@ function App() {
         }}
       />
     );
+  }
+
+  if (step === "notice") {
+    return <NativeDemoNotice onContinue={() => setStep(surveyOn ? "background" : afterBackground())} />;
   }
 
   if (step === "background" && sessionId) {
