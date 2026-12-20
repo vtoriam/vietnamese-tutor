@@ -93,8 +93,8 @@ export const FINAL_QUESTIONS: SurveyQuestion[] = [
     group: "Overall",
     label: "Which helped you more?",
     kind: "choice",
-    optional: true,
     options: [
+      { id: "no_teacher", label: "I haven't had the teacher's feedback" },
       { id: "teacher", label: "The teacher" },
       { id: "app", label: "The app" },
       { id: "same", label: "About the same" },
