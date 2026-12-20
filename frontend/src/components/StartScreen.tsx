@@ -22,6 +22,8 @@ type StartScreenProps = {
   onToggleSurvey?: (on: boolean) => void;
   /** Developer only: where the reference-speaker recording page is (shown as a link under the pickers). */
   referenceRecordingHref?: string;
+  /** Where the preview of the new version lives. One-way: the preview has no link back to this screen. */
+  v2PreviewHref?: string;
 };
 
 const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
@@ -31,7 +33,7 @@ const MODEL_OPTIONS: { value: LlmModel | ""; label: string }[] = [
   { value: "claude-opus-5-5", label: "Opus 5.5 (strongest, slowest)" },
 ];
 
-export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel, surveyOn = true, onToggleSurvey, referenceRecordingHref }: StartScreenProps) {
+export function StartScreen({ onBegin, isStarting, startError, unit, lists, selectedListId, onSelectList, llmModel, onSelectModel, surveyOn = true, onToggleSurvey, referenceRecordingHref, v2PreviewHref }: StartScreenProps) {
   const [micStatus, setMicStatus] = useState<"Not tested" | "Mic works">("Not tested");
   const [micTesting, setMicTesting] = useState(false);
 
@@ -123,6 +125,14 @@ export function StartScreen({ onBegin, isStarting, startError, unit, lists, sele
         <Button type="button" className="begin-button" onClick={() => void onBegin()} disabled={isStarting || !selectedListId}>
           {isStarting ? "Starting..." : "Begin"}
         </Button>
+        {v2PreviewHref ? (
+          <a
+            href={v2PreviewHref}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#D1D1D1] bg-white px-4 text-sm font-medium text-[#141413] no-underline hover:bg-[#F3F1EA]"
+          >
+            Preview the new version (v2)
+          </a>
+        ) : null}
       </section>
     </main>
   );

@@ -135,6 +135,7 @@ function App() {
         surveyOn={surveyOn}
         onToggleSurvey={devMode ? setSurveyOn : undefined}
         referenceRecordingHref={devMode ? "?dev&record_reference" : undefined}
+        v2PreviewHref="?v2"
         onBegin={handleBegin}
         isStarting={isStarting}
         startError={startError}
