@@ -46,6 +46,11 @@ export const GUIDE = {
     "Sáu thanh điệu. Hỏi và ngã khác nhau.",
     "六个声调。hỏi 和 ngã 听起来不同。",
   ),
+  centralTones: T(
+    "Many areas merge hỏi and ngã like the South, but the pitch shapes differ. It varies by area.",
+    "Nhiều nơi gộp hỏi và ngã như miền Nam, nhưng đường nét cao độ khác. Tùy từng vùng.",
+    "许多地区像南方一样合并 hỏi 和 ngã，但音高曲线不同。各地不同。",
+  ),
   southTones: T(
     "Five tones. Hỏi and ngã sound the same.",
     "Năm thanh điệu. Hỏi và ngã nghe giống nhau.",
@@ -57,29 +62,44 @@ export const GUIDE = {
     "Chữ v đọc như âm v.",
     "字母 v 发音像英语的 v。",
   ),
+  centralSounds: T(
+    "Often keeps sounds apart that Northern merges, such as tr and ch. It varies by area.",
+    "Thường phân biệt các âm mà giọng Bắc đọc giống nhau, như tr và ch. Tùy từng vùng.",
+    "常能区分北方口音中相同的发音，如 tr 和 ch。各地不同。",
+  ),
   southSounds: T(
     "The letter v often sounds like y.",
     "Chữ v thường đọc gần như y.",
     "字母 v 常常听起来像 y。",
   ),
+  wordsNote: T(
+    "A dash means we are not sure of a common Central word. Central speech varies a lot by area.",
+    "Dấu gạch ngang nghĩa là chúng tôi chưa chắc về từ phổ biến của miền Trung. Giọng miền Trung khác nhau nhiều theo từng vùng.",
+    "破折号表示我们不确定中部的常用词。中部口音各地差异很大。",
+  ),
   wordsLabel: T("Everyday words", "Từ thường ngày", "日常词汇"),
   chooseHeading: T("Which one should I learn?", "Nên học giọng nào?", "我该学哪一种？"),
   choose: T(
-    "Going to Hà Nội or the north? Start with Northern. Going to Saigon? Try the Southern chapter. People from both places understand each other, though some everyday words differ.",
-    "Đi Hà Nội hay miền Bắc? Hãy bắt đầu với giọng Bắc. Đi Sài Gòn? Hãy thử chương miền Nam. Người hai miền hiểu nhau, dù một số từ thường ngày khác nhau.",
-    "要去河内或北方？先学北方口音。要去西贡？试试南方章节。两地的人可以互相听懂，只是一些日常词汇不同。",
+    "Going to Hà Nội or the north? Start with Northern. Going to Saigon? Try the Southern chapter. Heading to Huế, Đà Nẵng or Hội An? A Central chapter is coming soon. People from all three regions understand each other, though some everyday words differ.",
+    "Đi Hà Nội hay miền Bắc? Hãy bắt đầu với giọng Bắc. Đi Sài Gòn? Hãy thử chương miền Nam. Đi Huế, Đà Nẵng hay Hội An? Chương miền Trung sắp ra mắt. Người ba miền hiểu nhau, dù một số từ thường ngày khác nhau.",
+    "要去河内或北方？先学北方口音。要去西贡？试试南方章节。要去顺化、岘港或会安？中部章节即将推出。三个地区的人可以互相听懂，只是一些日常词汇不同。",
   ),
   openNorth: T("Open the Northern chapter", "Mở chương Miền Bắc", "打开北方章节"),
   openSouth: T("Open the Southern chapter", "Mở chương Miền Nam", "打开南方章节"),
 };
 
-export type WordPair = { north: string; south: string; meaning: Text };
+export type WordPair = { north: string; central: string; south: string; meaning: Text };
 
+/** Central is "—" where we are not sure of a common word: Central speech varies a lot by area. */
 export const WORD_PAIRS: WordPair[] = [
-  { north: "lợn", south: "heo", meaning: T("pig", "con vật", "猪") },
-  { north: "tàu hỏa", south: "xe lửa", meaning: T("train", "phương tiện", "火车") },
-  { north: "bát", south: "chén", meaning: T("bowl", "đồ dùng ăn", "碗") },
-  { north: "bố mẹ", south: "ba má", meaning: T("parents", "cha mẹ", "父母") },
-  { north: "ô tô", south: "xe hơi", meaning: T("car", "phương tiện", "汽车") },
-  { north: "vâng", south: "dạ", meaning: T("yes (polite)", "đáp lễ phép", "是的（礼貌）") },
+  { north: "bát", central: "đọi", south: "chén", meaning: T("bowl", "đồ dùng ăn", "碗") },
+  { north: "gì", central: "chi", south: "gì", meaning: T("what", "cái gì", "什么") },
+  { north: "đâu", central: "mô", south: "đâu", meaning: T("where", "ở chỗ nào", "哪里") },
+  { north: "sao", central: "răng", south: "sao", meaning: T("why, how", "vì sao", "为什么，怎么") },
+  { north: "thế", central: "rứa", south: "vậy", meaning: T("like that", "như vậy", "这样") },
+  { north: "lợn", central: "—", south: "heo", meaning: T("pig", "con vật", "猪") },
+  { north: "tàu hỏa", central: "—", south: "xe lửa", meaning: T("train", "phương tiện", "火车") },
+  { north: "bố mẹ", central: "—", south: "ba má", meaning: T("parents", "cha mẹ", "父母") },
+  { north: "ô tô", central: "—", south: "xe hơi", meaning: T("car", "phương tiện", "汽车") },
+  { north: "vâng", central: "—", south: "dạ", meaning: T("yes (polite)", "đáp lễ phép", "是的（礼貌）") },
 ];

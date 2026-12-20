@@ -35,6 +35,12 @@ function CardBody({ chapter, lang }: { chapter: V2Chapter; lang: Lang }) {
           {tr(chapter.tag, lang)}
         </span>
         <span className="text-sm leading-snug text-[#444444] md:text-base">{tr(chapter.menuSummary, lang)}</span>
+        <span className="flex items-start gap-1.5 text-[13px] leading-snug text-[#2C2C2C] md:text-sm">
+          <MapPin aria-hidden className="mt-0.5 size-3.5 shrink-0 text-[#0F6E56]" />
+          <span>
+            <span className="font-semibold">{tr(UI.heardIn, lang)}</span> {tr(chapter.heardIn, lang)}
+          </span>
+        </span>
         <span className="text-[13px] leading-snug text-[#5E5E5E] md:text-sm">{tr(chapter.scoringNote, lang)}</span>
         {chapter.buildsOn && (
           <span className="flex items-start gap-1.5 rounded-lg border border-[#854F0B] bg-[#FAEEDA] px-2.5 py-1.5 text-[13px] leading-snug text-[#412402]">

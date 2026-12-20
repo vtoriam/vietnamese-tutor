@@ -40,6 +40,8 @@ export type V2Chapter = {
   /** Shown on the menu but not openable yet: no intro page, no lessons. */
   comingSoon?: boolean;
   menuSummary: Text;
+  /** Places where this accent is heard, shown on the menu card. */
+  heardIn: Text;
   scoringNote: Text;
   /** Shown as a notice when this chapter builds on another one. */
   buildsOn?: Text;
@@ -85,6 +87,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
       "Học tiếng Việt giọng miền Bắc hằng ngày, từ thanh điệu đến hội thoại hoàn chỉnh.",
       "学习日常北方越南语，从声调到完整对话。",
     ),
+    heardIn: T("Hà Nội, Hải Phòng and the Red River Delta", "Hà Nội, Hải Phòng và đồng bằng sông Hồng", "河内、海防和红河三角洲"),
     scoringNote: T(
       "We check your tones and pronunciation against a native speaker.",
       "Chúng tôi so sánh thanh điệu và cách phát âm của bạn với người bản ngữ.",
@@ -189,6 +192,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
       "Sắp đến Sài Gòn? Học những từ và câu giọng miền Nam mà bạn sẽ nghe thấy ở đó.",
       "要去西贡？学习你在那里会听到的南方词汇和短句。",
     ),
+    heardIn: T("Saigon and the Mekong Delta", "Sài Gòn và đồng bằng sông Cửu Long", "西贡和湄公河三角洲"),
     scoringNote: T(
       "A short chapter, still being built. We check your Northern pronunciation only. Southern words are for listening.",
       "Chương ngắn, vẫn đang được xây dựng. Chúng tôi chỉ chấm phát âm giọng Bắc của bạn. Từ giọng Nam chỉ để nghe.",
@@ -255,6 +259,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
       "Giọng Huế và dải ven biển miền Trung. Chưa có.",
       "顺化和中部沿海的口音。暂未开放。",
     ),
+    heardIn: T("Huế, Đà Nẵng, Hội An and the coast in between", "Huế, Đà Nẵng, Hội An và dải ven biển ở giữa", "顺化、岘港、会安及沿海一带"),
     scoringNote: T(
       "We are still planning this chapter.",
       "Chúng tôi vẫn đang lên kế hoạch cho chương này.",

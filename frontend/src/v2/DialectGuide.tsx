@@ -117,15 +117,19 @@ export function DialectGuide({ lang, onLangChange, onBack, onOpenChapter }: Dial
             <h2 className="text-lg font-semibold md:text-xl">{tr(GUIDE.compareHeading, lang)}</h2>
 
             {[
-              { label: GUIDE.tonesLabel, north: GUIDE.northTones, south: GUIDE.southTones },
-              { label: GUIDE.soundsLabel, north: GUIDE.northSounds, south: GUIDE.southSounds },
+              { label: GUIDE.tonesLabel, north: GUIDE.northTones, central: GUIDE.centralTones, south: GUIDE.southTones },
+              { label: GUIDE.soundsLabel, north: GUIDE.northSounds, central: GUIDE.centralSounds, south: GUIDE.southSounds },
             ].map((row) => (
               <section key={row.label.en} className="flex flex-col gap-2" aria-label={tr(row.label, lang)}>
                 <h3 className="text-sm font-semibold text-[#444444]">{tr(row.label, lang)}</h3>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-3">
                   <p className="rounded-2xl border-2 border-[#0F6E56] bg-[#E1F5EE]/60 px-3 py-2.5 text-[14px] leading-snug">
                     <span className="mb-0.5 block text-xs font-semibold text-[#04342C]">{tr(GUIDE.northern, lang)}</span>
                     {tr(row.north, lang)}
+                  </p>
+                  <p className="rounded-2xl border-2 border-[#8A8678] bg-[#E7E3D6]/60 px-3 py-2.5 text-[14px] leading-snug">
+                    <span className="mb-0.5 block text-xs font-semibold text-[#2C2C2C]">{tr(GUIDE.central, lang)}</span>
+                    {tr(row.central, lang)}
                   </p>
                   <p className="rounded-2xl border-2 border-[#854F0B] bg-[#FAEEDA]/70 px-3 py-2.5 text-[14px] leading-snug">
                     <span className="mb-0.5 block text-xs font-semibold text-[#412402]">{tr(GUIDE.southern, lang)}</span>
@@ -138,22 +142,25 @@ export function DialectGuide({ lang, onLangChange, onBack, onOpenChapter }: Dial
             <section className="flex flex-col gap-2" aria-label={tr(GUIDE.wordsLabel, lang)}>
               <h3 className="text-sm font-semibold text-[#444444]">{tr(GUIDE.wordsLabel, lang)}</h3>
               <div className="overflow-hidden rounded-2xl border border-[#D1D1D1] bg-white">
-                <div className="grid grid-cols-[1fr_1fr_1fr] gap-2 border-b border-[#D1D1D1] bg-[#F3F1EA] px-3 py-2 text-xs font-semibold text-[#444444]">
+                <div className="grid grid-cols-[1fr_1fr_1fr_1.1fr] gap-2 border-b border-[#D1D1D1] bg-[#F3F1EA] px-3 py-2 text-xs font-semibold text-[#444444]">
                   <span>{tr(GUIDE.northern, lang)}</span>
+                  <span>{tr(GUIDE.central, lang)}</span>
                   <span>{tr(GUIDE.southern, lang)}</span>
                   <span />
                 </div>
                 {WORD_PAIRS.map((pair) => (
                   <div
                     key={pair.north}
-                    className="grid grid-cols-[1fr_1fr_1fr] items-center gap-2 border-b border-[#EFEFEF] px-3 py-2.5 last:border-b-0"
+                    className="grid grid-cols-[1fr_1fr_1fr_1.1fr] items-center gap-2 border-b border-[#EFEFEF] px-3 py-2.5 last:border-b-0"
                   >
-                    <span lang="vi" className="text-[17px] font-semibold text-[#04342C]">{pair.north}</span>
-                    <span lang="vi" className="text-[17px] font-semibold text-[#412402]">{pair.south}</span>
+                    <span lang="vi" className="text-[16px] font-semibold text-[#04342C]">{pair.north}</span>
+                    <span lang="vi" className="text-[16px] font-semibold text-[#2C2C2C]">{pair.central}</span>
+                    <span lang="vi" className="text-[16px] font-semibold text-[#412402]">{pair.south}</span>
                     <span className="text-[13px] text-[#5E5E5E]">{tr(pair.meaning, lang)}</span>
                   </div>
                 ))}
               </div>
+              <p className="text-[13px] leading-snug text-[#5E5E5E]">{tr(GUIDE.wordsNote, lang)}</p>
             </section>
 
             <section className="flex flex-col gap-2 rounded-2xl bg-[#E1F5EE]/60 px-4 py-3.5">
