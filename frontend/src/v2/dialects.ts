@@ -8,7 +8,7 @@ export const GUIDE = {
     "越南语有三大地区口音。每个省的口音都略有不同，所以请把地图当作大致参考。",
   ),
   mapLabel: T(
-    "Map of Vietnam. The Northern accent is in the north around Hà Nội, the Central accent is in the middle, and the Southern accent is in the south around Saigon.",
+    "Map of Vietnam. The Northern accent is in the north around Hà Nội, the Central accent is in the middle, and the Southern accent is in the south around Sài Gòn.",
     "Bản đồ Việt Nam. Giọng miền Bắc ở phía bắc quanh Hà Nội, giọng miền Trung ở giữa, giọng miền Nam ở phía nam quanh Sài Gòn.",
     "越南地图。北方口音在河内一带的北部，中部口音在中间，南方口音在西贡一带的南部。",
   ),
@@ -32,7 +32,7 @@ export const GUIDE = {
     "顺化、岘港、会安及沿海一带。本应用即将推出。",
   ),
   southWhere: T(
-    "Saigon, the Mekong Delta and the south.",
+    "Sài Gòn, the Mekong Delta and the south.",
     "Sài Gòn, đồng bằng sông Cửu Long và miền Nam.",
     "西贡、湄公河三角洲和南部地区。",
   ),
@@ -108,7 +108,7 @@ export const GUIDE = {
   wordsLabel: T("Everyday words", "Từ thường ngày", "日常词汇"),
   chooseHeading: T("Which one should I learn?", "Nên học giọng nào?", "我该学哪一种？"),
   choose: T(
-    "Going to Hà Nội or the north? Start with Northern. Going to Saigon? Try the Southern chapter. Heading to Huế, Đà Nẵng or Hội An? A Central chapter is coming soon. People from all three regions understand each other, though some everyday words differ.",
+    "Going to Hà Nội or the north? Start with Northern. Going to Sài Gòn? Try the Southern chapter. Heading to Huế, Đà Nẵng or Hội An? A Central chapter is coming soon. People from all three regions understand each other, though some everyday words differ.",
     "Đi Hà Nội hay miền Bắc? Hãy bắt đầu với giọng Bắc. Đi Sài Gòn? Hãy thử chương miền Nam. Đi Huế, Đà Nẵng hay Hội An? Chương miền Trung sắp ra mắt. Người ba miền hiểu nhau, dù một số từ thường ngày khác nhau.",
     "要去河内或北方？先学北方口音。要去西贡？试试南方章节。要去顺化、岘港或会安？中部章节即将推出。三个地区的人可以互相听懂，只是一些日常词汇不同。",
   ),

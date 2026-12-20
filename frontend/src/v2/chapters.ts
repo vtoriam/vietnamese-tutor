@@ -64,7 +64,7 @@ const PEOPLE = T("Talking with people", "Trò chuyện với mọi người", "�
 const FINISHING = T("Finishing touches", "Hoàn thiện", "收尾");
 const HUE = T("Huế", "Huế", "顺化");
 
-const SOUTH_GROUP = T("Saigon and the South", "Sài Gòn và miền Nam", "西贡与南方");
+const SOUTH_GROUP = T("Sài Gòn and the South", "Sài Gòn và miền Nam", "西贡与南方");
 
 // One stub lesson per category of the v2 phrase list, in recording-wave order. Group names and
 // descriptions are placeholders until the lessons exist.
@@ -184,15 +184,15 @@ export const V2_CHAPTERS: V2Chapter[] = [
   },
   {
     id: "south",
-    menuTitle: T("Southern: travelling to Saigon", "Miền Nam: du lịch Sài Gòn", "南方：前往西贡旅行"),
+    menuTitle: T("Southern: travelling to Sài Gòn", "Miền Nam: du lịch Sài Gòn", "南方：前往西贡旅行"),
     tag: T("Early preview", "Bản xem trước", "抢先预览"),
     tagTone: "preview",
     menuSummary: T(
-      "Heading to Saigon? Learn the Southern words and phrases you will hear while you are there.",
+      "Heading to Sài Gòn? Learn the Southern words and phrases you will hear while you are there.",
       "Sắp đến Sài Gòn? Học những từ và câu giọng miền Nam mà bạn sẽ nghe thấy ở đó.",
       "要去西贡？学习你在那里会听到的南方词汇和短句。",
     ),
-    heardIn: T("Saigon and the Mekong Delta", "Sài Gòn và đồng bằng sông Cửu Long", "西贡和湄公河三角洲"),
+    heardIn: T("Sài Gòn and the Mekong Delta", "Sài Gòn và đồng bằng sông Cửu Long", "西贡和湄公河三角洲"),
     scoringNote: T(
       "A short chapter, still being built. We check your Northern pronunciation only. Southern words are for listening.",
       "Chương ngắn, vẫn đang được xây dựng. Chúng tôi chỉ chấm phát âm giọng Bắc của bạn. Từ giọng Nam chỉ để nghe.",
@@ -203,15 +203,15 @@ export const V2_CHAPTERS: V2Chapter[] = [
       "Chương này tiếp nối chương Miền Bắc, nơi dạy các thanh điệu. Nếu bạn mới học tiếng Việt, hãy bắt đầu ở đó.",
       "本章建立在北方章节之上，北方章节讲解声调。如果你刚开始学越南语，请先从那里开始。",
     ),
-    introTitle: T("Getting ready for Saigon", "Chuẩn bị cho chuyến đi Sài Gòn", "为西贡之行做准备"),
+    introTitle: T("Getting ready for Sài Gòn", "Chuẩn bị cho chuyến đi Sài Gòn", "为西贡之行做准备"),
     introText: T(
-      "Learn the Southern words and phrases you will hear in Saigon, with the Northern word beside each one so you can connect them.",
+      "Learn the Southern words and phrases you will hear in Sài Gòn, with the Northern word beside each one so you can connect them.",
       "Học các từ và câu giọng miền Nam bạn sẽ nghe ở Sài Gòn, kèm từ giọng miền Bắc bên cạnh để bạn dễ liên hệ.",
       "学习你在西贡会听到的南方词汇和短句，每个词旁边都有北方说法，方便你对照。",
     ),
     bullets: [
       T(
-        "Hear the Southern words you will meet in Saigon",
+        "Hear the Southern words you will meet in Sài Gòn",
         "Nghe những từ giọng Nam bạn sẽ gặp ở Sài Gòn",
         "听听你在西贡会遇到的南方词汇",
       ),
@@ -223,7 +223,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
       {
         src: saigonAerial,
         alt: T(
-          "Aerial view of Saigon from a tall building, with a fountain, a plaza and the old city hall",
+          "Aerial view of Sài Gòn from a tall building, with a fountain, a plaza and the old city hall",
           "Toàn cảnh Sài Gòn nhìn từ trên cao, có đài phun nước, quảng trường và tòa thị chính cũ",
           "从高楼俯瞰西贡，可见喷泉、广场和旧市政厅",
         ),
@@ -234,7 +234,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
       {
         src: saigonSunflowers,
         alt: T(
-          "Sunflowers beside the Saigon River with city towers behind",
+          "Sunflowers beside the Sài Gòn River with city towers behind",
           "Hoa hướng dương bên sông Sài Gòn, phía sau là các tòa nhà cao tầng",
           "西贡河畔的向日葵，背后是城市高楼",
         ),
@@ -245,7 +245,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
     ],
     lessons: [
       stub("south-24-southern-vietnam", SOUTH_GROUP, T("Southern Vietnam", "Miền Nam Việt Nam", "越南南方"),
-        T("The Southern words you will hear in Saigon, next to the Northern ones.", "Những từ giọng Nam bạn sẽ nghe ở Sài Gòn, cạnh từ giọng Bắc.", "你在西贡会听到的南方词汇，旁边附北方说法。")),
+        T("The Southern words you will hear in Sài Gòn, next to the Northern ones.", "Những từ giọng Nam bạn sẽ nghe ở Sài Gòn, cạnh từ giọng Bắc.", "你在西贡会听到的南方词汇，旁边附北方说法。")),
     ],
   },
   {
