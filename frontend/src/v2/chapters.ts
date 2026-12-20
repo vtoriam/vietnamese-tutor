@@ -57,7 +57,7 @@ const START_HERE = T("Start here", "Bắt đầu từ đây", "从这里开始")
 const EVERYDAY = T("Everyday life", "Cuộc sống hằng ngày", "日常生活");
 const PEOPLE = T("Talking with people", "Trò chuyện với mọi người", "与人交谈");
 const FINISHING = T("Finishing touches", "Hoàn thiện", "收尾");
-const SOUTH_GROUP = T("Southern to Northern", "Từ giọng Nam sang giọng Bắc", "从南方到北方");
+const SOUTH_GROUP = T("Saigon and the South", "Sài Gòn và miền Nam", "西贡与南方");
 
 // One stub lesson per category of the v2 phrase list, in recording-wave order. Group names and
 // descriptions are placeholders until the lessons exist.
@@ -176,13 +176,13 @@ export const V2_CHAPTERS: V2Chapter[] = [
   },
   {
     id: "south",
-    menuTitle: T("Southern to Northern", "Từ giọng Nam sang giọng Bắc", "从南方口音到北方口音"),
+    menuTitle: T("Southern: travelling to Saigon", "Miền Nam: du lịch Sài Gòn", "南方：前往西贡旅行"),
     tag: T("Early preview", "Bản xem trước", "抢先预览"),
     tagTone: "preview",
     menuSummary: T(
-      "For learners with a Southern ear. Hear the Southern word, then the Northern one.",
-      "Dành cho người học quen giọng miền Nam. Nghe từ giọng Nam, rồi đến từ giọng Bắc.",
-      "适合习惯南方口音的学习者。先听南方说法，再听北方说法。",
+      "Heading to Saigon? Learn the Southern words and phrases you will hear while you are there.",
+      "Sắp đến Sài Gòn? Học những từ và câu giọng miền Nam mà bạn sẽ nghe thấy ở đó.",
+      "要去西贡？学习你在那里会听到的南方词汇和短句。",
     ),
     scoringNote: T(
       "A short chapter, still being built. We check your Northern pronunciation only. Southern words are for listening.",
@@ -190,28 +190,24 @@ export const V2_CHAPTERS: V2Chapter[] = [
       "这是一个较短的章节，仍在制作中。我们只检查你的北方发音，南方词汇仅用于听。",
     ),
     buildsOn: T(
-      "Builds on the Northern chapter. If you are new to Vietnamese, start with Northern first.",
-      "Chương này tiếp nối chương Miền Bắc. Nếu bạn mới học tiếng Việt, hãy học chương Miền Bắc trước.",
-      "本章建立在北方章节之上。如果你刚开始学越南语，请先学北方章节。",
+      "Builds on the Northern chapter, which covers the tones. If you are new to Vietnamese, start there first.",
+      "Chương này tiếp nối chương Miền Bắc, nơi dạy các thanh điệu. Nếu bạn mới học tiếng Việt, hãy bắt đầu ở đó.",
+      "本章建立在北方章节之上，北方章节讲解声调。如果你刚开始学越南语，请先从那里开始。",
     ),
-    introTitle: T("Start from your Southern ear", "Bắt đầu từ đôi tai quen giọng Nam", "从你熟悉的南方口音开始"),
+    introTitle: T("Getting ready for Saigon", "Chuẩn bị cho chuyến đi Sài Gòn", "为西贡之行做准备"),
     introText: T(
-      "Learn the Northern way to say everyday words, using what you already know as the starting point.",
-      "Học cách nói miền Bắc cho những từ thường ngày, bắt đầu từ những gì bạn đã biết.",
-      "以你已经掌握的知识为起点，学习日常词汇的北方说法。",
+      "Learn the Southern words and phrases you will hear in Saigon, with the Northern word beside each one so you can connect them.",
+      "Học các từ và câu giọng miền Nam bạn sẽ nghe ở Sài Gòn, kèm từ giọng miền Bắc bên cạnh để bạn dễ liên hệ.",
+      "学习你在西贡会听到的南方词汇和短句，每个词旁边都有北方说法，方便你对照。",
     ),
     bullets: [
       T(
-        "Hear the Northern sound next to the Southern one",
-        "Nghe âm giọng Bắc cạnh âm giọng Nam",
-        "把北方发音和南方发音放在一起听",
+        "Hear the Southern words you will meet in Saigon",
+        "Nghe những từ giọng Nam bạn sẽ gặp ở Sài Gòn",
+        "听听你在西贡会遇到的南方词汇",
       ),
-      T("Practise the tones that differ most", "Luyện những thanh điệu khác nhau nhiều nhất", "练习差别最大的声调"),
-      T(
-        "Try short phrases you can use with family",
-        "Thử các câu ngắn dùng được với gia đình",
-        "尝试可以和家人使用的短句",
-      ),
+      T("See where Southern and Northern differ", "Xem giọng Nam và giọng Bắc khác nhau ở đâu", "看看南北说法有哪些不同"),
+      T("Pick up everyday phrases for your trip", "Học những câu thường ngày cho chuyến đi", "学会旅行中的日常短句"),
     ],
     city: HCMC,
     photos: [
@@ -240,7 +236,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
     ],
     lessons: [
       stub("south-24-southern-vietnam", SOUTH_GROUP, T("Southern Vietnam", "Miền Nam Việt Nam", "越南南方"),
-        T("Southern words next to the Northern ones.", "Từ giọng Nam đặt cạnh từ giọng Bắc.", "把南方词汇和北方词汇放在一起对照。")),
+        T("The Southern words you will hear in Saigon, next to the Northern ones.", "Những từ giọng Nam bạn sẽ nghe ở Sài Gòn, cạnh từ giọng Bắc.", "你在西贡会听到的南方词汇，旁边附北方说法。")),
     ],
   },
 ];
