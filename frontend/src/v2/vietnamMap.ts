@@ -12,6 +12,11 @@ export const MAP_CITIES = {
   hanoi: { x: 178.2, y: 118.1 },
   hue: { x: 258.5, y: 337.5 },
   danang: { x: 287.5, y: 357.2 },
+  haiphong: { x: 216.5, y: 126.3 },
+  vinh: { x: 170.4, y: 231.0 },
+  nhatrang: { x: 332.3, y: 540.1 },
+  cantho: { x: 175.0, y: 646.2 },
+  phuquoc: { x: 91.0, y: 637.0 },
   saigon: { x: 217.4, y: 610.1 },
 } as const;
 

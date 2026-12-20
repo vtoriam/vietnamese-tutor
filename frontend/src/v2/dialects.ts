@@ -39,6 +39,11 @@ export const GUIDE = {
   cityHanoi: T("Hà Nội", "Hà Nội", "河内"),
   cityHue: T("Huế", "Huế", "顺化"),
   cityDaNang: T("Đà Nẵng", "Đà Nẵng", "岘港"),
+  cityHaiPhong: T("Hải Phòng", "Hải Phòng", "海防"),
+  cityVinh: T("Vinh", "Vinh", "荣市"),
+  cityNhaTrang: T("Nha Trang", "Nha Trang", "芽庄"),
+  cityCanTho: T("Cần Thơ", "Cần Thơ", "芹苴"),
+  cityPhuQuoc: T("Phú Quốc", "Phú Quốc", "富国岛"),
   citySaigon: T("TP. Hồ Chí Minh", "TP. Hồ Chí Minh", "胡志明市"),
   tonesLabel: T("Tones", "Thanh điệu", "声调"),
   northTones: T(
