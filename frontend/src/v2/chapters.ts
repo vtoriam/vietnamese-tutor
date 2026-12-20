@@ -2,16 +2,17 @@ import hoGuomDay from "@/assets/v2/hoguom-day.jpg";
 import hoGuomNight from "@/assets/v2/hoguom-night.jpg";
 import saigonAerial from "@/assets/v2/saigon-aerial.jpg";
 import saigonSunflowers from "@/assets/v2/saigon-sunflowers.jpg";
+import { T, type Text } from "@/v2/i18n";
 
 export type ChapterId = "north" | "south";
 
 export type V2Lesson = {
   id: string;
   /** Section heading the lesson is listed under. */
-  group: string;
-  title: string;
+  group: Text;
+  title: Text;
   /** Short line shown under the title. */
-  description: string;
+  description: Text;
   /**
    * The on/off switch for this lesson. Stubs ship with false and show "Coming soon".
    * Turn one on by setting enabled to true and giving it an href (for example "?list=practice").
@@ -22,9 +23,9 @@ export type V2Lesson = {
 
 export type V2Photo = {
   src: string;
-  alt: string;
-  /** Short caption shown on the photo, for example "Hồ Gươm, TP. Hà Nội". */
-  place: string;
+  alt: Text;
+  /** Short caption shown on the photo: the city. */
+  place: Text;
   /** CSS object-position for the square menu thumbnail and for the tall intro photo. */
   thumbPosition: string;
   heroPosition: string;
@@ -32,123 +33,214 @@ export type V2Photo = {
 
 export type V2Chapter = {
   id: ChapterId;
-  title: string;
-  menuTitle: string;
-  tag: string;
+  menuTitle: Text;
+  tag: Text;
   tagTone: "main" | "preview";
-  menuSummary: string;
-  scoringNote: string;
+  menuSummary: Text;
+  scoringNote: Text;
   /** Shown as a notice when this chapter builds on another one. */
-  buildsOn?: string;
-  introTitle: string;
-  introText: string;
-  bullets: string[];
+  buildsOn?: Text;
+  introTitle: Text;
+  introText: Text;
+  bullets: Text[];
   /** City the chapter's accent belongs to, shown on the menu card. */
-  city: string;
+  city: Text;
   /** Photos for the chapter; the first one is the cover. */
   photos: V2Photo[];
   lessons: V2Lesson[];
 };
 
+const HANOI = T("TP. Hà Nội", "TP. Hà Nội", "河内市");
+const HCMC = T("TP. Hồ Chí Minh", "TP. Hồ Chí Minh", "胡志明市");
+
+const START_HERE = T("Start here", "Bắt đầu từ đây", "从这里开始");
+const EVERYDAY = T("Everyday life", "Cuộc sống hằng ngày", "日常生活");
+const PEOPLE = T("Talking with people", "Trò chuyện với mọi người", "与人交谈");
+const FINISHING = T("Finishing touches", "Hoàn thiện", "收尾");
+const SOUTH_GROUP = T("Southern to Northern", "Từ giọng Nam sang giọng Bắc", "从南方到北方");
+
 // One stub lesson per category of the v2 phrase list, in recording-wave order. Group names and
 // descriptions are placeholders until the lessons exist.
+const stub = (id: string, group: Text, title: Text, description: Text): V2Lesson => ({
+  id,
+  group,
+  title,
+  description,
+  enabled: false,
+});
+
 export const V2_CHAPTERS: V2Chapter[] = [
   {
     id: "north",
-    title: "Northern",
-    menuTitle: "Northern",
-    tag: "Main chapter",
+    menuTitle: T("Northern", "Miền Bắc", "北方"),
+    tag: T("Main chapter", "Chương chính", "主章节"),
     tagTone: "main",
-    menuSummary: "Learn everyday Northern Vietnamese, from tones to full conversations.",
-    scoringNote: "We check your tones and pronunciation against a native speaker.",
-    introTitle: "Everyday Northern Vietnamese",
-    introText:
+    menuSummary: T(
+      "Learn everyday Northern Vietnamese, from tones to full conversations.",
+      "Học tiếng Việt giọng miền Bắc hằng ngày, từ thanh điệu đến hội thoại hoàn chỉnh.",
+      "学习日常北方越南语，从声调到完整对话。",
+    ),
+    scoringNote: T(
+      "We check your tones and pronunciation against a native speaker.",
+      "Chúng tôi so sánh thanh điệu và cách phát âm của bạn với người bản ngữ.",
+      "我们会把你的声调和发音与母语者进行对比。",
+    ),
+    introTitle: T("Everyday Northern Vietnamese", "Tiếng Việt miền Bắc hằng ngày", "日常北方越南语"),
+    introText: T(
       "Learn the six tones and the sounds that carry Northern speech, one short phrase at a time.",
+      "Học sáu thanh điệu và các âm làm nên giọng miền Bắc, từng câu ngắn một.",
+      "学习六个声调和北方口音的特色发音，一次一个短句。",
+    ),
     bullets: [
-      "Listen to a native speaker first",
-      "Say it and see your pitch next to theirs",
-      "Build up to a real conversation",
+      T("Listen to a native speaker first", "Nghe người bản ngữ trước", "先听母语者朗读"),
+      T(
+        "Say it and see your pitch next to theirs",
+        "Tự nói và xem đường cao độ của bạn bên cạnh của họ",
+        "自己说一遍，并对照你和母语者的音高",
+      ),
+      T("Build up to a real conversation", "Từng bước tiến tới một cuộc hội thoại thật", "循序渐进，走向真实对话"),
     ],
-    city: "TP. Hà Nội",
+    city: HANOI,
     photos: [
       {
         src: hoGuomNight,
-        alt: "Hồ Gươm at night, with the Turtle Tower lit orange and reflected in the dark lake",
-        place: "TP. Hà Nội",
+        alt: T(
+          "Hồ Gươm at night, with the Turtle Tower lit orange and reflected in the dark lake",
+          "Hồ Gươm về đêm, Tháp Rùa sáng màu cam và phản chiếu trên mặt hồ tối",
+          "夜晚的还剑湖，龟塔亮着橙色灯光，倒映在漆黑的湖面上",
+        ),
+        place: HANOI,
         thumbPosition: "50% 45%",
         heroPosition: "50% 40%",
       },
       {
         src: hoGuomDay,
-        alt: "The Turtle Tower on a small island in the green lake, framed by tree branches",
-        place: "TP. Hà Nội",
+        alt: T(
+          "The Turtle Tower on a small island in the green lake, framed by tree branches",
+          "Tháp Rùa trên đảo nhỏ giữa hồ xanh, được khung bởi những cành cây",
+          "绿色湖面小岛上的龟塔，周围有树枝环绕",
+        ),
+        place: HANOI,
         thumbPosition: "55% 50%",
         heroPosition: "50% 55%",
       },
     ],
     lessons: [
-      { id: "north-01-essentials", group: "Start here", title: "Essentials", description: "Yes, no, please, thank you, sorry.", enabled: false },
-      { id: "north-02-greetings-and-politeness", group: "Start here", title: "Greetings and politeness", description: "Hello, goodbye and being polite.", enabled: false },
-      { id: "north-03-pronouns", group: "Start here", title: "Pronouns", description: "I, you, he, she, and the right word for each person.", enabled: false },
-      { id: "north-09-ordering-in-a-restaurant", group: "Start here", title: "Ordering in a restaurant", description: "Order from a menu and ask for the bill.", enabled: false },
-      { id: "north-12-asking-for-directions", group: "Start here", title: "Asking for directions", description: "Ask where things are and how to get there.", enabled: false },
-      { id: "north-18-talking-with-elders-and-relatives", group: "Start here", title: "Talking with elders and relatives", description: "Polite pronouns and respectful phrases.", enabled: false },
-      { id: "north-04-numbers-and-money", group: "Everyday life", title: "Numbers and money", description: "Count, say prices and ask how much.", enabled: false },
-      { id: "north-05-classifiers", group: "Everyday life", title: "Classifiers", description: "The small words that go before nouns.", enabled: false },
-      { id: "north-08-food-and-drink", group: "Everyday life", title: "Food and drink", description: "Name dishes and say what you like.", enabled: false },
-      { id: "north-10-shopping-and-bargaining", group: "Everyday life", title: "Shopping and bargaining", description: "Ask prices, bargain and pay.", enabled: false },
-      { id: "north-11-vehicles-and-travel", group: "Everyday life", title: "Vehicles and travel", description: "Taxis, buses, trains and tickets.", enabled: false },
-      { id: "north-13-hotel-and-accommodation", group: "Everyday life", title: "Hotel and accommodation", description: "Check in, ask for a room and sort out problems.", enabled: false },
-      { id: "north-22-health-and-emergencies", group: "Everyday life", title: "Health and emergencies", description: "Say what hurts and ask for help.", enabled: false },
-      { id: "north-14-about-myself", group: "Talking with people", title: "About myself", description: "Say who you are, where you are from and what you do.", enabled: false },
-      { id: "north-15-family", group: "Talking with people", title: "Family", description: "Talk about parents, siblings and relatives.", enabled: false },
-      { id: "north-16-talking-to-friends", group: "Talking with people", title: "Talking to friends", description: "Casual phrases for friends your age.", enabled: false },
-      { id: "north-17-hobbies", group: "Talking with people", title: "Hobbies", description: "Say what you do for fun.", enabled: false },
-      { id: "north-19-reacting-and-keeping-a-conversation-going", group: "Talking with people", title: "Reacting and keeping a conversation going", description: "Short replies that keep a chat alive.", enabled: false },
-      { id: "north-20-questions", group: "Talking with people", title: "Questions", description: "Who, what, where, when, why and how.", enabled: false },
-      { id: "north-21-phone-and-messaging", group: "Talking with people", title: "Phone and messaging", description: "Calls, texts and voice messages.", enabled: false },
-      { id: "north-06-colours", group: "Finishing touches", title: "Colours", description: "Name and describe colours.", enabled: false },
-      { id: "north-07-time-days-and-weather", group: "Finishing touches", title: "Time, days and weather", description: "Tell the time, say the day and talk about the weather.", enabled: false },
-      { id: "north-23-tone-practice", group: "Finishing touches", title: "Tone practice", description: "Drill the six tones on their own.", enabled: false },
+      stub("north-01-essentials", START_HERE, T("Essentials", "Những câu thiết yếu", "基本用语"),
+        T("Yes, no, please, thank you, sorry.", "Vâng, không, làm ơn, cảm ơn, xin lỗi.", "是、不是、请、谢谢、对不起。")),
+      stub("north-02-greetings-and-politeness", START_HERE, T("Greetings and politeness", "Chào hỏi và phép lịch sự", "问候与礼貌"),
+        T("Hello, goodbye and being polite.", "Xin chào, tạm biệt và cách nói lịch sự.", "你好、再见和礼貌用语。")),
+      stub("north-03-pronouns", START_HERE, T("Pronouns", "Đại từ nhân xưng", "人称代词"),
+        T("I, you, he, she, and the right word for each person.", "Tôi, bạn, anh ấy, cô ấy và cách xưng hô đúng với từng người.", "我、你、他、她，以及对不同的人使用合适的称呼。")),
+      stub("north-09-ordering-in-a-restaurant", START_HERE, T("Ordering in a restaurant", "Gọi món ở nhà hàng", "在餐厅点餐"),
+        T("Order from a menu and ask for the bill.", "Gọi món theo thực đơn và xin tính tiền.", "照着菜单点菜并要求结账。")),
+      stub("north-12-asking-for-directions", START_HERE, T("Asking for directions", "Hỏi đường", "问路"),
+        T("Ask where things are and how to get there.", "Hỏi một nơi ở đâu và đi đến đó thế nào.", "询问地点在哪里以及怎么走。")),
+      stub("north-18-talking-with-elders-and-relatives", START_HERE, T("Talking with elders and relatives", "Nói chuyện với người lớn tuổi và họ hàng", "与长辈和亲戚交谈"),
+        T("Polite pronouns and respectful phrases.", "Đại từ lịch sự và những câu nói kính trọng.", "礼貌的称呼和尊敬的表达。")),
+      stub("north-04-numbers-and-money", EVERYDAY, T("Numbers and money", "Số đếm và tiền bạc", "数字与金钱"),
+        T("Count, say prices and ask how much.", "Đếm số, nói giá và hỏi giá bao nhiêu.", "数数、说价格、询问多少钱。")),
+      stub("north-05-classifiers", EVERYDAY, T("Classifiers", "Loại từ", "量词"),
+        T("The small words that go before nouns.", "Những từ nhỏ đứng trước danh từ.", "放在名词前的小词。")),
+      stub("north-08-food-and-drink", EVERYDAY, T("Food and drink", "Đồ ăn và thức uống", "饮食"),
+        T("Name dishes and say what you like.", "Gọi tên món ăn và nói bạn thích gì.", "说出菜名，表达你喜欢什么。")),
+      stub("north-10-shopping-and-bargaining", EVERYDAY, T("Shopping and bargaining", "Mua sắm và trả giá", "购物与砍价"),
+        T("Ask prices, bargain and pay.", "Hỏi giá, trả giá và thanh toán.", "询问价格、讲价和付款。")),
+      stub("north-11-vehicles-and-travel", EVERYDAY, T("Vehicles and travel", "Phương tiện và đi lại", "交通与出行"),
+        T("Taxis, buses, trains and tickets.", "Taxi, xe buýt, tàu hỏa và vé.", "出租车、公交、火车和车票。")),
+      stub("north-13-hotel-and-accommodation", EVERYDAY, T("Hotel and accommodation", "Khách sạn và chỗ ở", "酒店与住宿"),
+        T("Check in, ask for a room and sort out problems.", "Nhận phòng, hỏi phòng và giải quyết sự cố.", "办理入住、询问房间并解决问题。")),
+      stub("north-22-health-and-emergencies", EVERYDAY, T("Health and emergencies", "Sức khỏe và trường hợp khẩn cấp", "健康与紧急情况"),
+        T("Say what hurts and ask for help.", "Nói bạn đau ở đâu và nhờ giúp đỡ.", "说明哪里不舒服并寻求帮助。")),
+      stub("north-14-about-myself", PEOPLE, T("About myself", "Giới thiệu bản thân", "介绍自己"),
+        T("Say who you are, where you are from and what you do.", "Nói bạn là ai, đến từ đâu và làm nghề gì.", "说出你是谁、来自哪里、做什么工作。")),
+      stub("north-15-family", PEOPLE, T("Family", "Gia đình", "家庭"),
+        T("Talk about parents, siblings and relatives.", "Nói về bố mẹ, anh chị em và họ hàng.", "谈论父母、兄弟姐妹和亲戚。")),
+      stub("north-16-talking-to-friends", PEOPLE, T("Talking to friends", "Nói chuyện với bạn bè", "和朋友聊天"),
+        T("Casual phrases for friends your age.", "Những câu thân mật dùng với bạn bè cùng tuổi.", "适合同龄朋友之间的随意用语。")),
+      stub("north-17-hobbies", PEOPLE, T("Hobbies", "Sở thích", "兴趣爱好"),
+        T("Say what you do for fun.", "Nói bạn thích làm gì khi rảnh.", "说说你平时玩什么。")),
+      stub("north-19-reacting-and-keeping-a-conversation-going", PEOPLE, T("Reacting and keeping a conversation going", "Phản hồi và duy trì cuộc trò chuyện", "回应与保持对话"),
+        T("Short replies that keep a chat alive.", "Những câu đáp ngắn giúp cuộc trò chuyện tiếp tục.", "让聊天继续下去的简短回应。")),
+      stub("north-20-questions", PEOPLE, T("Questions", "Câu hỏi", "提问"),
+        T("Who, what, where, when, why and how.", "Ai, gì, ở đâu, khi nào, tại sao và như thế nào.", "谁、什么、哪里、什么时候、为什么和怎么样。")),
+      stub("north-21-phone-and-messaging", PEOPLE, T("Phone and messaging", "Điện thoại và tin nhắn", "电话与消息"),
+        T("Calls, texts and voice messages.", "Cuộc gọi, tin nhắn và tin nhắn thoại.", "通话、短信和语音消息。")),
+      stub("north-06-colours", FINISHING, T("Colours", "Màu sắc", "颜色"),
+        T("Name and describe colours.", "Gọi tên và miêu tả màu sắc.", "说出并描述颜色。")),
+      stub("north-07-time-days-and-weather", FINISHING, T("Time, days and weather", "Thời gian, ngày và thời tiết", "时间、日期与天气"),
+        T("Tell the time, say the day and talk about the weather.", "Xem giờ, nói ngày và nói về thời tiết.", "说时间、日期并谈论天气。")),
+      stub("north-23-tone-practice", FINISHING, T("Tone practice", "Luyện thanh điệu", "声调练习"),
+        T("Drill the six tones on their own.", "Luyện riêng từng thanh trong sáu thanh điệu.", "单独练习六个声调。")),
     ],
   },
   {
     id: "south",
-    title: "Southern to Northern",
-    menuTitle: "Southern to Northern",
-    tag: "Early preview",
+    menuTitle: T("Southern to Northern", "Từ giọng Nam sang giọng Bắc", "从南方口音到北方口音"),
+    tag: T("Early preview", "Bản xem trước", "抢先预览"),
     tagTone: "preview",
-    menuSummary: "For learners with a Southern ear. Hear the Southern word, then the Northern one.",
-    scoringNote:
+    menuSummary: T(
+      "For learners with a Southern ear. Hear the Southern word, then the Northern one.",
+      "Dành cho người học quen giọng miền Nam. Nghe từ giọng Nam, rồi đến từ giọng Bắc.",
+      "适合习惯南方口音的学习者。先听南方说法，再听北方说法。",
+    ),
+    scoringNote: T(
       "A short chapter, still being built. We check your Northern pronunciation only. Southern words are for listening.",
-    buildsOn: "Builds on the Northern chapter. If you are new to Vietnamese, start with Northern first.",
-    introTitle: "Start from your Southern ear",
-    introText:
+      "Chương ngắn, vẫn đang được xây dựng. Chúng tôi chỉ chấm phát âm giọng Bắc của bạn. Từ giọng Nam chỉ để nghe.",
+      "这是一个较短的章节，仍在制作中。我们只检查你的北方发音，南方词汇仅用于听。",
+    ),
+    buildsOn: T(
+      "Builds on the Northern chapter. If you are new to Vietnamese, start with Northern first.",
+      "Chương này tiếp nối chương Miền Bắc. Nếu bạn mới học tiếng Việt, hãy học chương Miền Bắc trước.",
+      "本章建立在北方章节之上。如果你刚开始学越南语，请先学北方章节。",
+    ),
+    introTitle: T("Start from your Southern ear", "Bắt đầu từ đôi tai quen giọng Nam", "从你熟悉的南方口音开始"),
+    introText: T(
       "Learn the Northern way to say everyday words, using what you already know as the starting point.",
+      "Học cách nói miền Bắc cho những từ thường ngày, bắt đầu từ những gì bạn đã biết.",
+      "以你已经掌握的知识为起点，学习日常词汇的北方说法。",
+    ),
     bullets: [
-      "Hear the Northern sound next to the Southern one",
-      "Practise the tones that differ most",
-      "Try short phrases you can use with family",
+      T(
+        "Hear the Northern sound next to the Southern one",
+        "Nghe âm giọng Bắc cạnh âm giọng Nam",
+        "把北方发音和南方发音放在一起听",
+      ),
+      T("Practise the tones that differ most", "Luyện những thanh điệu khác nhau nhiều nhất", "练习差别最大的声调"),
+      T(
+        "Try short phrases you can use with family",
+        "Thử các câu ngắn dùng được với gia đình",
+        "尝试可以和家人使用的短句",
+      ),
     ],
-    city: "TP. Hồ Chí Minh",
+    city: HCMC,
     photos: [
       {
         src: saigonAerial,
-        alt: "Aerial view of Saigon from a tall building, with a fountain, a plaza and the old city hall",
-        place: "TP. Hồ Chí Minh",
+        alt: T(
+          "Aerial view of Saigon from a tall building, with a fountain, a plaza and the old city hall",
+          "Toàn cảnh Sài Gòn nhìn từ trên cao, có đài phun nước, quảng trường và tòa thị chính cũ",
+          "从高楼俯瞰西贡，可见喷泉、广场和旧市政厅",
+        ),
+        place: HCMC,
         thumbPosition: "50% 55%",
         heroPosition: "50% 50%",
       },
       {
         src: saigonSunflowers,
-        alt: "Sunflowers beside the Saigon River with city towers behind",
-        place: "TP. Hồ Chí Minh",
+        alt: T(
+          "Sunflowers beside the Saigon River with city towers behind",
+          "Hoa hướng dương bên sông Sài Gòn, phía sau là các tòa nhà cao tầng",
+          "西贡河畔的向日葵，背后是城市高楼",
+        ),
+        place: HCMC,
         thumbPosition: "27% 50%",
         heroPosition: "27% 50%",
       },
     ],
     lessons: [
-      { id: "south-24-southern-vietnam", group: "Southern to Northern", title: "Southern Vietnam", description: "Southern words next to the Northern ones.", enabled: false },
+      stub("south-24-southern-vietnam", SOUTH_GROUP, T("Southern Vietnam", "Miền Nam Việt Nam", "越南南方"),
+        T("Southern words next to the Northern ones.", "Từ giọng Nam đặt cạnh từ giọng Bắc.", "把南方词汇和北方词汇放在一起对照。")),
     ],
   },
 ];

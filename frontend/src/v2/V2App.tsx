@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChapterIntro } from "@/v2/ChapterIntro";
 import { ChapterMenu } from "@/v2/ChapterMenu";
 import { findChapter, V2_CHAPTERS, type V2Chapter } from "@/v2/chapters";
 import { V2_START_CHAPTER } from "@/v2/flag";
+import { LANGS, loadLang, saveLang, type Lang } from "@/v2/i18n";
 
 /**
  * v2 preview: the chapter menu and the intro page for each chapter.
@@ -10,10 +11,20 @@ import { V2_START_CHAPTER } from "@/v2/flag";
  * its `enabled` flag is switched on in chapters.ts.
  */
 export function V2App() {
+  const [lang, setLang] = useState<Lang>(loadLang);
   const [chapter, setChapter] = useState<V2Chapter | undefined>(() => findChapter(V2_START_CHAPTER));
 
+  const changeLang = (next: Lang) => {
+    setLang(next);
+    saveLang(next);
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = LANGS.find((item) => item.id === lang)?.htmlLang ?? "en";
+  }, [lang]);
+
   if (chapter) {
-    return <ChapterIntro chapter={chapter} onBack={() => setChapter(undefined)} />;
+    return <ChapterIntro chapter={chapter} onBack={() => setChapter(undefined)} lang={lang} onLangChange={changeLang} />;
   }
-  return <ChapterMenu chapters={V2_CHAPTERS} onOpen={setChapter} />;
+  return <ChapterMenu chapters={V2_CHAPTERS} onOpen={setChapter} lang={lang} onLangChange={changeLang} />;
 }
