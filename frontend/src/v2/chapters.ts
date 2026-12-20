@@ -180,41 +180,6 @@ export const V2_CHAPTERS: V2Chapter[] = [
     ],
   },
   {
-    id: "central",
-    menuTitle: T("Central", "Miền Trung", "中部"),
-    tag: T("Coming soon", "Sắp ra mắt", "即将推出"),
-    tagTone: "soon",
-    comingSoon: true,
-    menuSummary: T(
-      "The accents of Huế and the central coast. Not available yet.",
-      "Giọng Huế và dải ven biển miền Trung. Chưa có.",
-      "顺化和中部沿海的口音。暂未开放。",
-    ),
-    scoringNote: T(
-      "We are still planning this chapter.",
-      "Chúng tôi vẫn đang lên kế hoạch cho chương này.",
-      "我们仍在规划这个章节。",
-    ),
-    introTitle: T("Central Vietnam", "Miền Trung Việt Nam", "越南中部"),
-    introText: T("Coming soon.", "Sắp ra mắt.", "即将推出。"),
-    bullets: [],
-    city: HUE,
-    photos: [
-      {
-        src: hueLanterns,
-        alt: T(
-          "Rows of red, yellow and blue paper lanterns hanging over a courtyard in Huế",
-          "Những hàng đèn lồng giấy đỏ, vàng và xanh treo trên sân ở Huế",
-          "顺化庭院上方悬挂的成排红、黄、蓝纸灯笼",
-        ),
-        place: HUE,
-        thumbPosition: "50% 40%",
-        heroPosition: "50% 40%",
-      },
-    ],
-    lessons: [],
-  },
-  {
     id: "south",
     menuTitle: T("Southern: travelling to Saigon", "Miền Nam: du lịch Sài Gòn", "南方：前往西贡旅行"),
     tag: T("Early preview", "Bản xem trước", "抢先预览"),
@@ -278,6 +243,41 @@ export const V2_CHAPTERS: V2Chapter[] = [
       stub("south-24-southern-vietnam", SOUTH_GROUP, T("Southern Vietnam", "Miền Nam Việt Nam", "越南南方"),
         T("The Southern words you will hear in Saigon, next to the Northern ones.", "Những từ giọng Nam bạn sẽ nghe ở Sài Gòn, cạnh từ giọng Bắc.", "你在西贡会听到的南方词汇，旁边附北方说法。")),
     ],
+  },
+  {
+    id: "central",
+    menuTitle: T("Central", "Miền Trung", "中部"),
+    tag: T("Coming soon", "Sắp ra mắt", "即将推出"),
+    tagTone: "soon",
+    comingSoon: true,
+    menuSummary: T(
+      "The accents of Huế and the central coast. Not available yet.",
+      "Giọng Huế và dải ven biển miền Trung. Chưa có.",
+      "顺化和中部沿海的口音。暂未开放。",
+    ),
+    scoringNote: T(
+      "We are still planning this chapter.",
+      "Chúng tôi vẫn đang lên kế hoạch cho chương này.",
+      "我们仍在规划这个章节。",
+    ),
+    introTitle: T("Central Vietnam", "Miền Trung Việt Nam", "越南中部"),
+    introText: T("Coming soon.", "Sắp ra mắt.", "即将推出。"),
+    bullets: [],
+    city: HUE,
+    photos: [
+      {
+        src: hueLanterns,
+        alt: T(
+          "Rows of red, yellow and blue paper lanterns hanging over a courtyard in Huế",
+          "Những hàng đèn lồng giấy đỏ, vàng và xanh treo trên sân ở Huế",
+          "顺化庭院上方悬挂的成排红、黄、蓝纸灯笼",
+        ),
+        place: HUE,
+        thumbPosition: "50% 40%",
+        heroPosition: "50% 40%",
+      },
+    ],
+    lessons: [],
   },
 ];
 

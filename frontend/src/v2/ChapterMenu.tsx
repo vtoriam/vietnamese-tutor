@@ -17,11 +17,11 @@ function CardBody({ chapter, lang }: { chapter: V2Chapter; lang: Lang }) {
   const soon = chapter.comingSoon;
   return (
     <>
-      <span className={`relative flex shrink-0 md:block md:w-full ${soon ? "md:w-64 md:shrink-0" : ""}`}>
+      <span className={`relative flex shrink-0 md:block ${soon ? "md:w-64" : "md:w-full"}`}>
         <img
           src={photo.src}
           alt={tr(photo.alt, lang)}
-          className={`size-[120px] min-h-[120px] object-cover md:aspect-[4/3] md:h-auto md:w-full ${soon ? "opacity-80 saturate-75" : ""}`}
+          className={`size-[120px] min-h-[120px] object-cover md:w-full ${soon ? "opacity-80 saturate-75 md:h-full md:min-h-0" : "md:aspect-[4/3] md:h-auto"}`}
           style={{ objectPosition: photo.thumbPosition }}
         />
         <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 text-[11px] text-white backdrop-blur-sm md:left-3 md:top-3 md:px-2.5 md:py-1 md:text-xs">
