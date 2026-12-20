@@ -72,6 +72,29 @@ export const GUIDE = {
     "Chữ v thường đọc gần như y.",
     "字母 v 常常听起来像 y。",
   ),
+  continuumHeading: T("Is there one exact accent for each region?", "Mỗi vùng có một giọng chính xác không?", "每个地区只有一种固定的口音吗？"),
+  continuumPoints: [
+    T(
+      "No. North, Central and South are a simple way to talk about it, not hard borders. Accents change gradually as you travel, and almost every province, sometimes every town, sounds a little different.",
+      "Không. Bắc, Trung, Nam chỉ là cách chia đơn giản, không phải ranh giới cứng. Giọng nói thay đổi dần khi bạn đi từ nơi này sang nơi khác, và hầu như mỗi tỉnh, có khi mỗi thị xã, lại có nét riêng.",
+      "没有。北、中、南只是一种简单的说法，不是严格的分界线。口音会随着路程逐渐变化，几乎每个省，有时每个城镇，听起来都略有不同。",
+    ),
+    T(
+      "Places near a boundary, such as Nha Trang, can sound like a mix. Central speech varies the most, and a speaker from Huế can sound quite different from one in Đà Nẵng.",
+      "Những nơi gần ranh giới, như Nha Trang, có thể nghe pha trộn. Giọng miền Trung khác nhau nhiều nhất, và người Huế có thể nói khác khá nhiều so với người Đà Nẵng.",
+      "靠近分界的地方，比如芽庄，口音可能听起来是混合的。中部口音差异最大，顺化人和岘港人说话可能很不一样。",
+    ),
+    T(
+      "Many people also change how they speak. On TV, at school and with visitors, they often use something closer to the Northern or Southern standard, so you may not hear the local accent every time.",
+      "Nhiều người cũng thay đổi cách nói. Trên truyền hình, ở trường và khi nói với khách, họ thường dùng giọng gần với chuẩn miền Bắc hoặc miền Nam, nên không phải lúc nào bạn cũng nghe thấy giọng địa phương.",
+      "许多人也会调整自己的说法。在电视上、学校里和面对游客时，他们常常使用更接近北方或南方标准的口音，所以你不一定每次都能听到当地口音。",
+    ),
+    T(
+      "So learn one accent well. People across Vietnam will understand you, and your ear will adjust to the others over time.",
+      "Vì vậy, hãy học tốt một giọng. Người ở khắp Việt Nam sẽ hiểu bạn, và tai bạn sẽ dần quen với các giọng khác.",
+      "所以请先把一种口音学好。越南各地的人都能听懂你，你的耳朵也会慢慢适应其他口音。",
+    ),
+  ] as Text[],
   wordsNote: T(
     "A dash means we are not sure of a common Central word. Central speech varies a lot by area.",
     "Dấu gạch ngang nghĩa là chúng tôi chưa chắc về từ phổ biến của miền Trung. Giọng miền Trung khác nhau nhiều theo từng vùng.",

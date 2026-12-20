@@ -1,4 +1,4 @@
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft, Info, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ChapterId } from "@/v2/chapters";
 import { GUIDE, WORD_PAIRS } from "@/v2/dialects";
@@ -138,6 +138,16 @@ export function DialectGuide({ lang, onLangChange, onBack, onOpenChapter }: Dial
                 </div>
               </section>
             ))}
+
+            <section className="flex flex-col gap-2 rounded-2xl border border-[#854F0B] bg-[#FAEEDA]/70 px-4 py-3.5" aria-label={tr(GUIDE.continuumHeading, lang)}>
+              <h2 className="flex items-center gap-2 text-base font-semibold text-[#412402]">
+                <Info aria-hidden className="size-4 shrink-0" />
+                {tr(GUIDE.continuumHeading, lang)}
+              </h2>
+              {GUIDE.continuumPoints.map((point) => (
+                <p key={point.en} className="text-[15px] leading-normal text-[#2C2C2C]">{tr(point, lang)}</p>
+              ))}
+            </section>
 
             <section className="flex flex-col gap-2" aria-label={tr(GUIDE.wordsLabel, lang)}>
               <h3 className="text-sm font-semibold text-[#444444]">{tr(GUIDE.wordsLabel, lang)}</h3>
