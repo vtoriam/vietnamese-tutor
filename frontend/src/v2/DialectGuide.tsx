@@ -21,12 +21,19 @@ const REGIONS = [
 
 function VietnamMap({ lang }: { lang: Lang }) {
   const { width, height } = MAP_VIEWBOX;
+  // major cities get a bigger dot and label; side is which way the label sits so it stays on the map.
   const cities = [
-    { key: "hanoi", point: MAP_CITIES.hanoi, name: GUIDE.cityHanoi },
-    { key: "hue", point: MAP_CITIES.hue, name: GUIDE.cityHue },
-    { key: "danang", point: MAP_CITIES.danang, name: GUIDE.cityDaNang },
-    { key: "saigon", point: MAP_CITIES.saigon, name: GUIDE.citySaigon },
-  ];
+    { key: "hanoi", point: MAP_CITIES.hanoi, name: GUIDE.cityHanoi, major: true, side: "left" },
+    { key: "haiphong", point: MAP_CITIES.haiphong, name: GUIDE.cityHaiPhong, major: false, side: "right" },
+    { key: "vinh", point: MAP_CITIES.vinh, name: GUIDE.cityVinh, major: false, side: "right" },
+    { key: "hue", point: MAP_CITIES.hue, name: GUIDE.cityHue, major: true, side: "right" },
+    { key: "danang", point: MAP_CITIES.danang, name: GUIDE.cityDaNang, major: false, side: "left" },
+    { key: "nhatrang", point: MAP_CITIES.nhatrang, name: GUIDE.cityNhaTrang, major: false, side: "left" },
+    { key: "saigon", point: MAP_CITIES.saigon, name: GUIDE.citySaigon, major: true, side: "right" },
+    { key: "cantho", point: MAP_CITIES.cantho, name: GUIDE.cityCanTho, major: false, side: "right" },
+    { key: "phuquoc", point: MAP_CITIES.phuquoc, name: GUIDE.cityPhuQuoc, major: false, side: "left" },
+  ] as const;
+
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -58,14 +65,34 @@ function VietnamMap({ lang }: { lang: Lang }) {
           opacity={0.35}
         />
       ))}
-      {cities.map((city) => (
-        <g key={city.key}>
-          <circle cx={city.point.x} cy={city.point.y} r={4.5} fill="#141413" stroke="#fff" strokeWidth={1.5} />
-          <text x={city.key === "danang" ? city.point.x - 9 : city.point.x + 9} y={city.point.y + 4.5} textAnchor={city.key === "danang" ? "end" : "start"} fontSize={14} fontWeight={600} fill="#141413" stroke="#FAF9F5" strokeWidth={3} paintOrder="stroke">
-            {tr(city.name, lang)}
-          </text>
-        </g>
-      ))}
+      {cities.map((city) => {
+        const left = city.side === "left";
+        return (
+          <g key={city.key}>
+            <circle
+              cx={city.point.x}
+              cy={city.point.y}
+              r={city.major ? 4.5 : 3}
+              fill="#141413"
+              stroke="#fff"
+              strokeWidth={city.major ? 1.5 : 1}
+            />
+            <text
+              x={city.point.x + (left ? -8 : 8)}
+              y={city.point.y + 4}
+              textAnchor={left ? "end" : "start"}
+              fontSize={city.major ? 14 : 11.5}
+              fontWeight={city.major ? 600 : 500}
+              fill="#141413"
+              stroke="#FAF9F5"
+              strokeWidth={3}
+              paintOrder="stroke"
+            >
+              {tr(city.name, lang)}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
