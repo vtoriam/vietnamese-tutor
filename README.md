@@ -367,6 +367,24 @@ git push -u origin feat/<name>            # then open a pull request into v2 (no
   off by default and applies to the whole app, so keep it off unless every speaker whose clips can play
   has agreed.
 
+- **v2 preview (`?v2`):** add `?v2` to the address (for example `http://localhost:5173/?v2`), or use
+  **Preview the new version (v2)** on the v1 start screen. The preview is one-way: it has no link back to
+  v1 and does not change how v1 works.
+  - A chapter menu: **Northern** (the main chapter), **Southern** (early preview, aimed at learners
+    travelling to Sài Gòn; only Northern pronunciation is scored) and **Central** (planned).
+  - An intro page for each chapter, with a stub lesson button for every v2 phrase category.
+  - An **accent guide** (`?v2=dialects`): a map of Vietnam with an optional view of the smaller groups, how
+    the accents differ (tones, sounds, everyday words), and a note that accents change gradually and have no
+    exact borders.
+  - An **About page** (`?v2=about`). Its text is a generated placeholder, marked as one on the page, and
+    must be replaced with properly written, approved text before release.
+  - An **EN | TV | CN** language toggle. CN is shown but closed for now. The Vietnamese and Chinese text is
+    a draft and has not been checked by a native speaker.
+  - Deep links: `?v2=north`, `?v2=south`, `?v2=dialects`, `?v2=about`.
+  - To switch a lesson on, set `enabled: true` and add an `href` for it in `frontend/src/v2/chapters.ts`.
+    All lessons are off. The code is in `frontend/src/v2/`.
+  - Scope: the **Northern** chapter means Northern Vietnamese in general, not only the Hà Nội accent.
+
 ### Planned
 
 Taken from the study's limitations and future work:
@@ -379,7 +397,8 @@ Taken from the study's limitations and future work:
    rule, tuned on labelled learner recordings (see the known limitation in `test_compare_audio_reference.py`).
 4. **Teacher comparison:** learner recordings labelled by native teachers, to measure how often the app agrees.
 5. **Shorter feedback on long phrases,** which participants found too wordy.
-6. **More phrases** beyond the current 100, and later the **Southern dialect** (needs its own reference set).
+6. **More phrases** beyond the current 100 (a longer draft list in 24 categories is in
+   [`docs/v2-phrases.md`](docs/v2-phrases.md) and has not been checked by a native speaker yet), and later the **Southern dialect** (needs its own reference set).
 7. **Comparing LLMs** for feedback quality (the model picker in `?dev` already allows this).
 
 ### Before anything is made public or commercial
