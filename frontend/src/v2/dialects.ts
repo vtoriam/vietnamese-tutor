@@ -100,6 +100,17 @@ export const GUIDE = {
       "所以请先把一种口音学好。越南各地的人都能听懂你，你的耳朵也会慢慢适应其他口音。",
     ),
   ] as Text[],
+  subHeading: T("Each accent has smaller groups", "Mỗi giọng còn chia thành các nhóm nhỏ hơn", "每种口音还可以分成更小的群体"),
+  subIntro: T(
+    "Three colours is a simple picture. Each accent is more complex, and researchers often group the smaller areas inside it. Central is the most complex. Some researchers split it into three groups, which makes five in all.",
+    "Ba màu chỉ là bức tranh đơn giản. Mỗi giọng phức tạp hơn nhiều, và các nhà nghiên cứu thường chia thành những vùng nhỏ hơn. Miền Trung phức tạp nhất. Một số nhà nghiên cứu chia miền Trung thành ba nhóm, tổng cộng là năm nhóm.",
+    "三种颜色只是一个简化的图景。每种口音都更复杂，研究者常常把其中较小的地区再分组。中部最为复杂。一些研究者把它分成三组，一共五组。",
+  ),
+  subNote: T(
+    "These groups are a guide, not exact lines. People from neighbouring provinces can still sound different.",
+    "Các nhóm này chỉ để tham khảo, không phải ranh giới chính xác. Người ở các tỉnh giáp nhau vẫn có thể nói khác nhau.",
+    "这些分组仅供参考，并非精确的界线。相邻省份的人说话仍可能不同。",
+  ),
   wordsNote: T(
     "A dash means we are not sure of a common Central word. Central speech varies a lot by area.",
     "Dấu gạch ngang nghĩa là chúng tôi chưa chắc về từ phổ biến của miền Trung. Giọng miền Trung khác nhau nhiều theo từng vùng.",
@@ -127,7 +138,39 @@ export const WORD_PAIRS: WordPair[] = [
   { north: "thế", central: "rứa", south: "vậy", meaning: T("like that", "như vậy", "这样") },
   { north: "lợn", central: "—", south: "heo", meaning: T("pig", "con vật", "猪") },
   { north: "tàu hỏa", central: "—", south: "xe lửa", meaning: T("train", "phương tiện", "火车") },
-  { north: "bố mẹ", central: "—", south: "ba má", meaning: T("parents", "cha mẹ", "父母") },
+  { north: "bố mẹ", central: "cha mạ", south: "ba má", meaning: T("parents", "cha mẹ", "父母") },
   { north: "ô tô", central: "—", south: "xe hơi", meaning: T("car", "phương tiện", "汽车") },
   { north: "vâng", central: "—", south: "dạ", meaning: T("yes (polite)", "đáp lễ phép", "是的（礼貌）") },
+];
+
+export type SubRegion = { name: Text; places: string };
+export type SubRegionGroup = { id: "north" | "central" | "south"; name: Text; parts: SubRegion[] };
+
+/** Smaller groups inside each accent. The Central split follows the five-dialect scheme some researchers use. */
+export const SUB_REGIONS: SubRegionGroup[] = [
+  {
+    id: "north",
+    name: T("Northern", "Miền Bắc", "北方"),
+    parts: [
+      { name: T("Red River Delta", "Đồng bằng sông Hồng", "红河三角洲"), places: "Hà Nội, Hải Phòng" },
+      { name: T("Northeast and Northwest", "Đông Bắc và Tây Bắc", "东北和西北"), places: "" },
+    ],
+  },
+  {
+    id: "central",
+    name: T("Central", "Miền Trung", "中部"),
+    parts: [
+      { name: T("North-Central", "Bắc Trung Bộ", "中北部"), places: "Thanh Hóa, Nghệ An, Hà Tĩnh" },
+      { name: T("Mid-Central", "Trung Trung Bộ", "中中部"), places: "Quảng Bình, Quảng Trị, Huế" },
+      { name: T("South-Central", "Nam Trung Bộ", "中南部"), places: "Đà Nẵng, Quảng Nam, Quảng Ngãi, Bình Định, Phú Yên, Nha Trang" },
+    ],
+  },
+  {
+    id: "south",
+    name: T("Southern", "Miền Nam", "南方"),
+    parts: [
+      { name: T("Southeast", "Đông Nam Bộ", "东南部"), places: "TP. Hồ Chí Minh" },
+      { name: T("Mekong Delta", "Đồng bằng sông Cửu Long", "湄公河三角洲"), places: "Cần Thơ, Phú Quốc" },
+    ],
+  },
 ];
