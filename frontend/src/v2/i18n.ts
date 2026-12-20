@@ -43,6 +43,7 @@ export const UI = {
     "Không cần vội. Bạn có thể dừng bất cứ lúc nào.",
     "不着急，随时可以停下。",
   ),
+  aboutLink: T("About", "Giới thiệu", "关于"),
   heardIn: T("Heard in:", "Nghe thấy ở:", "常见于："),
   comingSoon: T("Coming soon", "Sắp có", "即将推出"),
   start: T("Start", "Bắt đầu", "开始"),
