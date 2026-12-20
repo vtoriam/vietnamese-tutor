@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AboutPage } from "@/v2/AboutPage";
 import { ChapterIntro } from "@/v2/ChapterIntro";
 import { ChapterMenu } from "@/v2/ChapterMenu";
 import { DialectGuide } from "@/v2/DialectGuide";
@@ -17,6 +18,9 @@ export function V2App() {
   // ?v2=dialects opens the accent guide (the map of Northern and Southern accents).
   const [showGuide, setShowGuide] = useState(V2_START_CHAPTER === "dialects");
 
+  // ?v2=about opens the About page.
+  const [showAbout, setShowAbout] = useState(V2_START_CHAPTER === "about");
+
   const changeLang = (next: Lang) => {
     setLang(next);
     saveLang(next);
@@ -25,6 +29,10 @@ export function V2App() {
   useEffect(() => {
     document.documentElement.lang = LANGS.find((item) => item.id === lang)?.htmlLang ?? "en";
   }, [lang]);
+
+  if (showAbout) {
+    return <AboutPage lang={lang} onLangChange={changeLang} onBack={() => setShowAbout(false)} />;
+  }
 
   if (showGuide) {
     return (
@@ -43,5 +51,5 @@ export function V2App() {
   if (chapter) {
     return <ChapterIntro chapter={chapter} onBack={() => setChapter(undefined)} lang={lang} onLangChange={changeLang} />;
   }
-  return <ChapterMenu chapters={V2_CHAPTERS} onOpen={setChapter} lang={lang} onLangChange={changeLang} onOpenGuide={() => setShowGuide(true)} />;
+  return <ChapterMenu chapters={V2_CHAPTERS} onOpen={setChapter} lang={lang} onLangChange={changeLang} onOpenGuide={() => setShowGuide(true)} onOpenAbout={() => setShowAbout(true)} />;
 }

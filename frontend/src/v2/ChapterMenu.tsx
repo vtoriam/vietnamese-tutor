@@ -10,6 +10,7 @@ type ChapterMenuProps = {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   onOpenGuide: () => void;
+  onOpenAbout: () => void;
 };
 
 function CardBody({ chapter, lang }: { chapter: V2Chapter; lang: Lang }) {
@@ -53,7 +54,7 @@ function CardBody({ chapter, lang }: { chapter: V2Chapter; lang: Lang }) {
   );
 }
 
-export function ChapterMenu({ chapters, onOpen, lang, onLangChange, onOpenGuide }: ChapterMenuProps) {
+export function ChapterMenu({ chapters, onOpen, lang, onLangChange, onOpenGuide, onOpenAbout }: ChapterMenuProps) {
   return (
     <div className="min-h-screen bg-[#FAF9F5] text-[#141413]">
       <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-5 pb-6 pt-4 md:max-w-6xl md:gap-6 md:px-8 md:pb-10 md:pt-8">
@@ -102,9 +103,16 @@ export function ChapterMenu({ chapters, onOpen, lang, onLangChange, onOpenGuide 
           <ChevronRight aria-hidden className="size-5 shrink-0 text-[#5E5E5E]" />
         </button>
 
-        <p className="mt-auto text-center text-[13px] leading-normal text-[#5E5E5E] md:mt-4">
-          {tr(UI.menuFooter, lang)}
-        </p>
+        <div className="mt-auto flex flex-col items-center gap-1 md:mt-4">
+          <p className="text-center text-[13px] leading-normal text-[#5E5E5E]">{tr(UI.menuFooter, lang)}</p>
+          <button
+            type="button"
+            onClick={onOpenAbout}
+            className="min-h-11 rounded-lg px-3 text-[14px] font-semibold text-[#0F6E56] underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {tr(UI.aboutLink, lang)}
+          </button>
+        </div>
       </main>
     </div>
   );
