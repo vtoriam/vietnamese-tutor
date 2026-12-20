@@ -1,7 +1,7 @@
 import { ArrowLeft, Info, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ChapterId } from "@/v2/chapters";
-import { GUIDE, WORD_PAIRS } from "@/v2/dialects";
+import { GUIDE, SUB_REGIONS, WORD_PAIRS } from "@/v2/dialects";
 import { tr, UI, type Lang } from "@/v2/i18n";
 import { LanguageToggle } from "@/v2/LanguageToggle";
 import { MAP_BANDS, MAP_CITIES, MAP_VIEWBOX, VIETNAM_PATH } from "@/v2/vietnamMap";
@@ -165,6 +165,37 @@ export function DialectGuide({ lang, onLangChange, onBack, onOpenChapter }: Dial
                 </div>
               </section>
             ))}
+
+            <section className="flex flex-col gap-2.5" aria-label={tr(GUIDE.subHeading, lang)}>
+              <h2 className="text-lg font-semibold md:text-xl">{tr(GUIDE.subHeading, lang)}</h2>
+              <p className="text-[15px] leading-normal text-[#2C2C2C]">{tr(GUIDE.subIntro, lang)}</p>
+              <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-3">
+                {SUB_REGIONS.map((group) => {
+                  const style = REGIONS.find((region) => region.id === group.id);
+                  return (
+                    <div
+                      key={group.id}
+                      className="rounded-2xl border-2 bg-white px-3 py-2.5"
+                      style={{ borderColor: style?.stroke }}
+                    >
+                      <h3 className="mb-1.5 flex items-center gap-2 text-sm font-semibold">
+                        <span aria-hidden className="size-3.5 shrink-0 rounded" style={{ background: style?.fill, border: `1.5px solid ${style?.stroke}` }} />
+                        {tr(group.name, lang)}
+                      </h3>
+                      <ul className="flex flex-col gap-1.5">
+                        {group.parts.map((part) => (
+                          <li key={part.name.en} className="text-[14px] leading-snug">
+                            <span className="font-semibold">{tr(part.name, lang)}</span>
+                            {part.places && <span lang="vi" className="block text-[13px] text-[#5E5E5E]">{part.places}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[13px] leading-snug text-[#5E5E5E]">{tr(GUIDE.subNote, lang)}</p>
+            </section>
 
             <section className="flex flex-col gap-2 rounded-2xl border border-[#854F0B] bg-[#FAEEDA]/70 px-4 py-3.5" aria-label={tr(GUIDE.continuumHeading, lang)}>
               <h2 className="flex items-center gap-2 text-base font-semibold text-[#412402]">
