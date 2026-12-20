@@ -106,6 +106,12 @@ export const GUIDE = {
     "Ba màu chỉ là bức tranh đơn giản. Mỗi giọng phức tạp hơn nhiều, và các nhà nghiên cứu thường chia thành những vùng nhỏ hơn. Miền Trung phức tạp nhất. Một số nhà nghiên cứu chia miền Trung thành ba nhóm, tổng cộng là năm nhóm.",
     "三种颜色只是一个简化的图景。每种口音都更复杂，研究者常常把其中较小的地区再分组。中部最为复杂。一些研究者把它分成三组，一共五组。",
   ),
+  subToggle: T("Show smaller groups on the map", "Hiện các nhóm nhỏ trên bản đồ", "在地图上显示更小的分组"),
+  subMapNote: T(
+    "Northern also has the Red River Delta, Northeast and Northwest. They are side by side, not above one another, so they are not drawn here.",
+    "Miền Bắc cũng có đồng bằng sông Hồng, Đông Bắc và Tây Bắc. Các vùng này nằm cạnh nhau, không chồng lên nhau theo chiều dọc, nên không vẽ ở đây.",
+    "北方还包括红河三角洲、东北和西北。它们是左右并列的，而不是上下排列，所以这里没有画出来。",
+  ),
   subNote: T(
     "These groups are a guide, not exact lines. People from neighbouring provinces can still sound different.",
     "Các nhóm này chỉ để tham khảo, không phải ranh giới chính xác. Người ở các tỉnh giáp nhau vẫn có thể nói khác nhau.",
