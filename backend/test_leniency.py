@@ -23,6 +23,10 @@ class LeniencyTests(unittest.TestCase):
         out = diffs("má", "mà", [0.95])
         self.assertEqual(out[0]["differing_parts"], ["tone"])
 
+    def test_u_heard_for_o_circumflex_is_dropped_when_unsure(self):
+        # study feedback: "ô" was heard as "u" on correct speech
+        self.assertEqual(diffs("tô", "tu", [0.8]), [])
+
     def test_confident_real_consonant_error_is_kept(self):
         out = diffs("Ngon", "gon", [0.95])          # ng -> g is not a common mishearing
         self.assertEqual(out[0]["differing_parts"], ["initial"])

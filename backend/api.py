@@ -532,7 +532,7 @@ def tone_drill_feedback(result):
             return {**good, "summary": good["summary"] + " You held it a little longer than the native speaker, but that's fine."}
         return good
     if syl["result"] == "not measurable":
-        return {"summary": "We couldn't hear your pitch clearly. Try again a little louder and hold the vowel.",
+        return {"summary": "We couldn't measure this one, so there's no mark for it either way. It may have been too short or quiet to check: try again a little slower and hold the vowel.",
                 "items": [], "acoustic": None}
 
     diff = result["detected_differences"][0]

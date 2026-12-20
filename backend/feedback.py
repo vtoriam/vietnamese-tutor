@@ -27,6 +27,7 @@ load_dotenv(Path(__file__).with_name(".env"))
 LLM_MODEL = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
 LLM_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]   # choosable per session (dev)
 EFFORT = "low"                    # low / medium / high / xhigh / max; choose in the pilot
+MAX_ITEMS = 2                    # long phrases: only the biggest problems, short feedback
 MAX_OUTPUT_TOKENS = 2000          # thinking counts toward this, so leave room for it
 
 # Combining marks that carry the six Vietnamese tones (ngang has no mark).
@@ -47,6 +48,9 @@ Rules:
 - Write in English. Use Vietnamese only for the target word and examples.
 - summary: one or two plain, encouraging sentences. No score or percentage.
 - Each item: explanation (1-2 sentences, why it matters) and tip (one concrete action).
+- Keep it short. Report at most {max_items} items (the biggest problems first) and never more than three
+  sentences in the summary. List a word only if something about it was wrong; do not walk through the
+  words that were fine. In a long phrase, mention the rest in one short sentence at most.
 - If detected_differences is empty, return an empty items list and a short summary saying no issues were found.
 - recogniser_confidence is how sure the speech recogniser was. It is not a pronunciation score.
 Plain language (the learner has no linguistics or audio background):
@@ -77,7 +81,7 @@ Native audio:
   which sounds were wrong and do not repeat what was heard: say the app couldn't hear that word clearly,
   and suggest saying it again slowly and clearly after listening to the native audio. Set heard to null.
   A tone backed by acoustic_evidence on that word is still real: explain it as usual.
-Return JSON only."""
+Return JSON only.""".replace("{max_items}", str(MAX_ITEMS))
 
 FEEDBACK_SCHEMA = {
     "type": "object",
@@ -315,7 +319,7 @@ CONFUSABLE_CONFIDENCE = 0.85   # sounds PhoWhisper often swaps need at least thi
 CONFUSABLE = {
     "initial": [{"đ", "d"}, {"đ", "t"}, {"t", "th"}, {"b", "p"}, {"c", "g"}, {"k", "g"}, {"n", "l"},
                 {"", "h"}, {"qu", "h"}, {"qu", "c"}, {"qu", "k"}],
-    "vowel": [{"ă", "a"}, {"â", "ơ"}, {"ă", "â"}, {"o", "ô"}, {"e", "ê"}, {"u", "ư"}, {"ơ", "o"},
+    "vowel": [{"ă", "a"}, {"â", "ơ"}, {"ă", "â"}, {"o", "ô"}, {"u", "ô"}, {"u", "o"}, {"e", "ê"}, {"u", "ư"}, {"ơ", "o"},
               {"ia", "iê"}, {"ua", "uô"}, {"ưa", "ươ"}],
     "final": [{"t", "c"}, {"t", "p"}, {"c", "p"}, {"c", "ch"}, {"n", "ng"}, {"n", "nh"}, {"ng", "nh"},
               {"m", "n"}, {"t", "m"}, {"t", "n"}, {"c", "ng"}, {"p", "m"}, {"t", ""}, {"c", ""}, {"p", ""}],
@@ -463,6 +467,7 @@ def get_feedback(target, meaning, transcript, confidence=None, detected_differen
         except (IndexError, AttributeError, json.JSONDecodeError):
             continue
         if validate(feedback, len(target.split())) is None:
+            feedback["items"] = feedback["items"][:MAX_ITEMS]
             return {"detected_differences": diffs, "feedback": feedback}
     raise RuntimeError("LLM did not return valid feedback after one retry")
 
