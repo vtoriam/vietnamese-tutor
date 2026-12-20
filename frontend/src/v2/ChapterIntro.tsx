@@ -1,4 +1,4 @@
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft, Info, MapPin } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { V2Chapter, V2Lesson } from "@/v2/chapters";
@@ -116,6 +116,15 @@ export function ChapterIntro({ chapter, onBack }: ChapterIntroProps) {
           {chapter.tagTone === "preview" && (
             <p className="rounded-xl border border-[#854F0B] bg-[#FAEEDA] px-3 py-2 text-[13px] leading-snug text-[#412402] md:text-sm">
               {chapter.scoringNote}
+            </p>
+          )}
+          {chapter.buildsOn && (
+            <p
+              role="note"
+              className="flex items-start gap-2 rounded-xl border border-[#854F0B] bg-[#FAEEDA] px-3 py-2 text-[13px] font-semibold leading-snug text-[#412402] md:text-sm"
+            >
+              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {chapter.buildsOn}
             </p>
           )}
           <ul className="flex flex-col gap-2 text-[15px] md:text-base">

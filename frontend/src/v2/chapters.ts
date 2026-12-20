@@ -38,6 +38,8 @@ export type V2Chapter = {
   tagTone: "main" | "preview";
   menuSummary: string;
   scoringNote: string;
+  /** Shown as a notice when this chapter builds on another one. */
+  buildsOn?: string;
   introTitle: string;
   introText: string;
   bullets: string[];
@@ -119,6 +121,7 @@ export const V2_CHAPTERS: V2Chapter[] = [
     menuSummary: "For learners with a Southern ear. Hear the Southern word, then the Northern one.",
     scoringNote:
       "A short chapter, still being built. We check your Northern pronunciation only. Southern words are for listening.",
+    buildsOn: "Builds on the Northern chapter. If you are new to Vietnamese, start with Northern first.",
     introTitle: "Start from your Southern ear",
     introText:
       "Learn the Northern way to say everyday words, using what you already know as the starting point.",

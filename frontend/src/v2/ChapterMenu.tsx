@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { Info, MapPin } from "lucide-react";
 import type { V2Chapter } from "@/v2/chapters";
 
 type ChapterMenuProps = {
@@ -52,6 +52,12 @@ export function ChapterMenu({ chapters, onOpen }: ChapterMenuProps) {
                 </span>
                 <span className="text-sm leading-snug text-[#444444] md:text-base">{chapter.menuSummary}</span>
                 <span className="text-[13px] leading-snug text-[#5E5E5E] md:text-sm">{chapter.scoringNote}</span>
+                {chapter.buildsOn && (
+                  <span className="flex items-start gap-1.5 rounded-lg border border-[#854F0B] bg-[#FAEEDA] px-2.5 py-1.5 text-[13px] leading-snug text-[#412402]">
+                    <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                    {chapter.buildsOn}
+                  </span>
+                )}
               </span>
             </button>
           ))}
