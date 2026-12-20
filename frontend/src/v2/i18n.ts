@@ -6,10 +6,12 @@ export type Text = Record<Lang, string>;
 export const T = (en: string, vi: string, zh: string): Text => ({ en, vi, zh });
 
 // Labels follow the toggle: EN (English), TV (Tiếng Việt), CN (Chinese, simplified).
-export const LANGS: { id: Lang; label: string; name: string; htmlLang: string }[] = [
-  { id: "en", label: "EN", name: "English", htmlLang: "en" },
-  { id: "vi", label: "TV", name: "Tiếng Việt", htmlLang: "vi" },
-  { id: "zh", label: "CN", name: "中文", htmlLang: "zh-Hans" },
+// `enabled: false` keeps a language visible in the toggle but not selectable. Chinese is closed
+// until its text has been checked by a fluent reader; set it to true to open it.
+export const LANGS: { id: Lang; label: string; name: string; htmlLang: string; enabled: boolean }[] = [
+  { id: "en", label: "EN", name: "English", htmlLang: "en", enabled: true },
+  { id: "vi", label: "TV", name: "Tiếng Việt", htmlLang: "vi", enabled: true },
+  { id: "zh", label: "CN", name: "中文", htmlLang: "zh-Hans", enabled: false },
 ];
 
 export function tr(text: Text, lang: Lang): string {
@@ -57,7 +59,8 @@ const STORAGE_KEY = "v2.lang";
 export function loadLang(): Lang {
   try {
     const saved = window.sessionStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "vi" || saved === "zh") return saved;
+    const match = LANGS.find((item) => item.id === saved);
+    if (match?.enabled) return match.id;
   } catch {
     // Storage can be blocked; fall back to English.
   }
