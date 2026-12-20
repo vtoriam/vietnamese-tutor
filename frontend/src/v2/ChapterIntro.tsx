@@ -1,17 +1,26 @@
-import { ArrowLeft, Info, MapPin } from "lucide-react";
+import { ArrowLeft, Headphones, Info, MapPin, MessagesSquare, Mic } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { V2Chapter, V2Lesson } from "@/v2/chapters";
+
+// One icon per bullet: listen, say it, use it.
+const BULLET_ICONS = [Headphones, Mic, MessagesSquare];
 
 type ChapterIntroProps = {
   chapter: V2Chapter;
   onBack: () => void;
 };
 
-function LessonButton({ lesson }: { lesson: V2Lesson }) {
+function LessonButton({ lesson, number }: { lesson: V2Lesson; number: number }) {
   const body = (
     <>
-      <span className="flex min-w-0 flex-col items-start text-left">
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E1F5EE] text-sm font-semibold text-[#04342C]"
+      >
+        {number}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col items-start text-left">
         <span className="text-[15px] font-semibold">{lesson.title}</span>
         <span className="text-[13px] font-normal leading-snug text-[#5E5E5E]">{lesson.description}</span>
       </span>
@@ -22,7 +31,7 @@ function LessonButton({ lesson }: { lesson: V2Lesson }) {
   );
 
   const shared =
-    "flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-[#D1D1D1] bg-white px-4 py-2";
+    "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-[#D1D1D1] bg-white px-3.5 py-2 shadow-sm";
 
   if (!lesson.enabled) {
     return (
@@ -111,6 +120,7 @@ export function ChapterIntro({ chapter, onBack }: ChapterIntroProps) {
           >
             {chapter.tag}
           </span>
+          <p className="-mb-1 text-base font-medium text-[#0F6E56] md:text-lg">Chào bạn! Welcome.</p>
           <h1 className="text-[30px] font-semibold leading-tight md:text-4xl">{chapter.introTitle}</h1>
           <p className="text-base leading-normal text-[#444444] md:text-lg">{chapter.introText}</p>
           {chapter.tagTone === "preview" && (
@@ -127,34 +137,43 @@ export function ChapterIntro({ chapter, onBack }: ChapterIntroProps) {
               {chapter.buildsOn}
             </p>
           )}
-          <ul className="flex flex-col gap-2 text-[15px] md:text-base">
-            {chapter.bullets.map((bullet) => (
-              <li key={bullet} className="flex items-center gap-2.5">
-                <span aria-hidden className="size-2 shrink-0 rounded-full bg-[#0F6E56]" />
-                {bullet}
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-sm font-semibold text-[#444444]">Here is how it works</h2>
+            <ul className="flex flex-col gap-2 text-[15px] md:text-base">
+              {chapter.bullets.map((bullet, index) => {
+                const Icon = BULLET_ICONS[index % BULLET_ICONS.length];
+                return (
+                  <li key={bullet} className="flex items-center gap-3 rounded-2xl bg-[#E1F5EE]/60 px-3 py-2.5">
+                    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E1F5EE] text-[#0F6E56]">
+                      <Icon className="size-[18px]" />
+                    </span>
+                    {bullet}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
           {firstOpen ? (
             <a
               href={firstOpen.href ?? "#"}
               className="flex min-h-[52px] items-center justify-center rounded-2xl bg-[#0F6E56] text-base font-semibold text-white md:self-start md:px-10"
             >
-              Start chapter
+              Let&apos;s begin
             </a>
           ) : (
             <Button disabled className="h-[52px] rounded-2xl bg-[#0F6E56] text-base font-semibold text-white md:self-start md:px-10">
-              Lessons coming soon
+              Lessons are on their way
             </Button>
           )}
+          <p className="-mt-1 text-center text-[13px] text-[#5E5E5E] md:text-left">No rush. Stop any time.</p>
 
           {groups.map((group) => (
             <section key={group.name} className="mt-2 flex flex-col gap-2" aria-label={group.name}>
               <h2 className="text-sm font-semibold text-[#444444]">{group.name}</h2>
               <div className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
                 {group.items.map((lesson) => (
-                  <LessonButton key={lesson.id} lesson={lesson} />
+                  <LessonButton key={lesson.id} lesson={lesson} number={chapter.lessons.indexOf(lesson) + 1} />
                 ))}
               </div>
             </section>
