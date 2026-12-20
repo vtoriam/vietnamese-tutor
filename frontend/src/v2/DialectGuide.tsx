@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { ArrowLeft, Info, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ChapterId } from "@/v2/chapters";
 import { GUIDE, SUB_REGIONS, WORD_PAIRS } from "@/v2/dialects";
 import { tr, UI, type Lang } from "@/v2/i18n";
 import { LanguageToggle } from "@/v2/LanguageToggle";
-import { MAP_BANDS, MAP_CITIES, MAP_VIEWBOX, VIETNAM_PATH } from "@/v2/vietnamMap";
+import { MAP_BANDS, MAP_CITIES, MAP_VIEWBOX, mapY, VIETNAM_PATH } from "@/v2/vietnamMap";
 
 type DialectGuideProps = {
   lang: Lang;
@@ -19,18 +20,39 @@ const REGIONS = [
   { id: "south", fill: "#F4D9A8", stroke: "#854F0B", top: MAP_BANDS.southTop, bottom: MAP_BANDS.bottom },
 ] as const;
 
-function VietnamMap({ lang }: { lang: Lang }) {
+/**
+ * Smaller groups, cut by latitude like the three main bands. The cuts are rough:
+ * about 20.0, 18.1 (Đèo Ngang), 16.2 (Hải Vân pass), 11.5 and 10.6 degrees north.
+ * Northern's own groups sit side by side, so they cannot be shown as bands.
+ */
+const DETAIL_BANDS = [
+  { id: "north", fill: "#BFE5D8", top: MAP_BANDS.northTop, bottom: MAP_BANDS.northBottom, name: GUIDE.northern },
+  { id: "north-central", fill: "#E7E3D6", top: MAP_BANDS.northBottom, bottom: mapY(18.1), name: SUB_REGIONS[1].parts[0].name },
+  { id: "mid-central", fill: "#D6CEB0", top: mapY(18.1), bottom: mapY(16.2), name: SUB_REGIONS[1].parts[1].name },
+  { id: "south-central", fill: "#C4B98F", top: mapY(16.2), bottom: MAP_BANDS.southTop, name: SUB_REGIONS[1].parts[2].name },
+  { id: "southeast", fill: "#F4D9A8", top: MAP_BANDS.southTop, bottom: mapY(10.6), name: SUB_REGIONS[2].parts[0].name },
+  { id: "mekong", fill: "#EBB968", top: mapY(10.6), bottom: MAP_BANDS.bottom, name: SUB_REGIONS[2].parts[1].name },
+] as const;
+
+function VietnamMap({ lang, detail }: { lang: Lang; detail: boolean }) {
+  const bands = detail ? DETAIL_BANDS : REGIONS;
   const { width, height } = MAP_VIEWBOX;
   // major cities get a bigger dot and label; side is which way the label sits so it stays on the map.
   const cities = [
     { key: "hanoi", point: MAP_CITIES.hanoi, name: GUIDE.cityHanoi, major: true, side: "left" },
+    { key: "sapa", point: MAP_CITIES.sapa, name: GUIDE.citySaPa, major: false, side: "right" },
     { key: "haiphong", point: MAP_CITIES.haiphong, name: GUIDE.cityHaiPhong, major: false, side: "right" },
+    { key: "thanhhoa", point: MAP_CITIES.thanhhoa, name: GUIDE.cityThanhHoa, major: false, side: "right" },
     { key: "vinh", point: MAP_CITIES.vinh, name: GUIDE.cityVinh, major: false, side: "right" },
     { key: "hue", point: MAP_CITIES.hue, name: GUIDE.cityHue, major: true, side: "right" },
     { key: "danang", point: MAP_CITIES.danang, name: GUIDE.cityDaNang, major: false, side: "left" },
+    { key: "quynhon", point: MAP_CITIES.quynhon, name: GUIDE.cityQuyNhon, major: false, side: "left" },
     { key: "nhatrang", point: MAP_CITIES.nhatrang, name: GUIDE.cityNhaTrang, major: false, side: "left" },
+    { key: "dalat", point: MAP_CITIES.dalat, name: GUIDE.cityDaLat, major: false, side: "left" },
     { key: "saigon", point: MAP_CITIES.saigon, name: GUIDE.citySaigon, major: true, side: "right" },
+    { key: "vungtau", point: MAP_CITIES.vungtau, name: GUIDE.cityVungTau, major: false, side: "right" },
     { key: "cantho", point: MAP_CITIES.cantho, name: GUIDE.cityCanTho, major: false, side: "right" },
+    { key: "camau", point: MAP_CITIES.camau, name: GUIDE.cityCaMau, major: false, side: "right" },
     { key: "phuquoc", point: MAP_CITIES.phuquoc, name: GUIDE.cityPhuQuoc, major: false, side: "left" },
   ] as const;
 
@@ -42,17 +64,17 @@ function VietnamMap({ lang }: { lang: Lang }) {
       className="mx-auto block h-auto max-h-[520px] w-full"
     >
       <defs>
-        {REGIONS.map((region) => (
+        {bands.map((region) => (
           <clipPath key={region.id} id={`clip-${region.id}`}>
             <rect x={0} y={region.top} width={width} height={region.bottom - region.top} />
           </clipPath>
         ))}
       </defs>
-      {REGIONS.map((region) => (
+      {bands.map((region) => (
         <path key={region.id} d={VIETNAM_PATH} fill={region.fill} clipPath={`url(#clip-${region.id})`} />
       ))}
       <path d={VIETNAM_PATH} fill="none" stroke="#141413" strokeWidth={1} strokeLinejoin="round" opacity={0.55} />
-      {REGIONS.slice(0, 2).map((region) => (
+      {bands.slice(0, -1).map((region) => (
         <line
           key={region.id}
           x1={0}
@@ -65,6 +87,15 @@ function VietnamMap({ lang }: { lang: Lang }) {
           opacity={0.35}
         />
       ))}
+      {detail &&
+        DETAIL_BANDS.slice(1).map((band) => (
+          <g key={band.id}>
+            <rect x={6} y={(band.top + band.bottom) / 2 - 7} width={10} height={10} rx={2} fill={band.fill} stroke="#141413" strokeWidth={0.8} />
+            <text x={21} y={(band.top + band.bottom) / 2 + 2} fontSize={11.5} fontWeight={600} fill="#141413" stroke="#FAF9F5" strokeWidth={3} paintOrder="stroke">
+              {tr(band.name, lang)}
+            </text>
+          </g>
+        ))}
       {cities.map((city) => {
         const left = city.side === "left";
         return (
@@ -98,6 +129,7 @@ function VietnamMap({ lang }: { lang: Lang }) {
 }
 
 export function DialectGuide({ lang, onLangChange, onBack, onOpenChapter }: DialectGuideProps) {
+  const [detail, setDetail] = useState(false);
   const legend = [
     { id: "north", chip: "#BFE5D8", border: "#0F6E56", name: GUIDE.northern, where: GUIDE.northWhere },
     { id: "central", chip: "#E7E3D6", border: "#8A8678", name: GUIDE.central, where: GUIDE.centralWhere },
@@ -121,7 +153,20 @@ export function DialectGuide({ lang, onLangChange, onBack, onOpenChapter }: Dial
 
         <div className="flex flex-col gap-5 md:grid md:grid-cols-[minmax(260px,340px)_1fr] md:items-start md:gap-8">
           <section className="flex flex-col gap-3 rounded-2xl border border-[#D1D1D1] bg-white p-4 md:sticky md:top-6">
-            <VietnamMap lang={lang} />
+            <button
+              type="button"
+              role="switch"
+              aria-checked={detail}
+              onClick={() => setDetail((on) => !on)}
+              className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[#D1D1D1] bg-[#FAF9F5] px-3 py-2 text-left text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {tr(GUIDE.subToggle, lang)}
+              <span aria-hidden className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors ${detail ? "bg-[#0F6E56]" : "bg-[#B8B8B8]"}`}>
+                <span className={`size-5 rounded-full bg-white transition-transform ${detail ? "translate-x-4" : ""}`} />
+              </span>
+            </button>
+            <VietnamMap lang={lang} detail={detail} />
+            {detail && <p className="text-[13px] leading-snug text-[#5E5E5E]">{tr(GUIDE.subMapNote, lang)}</p>}
             <ul className="flex flex-col gap-2">
               {legend.map((item) => (
                 <li key={item.id} className="flex items-start gap-2.5 text-sm">

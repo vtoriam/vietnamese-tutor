@@ -17,6 +17,12 @@ export const MAP_CITIES = {
   nhatrang: { x: 332.3, y: 540.1 },
   cantho: { x: 175.0, y: 646.2 },
   phuquoc: { x: 91.0, y: 637.0 },
+  sapa: { x: 85.5, y: 55.3 },
+  thanhhoa: { x: 175.0, y: 176.7 },
+  quynhon: { x: 333.7, y: 466.2 },
+  dalat: { x: 297.7, y: 554.5 },
+  vungtau: { x: 235.0, y: 630.8 },
+  camau: { x: 145.9, y: 687.0 },
   saigon: { x: 217.4, y: 610.1 },
 } as const;
 
