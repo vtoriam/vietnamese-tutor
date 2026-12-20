@@ -397,8 +397,8 @@ Taken from the study's limitations and future work:
    rule, tuned on labelled learner recordings (see the known limitation in `test_compare_audio_reference.py`).
 4. **Teacher comparison:** learner recordings labelled by native teachers, to measure how often the app agrees.
 5. **Shorter feedback on long phrases,** which participants found too wordy.
-6. **More phrases** beyond the current 100 (a longer draft list in about 24 categories is being reviewed
-   and is not in the repository yet), and later the **Southern dialect** (needs its own reference set).
+6. **More phrases** beyond the current 100 (a longer draft list in 24 categories is in
+   [`docs/v2-phrases.md`](docs/v2-phrases.md) and has not been checked by a native speaker yet), and later the **Southern dialect** (needs its own reference set).
 7. **Comparing LLMs** for feedback quality (the model picker in `?dev` already allows this).
 
 ### Before anything is made public or commercial
