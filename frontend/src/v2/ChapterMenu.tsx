@@ -1,4 +1,4 @@
-import { Info, MapPin } from "lucide-react";
+import { ChevronRight, Info, MapPin } from "lucide-react";
 import type { V2Chapter } from "@/v2/chapters";
 import { tr, UI, type Lang } from "@/v2/i18n";
 import { LanguageToggle } from "@/v2/LanguageToggle";
@@ -8,9 +8,10 @@ type ChapterMenuProps = {
   onOpen: (chapter: V2Chapter) => void;
   lang: Lang;
   onLangChange: (lang: Lang) => void;
+  onOpenGuide: () => void;
 };
 
-export function ChapterMenu({ chapters, onOpen, lang, onLangChange }: ChapterMenuProps) {
+export function ChapterMenu({ chapters, onOpen, lang, onLangChange, onOpenGuide }: ChapterMenuProps) {
   return (
     <div className="min-h-screen bg-[#FAF9F5] text-[#141413]">
       <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-5 pb-6 pt-4 md:max-w-4xl md:gap-6 md:px-8 md:pb-10 md:pt-8">
@@ -68,6 +69,18 @@ export function ChapterMenu({ chapters, onOpen, lang, onLangChange }: ChapterMen
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenGuide}
+          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-[#D1D1D1] bg-white px-4 py-3 text-left text-[15px] font-semibold outline-none hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <span className="flex items-center gap-2.5">
+            <MapPin aria-hidden className="size-5 shrink-0 text-[#0F6E56]" />
+            {tr(UI.guideLink, lang)}
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-[#5E5E5E]" />
+        </button>
 
         <p className="mt-auto text-center text-[13px] leading-normal text-[#5E5E5E] md:mt-4">
           {tr(UI.menuFooter, lang)}

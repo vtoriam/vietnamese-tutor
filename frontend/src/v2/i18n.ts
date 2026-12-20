@@ -46,6 +46,12 @@ export const UI = {
   comingSoon: T("Coming soon", "Sắp có", "即将推出"),
   start: T("Start", "Bắt đầu", "开始"),
   photos: T("Photos", "Ảnh", "照片"),
+  backShort: T("Back", "Quay lại", "返回"),
+  guideLink: T(
+    "Northern or Southern? See where you will hear each accent",
+    "Giọng Bắc hay giọng Nam? Xem mỗi giọng được nói ở đâu",
+    "北方还是南方？看看各种口音在哪里能听到",
+  ),
 };
 
 export function photoLabel(index: number, total: number, place: string, lang: Lang): string {
