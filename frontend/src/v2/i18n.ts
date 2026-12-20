@@ -49,9 +49,9 @@ export const UI = {
   photos: T("Photos", "Ảnh", "照片"),
   backShort: T("Back", "Quay lại", "返回"),
   guideLink: T(
-    "Northern or Southern? See where you will hear each accent",
-    "Giọng Bắc hay giọng Nam? Xem mỗi giọng được nói ở đâu",
-    "北方还是南方？看看各种口音在哪里能听到",
+    "Northern, Central or Southern? See where you will hear each accent",
+    "Giọng Bắc, Trung hay Nam? Xem mỗi giọng được nói ở đâu",
+    "北方、中部还是南方？看看各种口音在哪里能听到",
   ),
 };
 

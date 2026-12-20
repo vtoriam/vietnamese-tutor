@@ -1,7 +1,7 @@
 import { T, type Text } from "@/v2/i18n";
 
 export const GUIDE = {
-  title: T("Northern and Southern accents", "Giọng miền Bắc và miền Nam", "北方口音与南方口音"),
+  title: T("Northern, Central and Southern accents", "Giọng miền Bắc, miền Trung và miền Nam", "北方、中部与南方口音"),
   intro: T(
     "Vietnamese has three main regional accents. Every province sounds a little different, so treat the map as a rough guide.",
     "Tiếng Việt có ba giọng vùng miền chính. Mỗi tỉnh lại có nét riêng, nên hãy xem bản đồ như một gợi ý gần đúng.",
