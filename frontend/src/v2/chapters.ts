@@ -1,10 +1,11 @@
 import hoGuomDay from "@/assets/v2/hoguom-day.jpg";
+import hueLanterns from "@/assets/v2/hue-lanterns.jpg";
 import hoGuomNight from "@/assets/v2/hoguom-night.jpg";
 import saigonAerial from "@/assets/v2/saigon-aerial.jpg";
 import saigonSunflowers from "@/assets/v2/saigon-sunflowers.jpg";
 import { T, type Text } from "@/v2/i18n";
 
-export type ChapterId = "north" | "south";
+export type ChapterId = "north" | "central" | "south";
 
 export type V2Lesson = {
   id: string;
@@ -35,7 +36,9 @@ export type V2Chapter = {
   id: ChapterId;
   menuTitle: Text;
   tag: Text;
-  tagTone: "main" | "preview";
+  tagTone: "main" | "preview" | "soon";
+  /** Shown on the menu but not openable yet: no intro page, no lessons. */
+  comingSoon?: boolean;
   menuSummary: Text;
   scoringNote: Text;
   /** Shown as a notice when this chapter builds on another one. */
@@ -57,6 +60,8 @@ const START_HERE = T("Start here", "Bắt đầu từ đây", "从这里开始")
 const EVERYDAY = T("Everyday life", "Cuộc sống hằng ngày", "日常生活");
 const PEOPLE = T("Talking with people", "Trò chuyện với mọi người", "与人交谈");
 const FINISHING = T("Finishing touches", "Hoàn thiện", "收尾");
+const HUE = T("Huế", "Huế", "顺化");
+
 const SOUTH_GROUP = T("Saigon and the South", "Sài Gòn và miền Nam", "西贡与南方");
 
 // One stub lesson per category of the v2 phrase list, in recording-wave order. Group names and
@@ -175,6 +180,41 @@ export const V2_CHAPTERS: V2Chapter[] = [
     ],
   },
   {
+    id: "central",
+    menuTitle: T("Central", "Miền Trung", "中部"),
+    tag: T("Coming soon", "Sắp ra mắt", "即将推出"),
+    tagTone: "soon",
+    comingSoon: true,
+    menuSummary: T(
+      "The accents of Huế and the central coast. Not available yet.",
+      "Giọng Huế và dải ven biển miền Trung. Chưa có.",
+      "顺化和中部沿海的口音。暂未开放。",
+    ),
+    scoringNote: T(
+      "We are still planning this chapter.",
+      "Chúng tôi vẫn đang lên kế hoạch cho chương này.",
+      "我们仍在规划这个章节。",
+    ),
+    introTitle: T("Central Vietnam", "Miền Trung Việt Nam", "越南中部"),
+    introText: T("Coming soon.", "Sắp ra mắt.", "即将推出。"),
+    bullets: [],
+    city: HUE,
+    photos: [
+      {
+        src: hueLanterns,
+        alt: T(
+          "Rows of red, yellow and blue paper lanterns hanging over a courtyard in Huế",
+          "Những hàng đèn lồng giấy đỏ, vàng và xanh treo trên sân ở Huế",
+          "顺化庭院上方悬挂的成排红、黄、蓝纸灯笼",
+        ),
+        place: HUE,
+        thumbPosition: "50% 40%",
+        heroPosition: "50% 40%",
+      },
+    ],
+    lessons: [],
+  },
+  {
     id: "south",
     menuTitle: T("Southern: travelling to Saigon", "Miền Nam: du lịch Sài Gòn", "南方：前往西贡旅行"),
     tag: T("Early preview", "Bản xem trước", "抢先预览"),
@@ -242,5 +282,5 @@ export const V2_CHAPTERS: V2Chapter[] = [
 ];
 
 export function findChapter(id: string | null): V2Chapter | undefined {
-  return V2_CHAPTERS.find((chapter) => chapter.id === id);
+  return V2_CHAPTERS.find((chapter) => chapter.id === id && !chapter.comingSoon);
 }

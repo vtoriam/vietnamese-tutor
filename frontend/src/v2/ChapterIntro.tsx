@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { V2Chapter, V2Lesson } from "@/v2/chapters";
 import { photoLabel, tr, UI, type Lang } from "@/v2/i18n";
 import { LanguageToggle } from "@/v2/LanguageToggle";
+import { TAG_CLASSES } from "@/v2/tone";
 
 // One icon per bullet: listen, say it, use it.
 const BULLET_ICONS = [Headphones, Mic, MessagesSquare];
@@ -117,11 +118,7 @@ export function ChapterIntro({ chapter, onBack, lang, onLangChange }: ChapterInt
         <div className="flex flex-1 flex-col gap-3.5 px-5 pb-5 pt-5 md:gap-4 md:px-10 md:py-12">
           <div className="flex items-center justify-between gap-3">
             <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs ${
-                chapter.tagTone === "main"
-                  ? "border-[#0F6E56] bg-[#E1F5EE] text-[#04342C]"
-                  : "border-[#854F0B] bg-[#FAEEDA] text-[#412402]"
-              }`}
+              className={`rounded-full border px-2.5 py-0.5 text-xs ${TAG_CLASSES[chapter.tagTone]}`}
             >
               {tr(chapter.tag, lang)}
             </span>

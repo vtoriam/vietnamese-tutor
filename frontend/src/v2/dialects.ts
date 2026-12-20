@@ -27,9 +27,9 @@ export const GUIDE = {
     "河内、海防和红河三角洲。",
   ),
   centralWhere: T(
-    "Huế and the coast in between. Not covered by this app yet.",
-    "Huế và dải ven biển ở giữa. Ứng dụng này chưa có phần này.",
-    "顺化及沿海一带。本应用暂未涵盖。",
+    "Huế and the coast in between. Coming soon to this app.",
+    "Huế và dải ven biển ở giữa. Sắp có trong ứng dụng này.",
+    "顺化及沿海一带。本应用即将推出。",
   ),
   southWhere: T(
     "Saigon, the Mekong Delta and the south.",
