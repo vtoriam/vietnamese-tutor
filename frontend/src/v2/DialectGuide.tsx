@@ -24,6 +24,7 @@ function VietnamMap({ lang }: { lang: Lang }) {
   const cities = [
     { key: "hanoi", point: MAP_CITIES.hanoi, name: GUIDE.cityHanoi },
     { key: "hue", point: MAP_CITIES.hue, name: GUIDE.cityHue },
+    { key: "danang", point: MAP_CITIES.danang, name: GUIDE.cityDaNang },
     { key: "saigon", point: MAP_CITIES.saigon, name: GUIDE.citySaigon },
   ];
   return (
@@ -60,7 +61,7 @@ function VietnamMap({ lang }: { lang: Lang }) {
       {cities.map((city) => (
         <g key={city.key}>
           <circle cx={city.point.x} cy={city.point.y} r={4.5} fill="#141413" stroke="#fff" strokeWidth={1.5} />
-          <text x={city.point.x + 9} y={city.point.y + 4.5} fontSize={14} fontWeight={600} fill="#141413" stroke="#FAF9F5" strokeWidth={3} paintOrder="stroke">
+          <text x={city.key === "danang" ? city.point.x - 9 : city.point.x + 9} y={city.point.y + 4.5} textAnchor={city.key === "danang" ? "end" : "start"} fontSize={14} fontWeight={600} fill="#141413" stroke="#FAF9F5" strokeWidth={3} paintOrder="stroke">
             {tr(city.name, lang)}
           </text>
         </g>

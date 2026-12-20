@@ -27,9 +27,9 @@ export const GUIDE = {
     "河内、海防和红河三角洲。",
   ),
   centralWhere: T(
-    "Huế and the coast in between. Coming soon to this app.",
-    "Huế và dải ven biển ở giữa. Sắp có trong ứng dụng này.",
-    "顺化及沿海一带。本应用即将推出。",
+    "Huế, Đà Nẵng, Hội An and the coast in between. Coming soon to this app.",
+    "Huế, Đà Nẵng, Hội An và dải ven biển ở giữa. Sắp có trong ứng dụng này.",
+    "顺化、岘港、会安及沿海一带。本应用即将推出。",
   ),
   southWhere: T(
     "Saigon, the Mekong Delta and the south.",
@@ -38,6 +38,7 @@ export const GUIDE = {
   ),
   cityHanoi: T("Hà Nội", "Hà Nội", "河内"),
   cityHue: T("Huế", "Huế", "顺化"),
+  cityDaNang: T("Đà Nẵng", "Đà Nẵng", "岘港"),
   citySaigon: T("TP. Hồ Chí Minh", "TP. Hồ Chí Minh", "胡志明市"),
   tonesLabel: T("Tones", "Thanh điệu", "声调"),
   northTones: T(

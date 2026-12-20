@@ -11,6 +11,7 @@ export const mapY = (lat: number) => 1127.6 - lat * 48;
 export const MAP_CITIES = {
   hanoi: { x: 178.2, y: 118.1 },
   hue: { x: 258.5, y: 337.5 },
+  danang: { x: 287.5, y: 357.2 },
   saigon: { x: 217.4, y: 610.1 },
 } as const;
 
